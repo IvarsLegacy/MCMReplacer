@@ -8,6 +8,9 @@ addresses of its own, so the port should work, but please treat it as a beta.
 
 Use it only on Skyrim 1.7.x. On SE 1.5.97 and AE 1.6.x use the main file.
 
+The menu is drawn by Prisma UI or Magelight UI, so you also need a Prisma UI or Magelight UI build that
+runs on Skyrim 1.7. Without one the menu cannot open.
+
 If something goes wrong, please report on the Nexus page with:
 - your game version and SKSE version
 - Documents\My Games\Skyrim Special Edition\SKSE\MCMReplacer.log (with the game closed)
