@@ -20,6 +20,9 @@ xmake
 
 `tools/build.ps1` builds the DLL and the Papyrus script, `tools/package.ps1` makes the release archive,
 `tools/install.ps1` copies the files into a Skyrim `Data` folder (paths at the top of the scripts).
+`tools/build17.ps1` builds the Skyrim 1.7 beta: the same sources against
+[alandtse's CommonLibSSE-NG](https://github.com/alandtse/CommonLibSSE-NG) 22.x (`COMMONLIB17_PATH`), in its own
+`build17` folder, packed as `dist/*-Skyrim-1.7-beta.zip`.
 
 ## Layout
 

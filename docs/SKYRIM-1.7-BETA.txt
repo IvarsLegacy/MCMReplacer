@@ -1,0 +1,16 @@
+MCM Replacer - Skyrim 1.7 beta (UNTESTED)
+==========================================
+
+This is the normal MCM Replacer with its DLL built for Skyrim 1.7.104 (SKSE 2.3.1, Address Library v13).
+It has NOT been tested in game on 1.7: the author does not run 1.7. It is built from the same source as the
+SE/AE version, against alandtse's CommonLibSSE-NG 22.3, which supports 1.7.104. The plugin uses no fixed game
+addresses of its own, so the port should work, but please treat it as a beta.
+
+Use it only on Skyrim 1.7.x. On SE 1.5.97 and AE 1.6.x use the main file.
+
+If something goes wrong, please report on the Nexus page with:
+- your game version and SKSE version
+- Documents\My Games\Skyrim Special Edition\SKSE\MCMReplacer.log (with the game closed)
+- a crash log, if the game crashed
+
+Your saves are safe either way: MCM Replacer writes nothing into them. Remove the mod and everything is as before.

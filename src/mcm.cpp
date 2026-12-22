@@ -840,7 +840,7 @@ namespace MCME::MCM
 			if (!quietAuto) {
 				std::string note = "MCM Replacer: " + msg.substr(0, msg.find('\n'));
 				if (!r->missing.empty()) note += std::format(" {} menus not found.", r->missing.size());
-				SKSE::GetTaskInterface()->AddTask([note] { RE::DebugNotification(note.c_str()); });
+				SKSE::GetTaskInterface()->AddTask([note] { Notify(note.c_str()); });
 			}
 			if (retryFollows) {
 				// menus that register late (e.g. Bathing in Skyrim right after the character creation) get a second chance
@@ -1412,7 +1412,7 @@ namespace MCME::MCM
 							if (c.obj.get() == obj.get()) mod = Tr(c.name);
 						logger::info("  SelectOption of {} waits - menu closed until it is done", mod);
 						View::Hide();
-						RE::DebugNotification(("MCM Replacer: " + mod + " is working, the menu will be back in a moment.").c_str());
+						Notify(("MCM Replacer: " + mod + " is working, the menu will be back in a moment.").c_str());
 						UserWatchdog(gen, fn, obj);
 						return;
 					}
@@ -1452,7 +1452,7 @@ namespace MCME::MCM
 							g_menuWaitStart = Clock::now();
 							logger::info("  start button waits - menu closed until it is done");
 							View::Hide();
-							RE::DebugNotification("MCM Replacer: a mod is starting, the menu will be back in a moment.");
+							Notify("MCM Replacer: a mod is starting, the menu will be back in a moment.");
 						}
 						Watchdog(gen, fn);
 						return;
@@ -1598,7 +1598,7 @@ namespace MCME::MCM
 		Store::Set set;
 		if (name.empty() || !Store::Load(Store::ProfilePath(name), set)) {
 			logger::warn("start profile '{}' not found - automatic set only", name);
-			if (!name.empty()) RE::DebugNotification(("MCM Replacer: start profile \"" + name + "\" not found.").c_str());
+			if (!name.empty()) Notify(("MCM Replacer: start profile \"" + name + "\" not found.").c_str());
 			StartAutoRestore(false);
 			return;
 		}
@@ -1607,7 +1607,7 @@ namespace MCME::MCM
 		g_run->startProfile = true;
 		g_run->want = std::move(set);
 		logger::info("start profile '{}': {} menus", name, g_run->want.size());
-		RE::DebugNotification(("MCM Replacer: loading start profile \"" + name + "\" in the background.").c_str());
+		Notify(("MCM Replacer: loading start profile \"" + name + "\" in the background.").c_str());
 		NextMod();
 	}
 
@@ -1681,7 +1681,7 @@ namespace MCME::MCM
 		if (View::IsOpen()) ShowOffer();
 		else {
 			const auto note = std::format("MCM Replacer: {} mods wait for their start button. Open Mod Settings to start them.", g_offer.size());
-			SKSE::GetTaskInterface()->AddTask([note] { RE::DebugNotification(note.c_str()); });
+			SKSE::GetTaskInterface()->AddTask([note] { Notify(note.c_str()); });
 		}
 	}
 
@@ -1923,7 +1923,7 @@ namespace MCME::MCM
 	void Open()
 	{
 		if (!View::Available()) {
-			RE::DebugNotification("MCM Replacer: Prisma UI view not ready");
+			Notify("MCM Replacer: Prisma UI view not ready");
 			return;
 		}
 		{

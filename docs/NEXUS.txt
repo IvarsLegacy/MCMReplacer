@@ -16,7 +16,8 @@ A fast replacement for SkyUI's Mod Configuration menu. Every MCM in one quick me
 
 [size=4][b]Requirements[/b][/size]
 [list]
-[*]Skyrim SE 1.5.97 or AE 1.6.x (not VR)
+[*]Skyrim SE 1.5.97 or AE 1.6.x (not VR) - main file
+[*]Skyrim 1.7.104 - [b]untested beta[/b] in Optional Files (SKSE 2.3.1, Address Library v13)
 [*]SKSE64
 [*]Address Library for SKSE Plugins
 [*]SkyUI
@@ -38,7 +39,7 @@ Saved settings and profiles live in [i]Documents\My Games\Skyrim Special Edition
 [list]
 [*]Works with any SkyUI MCM, including MCM Helper mods and patched SkyUI config scripts (e.g. MCM Recorder).
 [*]Other mods that restore MCM settings (MCM Recorder playback, MCM Save Restore, ...) do the same job - use only one of them for restoring.
-[*]Tested on SE 1.5.97 with about 160 MCMs. AE uses the same DLL but has not been tested in game yet - please report problems.
+[*]Tested on SE 1.5.97 with about 160 MCMs. AE uses the same DLL but has not been tested in game yet - please report problems. The Skyrim 1.7 beta is built from the same source but has not been tested in game at all - reports very welcome.
 [/list]
 
 [size=4][b]Known limits[/b][/size]
@@ -50,7 +51,7 @@ Saved settings and profiles live in [i]Documents\My Games\Skyrim Special Edition
 
 [size=4][b]Changelog[/b][/size]
 [list]
-[*][b]1.0.1[/b] - the mod list is sorted by the names you see (translated, without the spaces and signs some mods put in front). Before, mods with a translated name were listed first. Six looks to pick from (Profiles & Saving > Look), and your own as .css files. Works with Magelight UI as well as Prisma UI.
+[*][b]1.0.1[/b] - the mod list is sorted by the names you see (translated, without the spaces and signs some mods put in front). Before, mods with a translated name were listed first. Six looks to pick from (Profiles & Saving > Look), and your own as .css files. Works with Magelight UI as well as Prisma UI. Untested beta file for Skyrim 1.7.104.
 [*][b]1.0.0[/b] - first release.
 [/list]
 

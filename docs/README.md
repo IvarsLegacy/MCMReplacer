@@ -29,7 +29,8 @@ saves every setting you change and restores it after loading a save or in a new 
 
 ## Requirements
 
-- Skyrim Special Edition 1.5.97 or Anniversary Edition 1.6.x (not VR)
+- Skyrim Special Edition 1.5.97 or Anniversary Edition 1.6.x (not VR). For Skyrim 1.7.x there is a separate
+  **untested beta** file (needs SKSE 2.3.1 and Address Library v13 for 1.7.104).
 - [SKSE64](https://skse.silverlock.org/)
 - [Address Library for SKSE Plugins](https://www.nexusmods.com/skyrimspecialedition/mods/32444)
 - [SkyUI](https://www.nexusmods.com/skyrimspecialedition/mods/12604)
@@ -72,7 +73,8 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 - Other mods that restore MCM settings (MCM Recorder playback, MCM Save Restore and similar) do the
   same job; use only one of them for restoring, or they set the same options twice.
 - Tested on Skyrim SE 1.5.97 with about 160 MCMs. The Anniversary Edition build is the same DLL but has
-  not been tested in game yet; please report problems.
+  not been tested in game yet; please report problems. The Skyrim 1.7 beta is built from the same source
+  for 1.7.104 but has not been tested in game at all.
 
 ## Known limits
 
@@ -88,6 +90,7 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 - 1.0.1: the mod list is sorted by the names you see (translated, without the spaces and signs some mods put in front). Before, mods with a translated name were listed first.
   Six looks to pick from (Profiles & Saving > Look), and your own as .css files.
   Works with Magelight UI as well as Prisma UI (UIHost in MCMReplacer.ini).
+  Separate untested beta file for Skyrim 1.7.104.
 - 1.0.0: first release.
 
 ## Credits
