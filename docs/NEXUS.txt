@@ -1,6 +1,22 @@
 [size=5][b]{{NAME}}[/b][/size]
 A fast replacement for SkyUI's Mod Configuration menu. Every MCM in one quick menu, every setting saved and restored automatically.
 
+[size=4][b]Which file do I need?[/b][/size]
+[list]
+[*][b]Main file[/b] - Skyrim SE 1.5.97 and AE 1.6.x. Tested in game.
+[*][b]Optional file: Skyrim 1.7 beta[/b] - Skyrim 1.7.104. [color=#e0a040][b]Untested beta, for testing only.[/b][/color] Read the section below first.
+[/list]
+
+[size=4][b]Skyrim 1.7 - untested beta[/b][/size]
+Skyrim 1.7 needs SKSE plugins rebuilt for its new Address Library. The 1.7 beta is the same mod, built from the same source with [url=https://github.com/alandtse/CommonLibSSE-NG]alandtse's CommonLibSSE-NG[/url], which supports 1.7.104. I do not play on 1.7, so it has [b]not been tested in game[/b]. The plugin uses no fixed game addresses of its own, so it should work, but please treat it as a test version.
+[list]
+[*]Needs SKSE 2.3.1 and Address Library v13 (1.7.104).
+[*]Also needs a build of [b]Prisma UI or Magelight UI that runs on 1.7[/b] - the menu is drawn by one of them. Without one the menu cannot open.
+[*]Your saves are safe: the mod writes nothing into them. Remove it and everything is as before.
+[*]Please report how it works in the Posts or Bugs tab: your game and SKSE version, and [i]Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log[/i] (with the game closed). If the game crashed, the crash log too.
+[/list]
+Do not use the 1.7 beta on SE 1.5.97 or AE 1.6.x - use the main file there.
+
 [size=4][b]Features[/b][/size]
 [list]
 [*][b]Every MCM in one menu[/b] - mod list with search, pages, all option types (toggles, sliders, menus, text input, colors, key maps), mod messages and questions. MCM Helper mods work too.
@@ -18,10 +34,10 @@ A fast replacement for SkyUI's Mod Configuration menu. Every MCM in one quick me
 [list]
 [*]Skyrim SE 1.5.97 or AE 1.6.x (not VR) - main file
 [*]Skyrim 1.7.104 - [b]untested beta[/b] in Optional Files (SKSE 2.3.1, Address Library v13)
-[*]SKSE64
-[*]Address Library for SKSE Plugins
-[*]SkyUI
-[*]Prisma UI [b]or[/b] Magelight UI (one of the two is enough; with both installed Prisma UI is used, set UIHost = magelight in Data\SKSE\Plugins\MCMReplacer.ini to use Magelight UI)
+[*][url=https://skse.silverlock.org/]SKSE64[/url]
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/32444]Address Library for SKSE Plugins[/url]
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/12604]SkyUI[/url]
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/148718]Prisma UI[/url] [b]or[/b] Magelight UI (one of the two is enough; with both installed Prisma UI is used, set UIHost = magelight in Data\SKSE\Plugins\MCMReplacer.ini to use Magelight UI)
 [/list]
 
 [size=4][b]How to use[/b][/size]
@@ -58,12 +74,20 @@ Saved settings and profiles live in [i]Documents\My Games\Skyrim Special Edition
 [size=4][b]License[/b][/size]
 The code of {{NAME}} ({{FOLDER}}.dll, the Papyrus script and the menu page) is released under the [url=https://www.gnu.org/licenses/gpl-3.0.html]GNU General Public License v3.0[/url], because the DLL is built with [url=https://github.com/alandtse/CommonLibSSE-NG]CommonLibSSE-NG[/url] (GPL-3.0). The full license text and the copyright notice are in the download (SKSE\Plugins\{{FOLDER}}-LICENSE.txt, {{FOLDER}}-README.md), the complete source code is on [url=https://github.com/IvarsLegacy/{{FOLDER}}]GitHub[/url].
 
+[size=4][b]Source code[/b][/size]
+[list]
+[*][b]{{NAME}}[/b] (both files): [url=https://github.com/IvarsLegacy/{{FOLDER}}]github.com/IvarsLegacy/{{FOLDER}}[/url]
+[*][b]CommonLibSSE-NG for the main file[/b] (SE 1.5.97 / AE 1.6.x): [url=https://github.com/CharmedBaryon/CommonLibSSE-NG]github.com/CharmedBaryon/CommonLibSSE-NG[/url]
+[*][b]CommonLibSSE-NG for the Skyrim 1.7 beta[/b]: [url=https://github.com/alandtse/CommonLibSSE-NG]github.com/alandtse/CommonLibSSE-NG[/url] (version 22.3.0)
+[*]How to build both is described in the README on GitHub (tools/build.ps1 and tools/build17.ps1).
+[/list]
+
 [size=4][b]Credits[/b][/size]
 [list]
 [*][b]SKSE team[/b] - SKSE64
 [*][b]schlangster and the SkyUI team[/b] - SkyUI (the MCM framework this menu reads)
 [*][b]The Prisma UI team[/b] - Prisma UI
 [*][b]Severause[/b] - Magelight UI (MIT)
-[*][b]CharmedBaryon, alandtse and contributors[/b] - CommonLibSSE-NG (GPL-3.0)
+[*][b]CharmedBaryon, alandtse and contributors[/b] - CommonLibSSE-NG (GPL-3.0), alandtse's version for the Skyrim 1.7 build
 [*][b]meh321[/b] - Address Library for SKSE Plugins
 [/list]
