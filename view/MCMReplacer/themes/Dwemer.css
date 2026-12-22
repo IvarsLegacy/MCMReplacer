@@ -1,0 +1,27 @@
+/* Dwemer - dark bronze and brass, double frame. */
+:root {
+  --font-head: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --bg: linear-gradient(180deg, rgba(34,26,16,0.96), rgba(20,15,9,0.96));
+  --box-bg: #241b10;
+  --radius: 1px;
+  --radius-s: 1px;
+  --line: rgba(205,150,70,0.45);
+  --line-soft: rgba(205,150,70,0.2);
+  --text: #eadcc2;
+  --text-list: #d6c4a2;
+  --text-mid: #bfa983;
+  --text-dim: #8f7a58;
+  --text-off: #6a5a40;
+  --brand: #e8b45e;
+  --head: #e0a850;
+  --value: #f2c77c;
+  --accent: #d89a3e;
+  --accent-ink: #1e150a;
+  --accent-bg: rgba(216,154,62,0.22);
+  --accent-fade: rgba(216,154,62,0.03);
+  --accent-line: rgba(230,170,80,0.7);
+  --tag: #a08a66;
+}
+#root { border: 3px double var(--line); }
+#box { border: 3px double var(--line); }
+#brand, #title { letter-spacing: 0.14em; text-transform: uppercase; }

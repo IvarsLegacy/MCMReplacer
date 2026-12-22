@@ -9,6 +9,7 @@ A fast replacement for SkyUI's Mod Configuration menu. Every MCM in one quick me
 [*][b]Settings are saved automatically[/b] - every change is written to disk at once and restored in the background after loading a save or in a new game. Untick "Restore on load" on a mod's page to leave that mod out.
 [*][b]Profiles[/b] - save the settings of all mods into a profile, load it later or use it as start profile for every new game (loads in the background after character creation, without opening the menu). Missing mods are listed, never fatal. In new games only mods whose saved values differ from a fresh game are opened, so loading gets much faster from the second new game on.
 [*][b]Start buttons[/b] - some mods only run after you press their start button once. In a new game the menu finds these buttons and presses them for you (setting: Off / Ask / Auto). "Never ask" leaves a mod alone for good.
+[*][b]Looks[/b] - six looks to pick from under Profiles & Saving: Default, Nordic (close to Skyrim's own menus), Parchment, Frost, Ebony and Dwemer. Add your own as a .css file in Data\PrismaUI\views\MCMReplacer\themes (see the README).
 [*][b]Controller and keyboard[/b] - D-pad/stick, A select, B back, X default, Y profiles, LB/RB pages.
 [*][b]Safe[/b] - no plugin (ESP), nothing written into your saves, no MCM script replaced. If a mod's page hangs, only that mod is skipped.
 [/list]
@@ -49,7 +50,7 @@ Saved settings and profiles live in [i]Documents\My Games\Skyrim Special Edition
 
 [size=4][b]Changelog[/b][/size]
 [list]
-[*][b]1.0.1[/b] - the mod list is sorted by the names you see (translated, without the spaces and signs some mods put in front). Before, mods with a translated name were listed first.
+[*][b]1.0.1[/b] - the mod list is sorted by the names you see (translated, without the spaces and signs some mods put in front). Before, mods with a translated name were listed first. Six looks to pick from (Profiles & Saving > Look), and your own as .css files.
 [*][b]1.0.0[/b] - first release.
 [/list]
 

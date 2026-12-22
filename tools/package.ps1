@@ -17,6 +17,8 @@ if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
 New-Item -ItemType Directory -Force "$stage\SKSE\Plugins", "$stage\PrismaUI\views\MCMReplacer", "$stage\Scripts", "$stage\Source\Scripts" | Out-Null
 Copy-Item $dll "$stage\SKSE\Plugins\"
 Copy-Item "$proj\view\MCMReplacer\index.html" "$stage\PrismaUI\views\MCMReplacer\"
+New-Item -ItemType Directory -Force "$stage\PrismaUI\views\MCMReplacer\themes" | Out-Null
+Copy-Item "$proj\view\MCMReplacer\themes\*.css" "$stage\PrismaUI\views\MCMReplacer\themes\"
 Copy-Item $pex "$stage\Scripts\"
 Copy-Item "$proj\papyrus\MCMReplacer.psc" "$stage\Source\Scripts\"
 Copy-Item "$proj\docs\LICENSE.txt" "$stage\SKSE\Plugins\MCMReplacer-LICENSE.txt"

@@ -21,6 +21,8 @@ saves every setting you change and restores it after loading a save or in a new 
 - **Start buttons.** Some mods only run after you press their start button once. In a new game the
   menu can find these buttons and press them for you (setting: Off / Ask / Auto). "Never ask" leaves a mod alone
   for good, for mods you only want to start yourself.
+- **Looks.** Six looks to pick from under Profiles & Saving: Default, Nordic (close to Skyrim's own menus),
+  Parchment, Frost, Ebony and Dwemer. You can add your own, see "Make your own look" below.
 - **Controller and keyboard.** D-pad/stick, A select, B back, X default, Y profiles, LB/RB pages.
 - **Safe.** No plugin (ESP), nothing is written into your saves, no MCM script is replaced. If a mod's
   page hangs, only that mod is skipped.
@@ -39,6 +41,14 @@ saves every setting you change and restores it after loading a save or in a new 
 - Hold **Shift** while choosing Mod Configuration to open SkyUI's original menu instead.
 - **Profiles & Saving** (top of the mod list): profiles, start profile, start buttons, "Restore now".
 - On a mod's page: "Restore on load", "Forget saved", "Hide from list".
+
+## Make your own look
+
+A look is one .css file in `Data\PrismaUI\views\MCMReplacer\themes`. Every .css file there shows up as a button
+under Profiles & Saving > Look, named after the file. Copy one of the files that come with the mod, give it a new
+name and change the colours. Most of a look is the list of variables at the top (`--bg`, `--text`, `--accent`,
+...); the full list with the default values is at the top of `index.html`. A look made as its own small mod with
+your mod manager stays when you update MCM Replacer.
 
 ## Install / uninstall
 
@@ -69,6 +79,7 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 ## Changelog
 
 - 1.0.1: the mod list is sorted by the names you see (translated, without the spaces and signs some mods put in front). Before, mods with a translated name were listed first.
+  Six looks to pick from (Profiles & Saving > Look), and your own as .css files.
 - 1.0.0: first release.
 
 ## Credits

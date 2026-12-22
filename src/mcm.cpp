@@ -1502,6 +1502,39 @@ namespace MCME::MCM
 		}
 	}
 
+	// ---------- look: themes/*.css next to the view, the choice in theme.txt ----------
+	std::vector<std::string> Themes()
+	{
+		std::vector<std::string> out;
+		std::error_code          ec;
+		for (auto& e : std::filesystem::directory_iterator("Data/PrismaUI/views/MCMReplacer/themes", ec)) {
+			if (!e.is_regular_file() || e.path().extension() != L".css") continue;
+			if (auto s = SKSE::stl::utf16_to_utf8(e.path().stem().wstring()); s && !s->empty()) out.push_back(*s);
+		}
+		std::sort(out.begin(), out.end(), [](const std::string& a, const std::string& b) { return _stricmp(a.c_str(), b.c_str()) < 0; });
+		return out;
+	}
+
+	void SendThemes()
+	{
+		std::string   cur;
+		std::ifstream f(Store::Dir() / "theme.txt");
+		if (std::getline(f, cur) && !cur.empty() && cur.back() == '\r') cur.pop_back();
+		auto        list = Themes();
+		std::string j = "[";
+		for (size_t i = 0; i < list.size(); ++i) j += (i ? "," : "") + Q(list[i]);
+		View::Js(std::format("mcm.themes({}],{});", j, Q(cur)));
+	}
+
+	void SetTheme(const std::string& name)
+	{
+		std::error_code ec;
+		std::filesystem::create_directories(Store::Dir(), ec);
+		std::ofstream f(Store::Dir() / "theme.txt", std::ios::trunc);
+		f << name << "\n";
+		logger::info("look: {}", name.empty() ? "Default" : name);
+	}
+
 	void SendProfiles()
 	{
 		auto        list = Store::Profiles();
@@ -1902,6 +1935,7 @@ namespace MCME::MCM
 			g_cur = -1;  // a CloseConfig of the last session may still be queued; it carries its own object
 			g_active = true;
 			View::Js("mcm.mods(" + ModsJson() + ");");
+			SendThemes();
 		}
 		View::Show();
 		// reopen the mod that was open last time
@@ -2008,6 +2042,10 @@ namespace MCME::MCM
 		if (v == "startmode") {
 			Store::SetStartMode(p.size() > 1 && !p[1].empty() ? p[1][0] : 'q');
 			SendProfiles();
+			return;
+		}
+		if (v == "theme") {
+			SetTheme(p.size() > 1 ? p[1] : std::string());
 			return;
 		}
 		if (v == "startscan") {

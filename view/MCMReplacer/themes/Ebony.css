@@ -1,0 +1,26 @@
+/* Ebony - black and blood red, sharp corners, serif headings. */
+:root {
+  --font-head: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --bg: linear-gradient(180deg, rgba(14,8,8,0.96), rgba(6,3,3,0.96));
+  --box-bg: #140a0a;
+  --radius: 0;
+  --radius-s: 0;
+  --line: rgba(170,40,30,0.45);
+  --line-soft: rgba(170,40,30,0.22);
+  --text: #e6dcd8;
+  --text-list: #cbbdb8;
+  --text-mid: #b0a09a;
+  --text-dim: #85706a;
+  --text-off: #604f4a;
+  --brand: #e04a34;
+  --head: #d65a44;
+  --value: #f09a86;
+  --accent: #c8321f;
+  --accent-ink: #f5e6e2;
+  --accent-bg: rgba(200,50,31,0.24);
+  --accent-fade: rgba(200,50,31,0.03);
+  --accent-line: rgba(220,70,50,0.7);
+  --tag: #9a7e78;
+}
+#brand, #title { letter-spacing: 0.1em; }
+.opt.hdr, .ph { letter-spacing: 0.14em; }

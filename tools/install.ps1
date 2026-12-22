@@ -27,4 +27,9 @@ foreach ($f in $files) {
     Copy-Item $f.src $t -Force
     "installed $($f.dst)"
 }
+if (-not $Remove) {
+    $th = Join-Path $data 'PrismaUI\views\MCMReplacer\themes'
+    New-Item -ItemType Directory -Force $th | Out-Null
+    Get-ChildItem "$proj\view\MCMReplacer\themes\*.css" | ForEach-Object { Copy-Item $_.FullName $th -Force; "installed PrismaUI\views\MCMReplacer\themes\$($_.Name)" }
+}
 if ($Remove) { $v = Join-Path $data 'PrismaUI\views\MCMReplacer'; if (Test-Path $v) { Remove-Item $v -Force -Recurse } }

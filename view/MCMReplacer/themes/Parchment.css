@@ -1,0 +1,36 @@
+/* Parchment - an old book: warm paper, dark ink, serif letters, red ink for the selection. */
+:root {
+  --font: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-head: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --bg: radial-gradient(ellipse at center, #e9dcbc 0%, #dccaa0 62%, #b99c68 100%);
+  --box-bg: #e6d7b2;
+  --shadow: 0 1vh 4vh rgba(0,0,0,0.7), inset 0 0 6vh rgba(90,60,20,0.45);
+  --radius: 2px;
+  --radius-s: 2px;
+  --line: rgba(70,45,20,0.45);
+  --line-soft: rgba(70,45,20,0.25);
+  --text: #2e2114;
+  --text-list: #3b2b19;
+  --text-mid: #4d3a24;
+  --text-dim: #7a6447;
+  --text-off: #9c8766;
+  --text-hi: #140d05;
+  --brand: #5a1a0e;
+  --head: #5a1a0e;
+  --value: #6b1c10;
+  --accent: #7a2414;
+  --accent-ink: #f3e8cc;
+  --accent-bg: rgba(122,36,20,0.16);
+  --accent-fade: rgba(122,36,20,0);
+  --accent-line: rgba(122,36,20,0.7);
+  --hover: rgba(70,45,20,0.09);
+  --field: rgba(255,250,235,0.45);
+  --tag: #6d5a40;
+  --err: #a0200f;
+  --dim-overlay: rgba(20,12,4,0.5);
+}
+#root { border: 3px double var(--line); }
+#box { border: 3px double var(--line); }
+#brand, #title, #box h3 { font-variant: small-caps; letter-spacing: 0.06em; }
+.opt.hdr, .ph { font-variant: small-caps; text-transform: none; font-size: 1.5vh; }
+::-webkit-scrollbar-thumb { background: rgba(70,45,20,0.4); }

@@ -1,0 +1,37 @@
+/* Nordic - close to Skyrim's own menus: black fading panel, white text, thin lines that fade out, no rounded corners. */
+:root {
+  --bg: linear-gradient(90deg, rgba(0,0,0,0.92), rgba(0,0,0,0.82) 50%, rgba(0,0,0,0.92));
+  --box-bg: rgba(0,0,0,0.94);
+  --shadow: none;
+  --radius: 0;
+  --radius-s: 0;
+  --line: rgba(255,255,255,0.32);
+  --line-soft: rgba(255,255,255,0.14);
+  --text: #e8e8e8;
+  --text-list: #bdbdbd;
+  --text-mid: #a8a8a8;
+  --text-dim: #7c7c7c;
+  --text-off: #5a5a5a;
+  --text-hi: #ffffff;
+  --brand: #ffffff;
+  --head: #ffffff;
+  --value: #ffffff;
+  --accent: #ffffff;
+  --accent-ink: #000000;
+  --accent-bg: rgba(255,255,255,0.12);
+  --accent-fade: rgba(255,255,255,0);
+  --accent-line: rgba(255,255,255,0.7);
+  --hover: rgba(255,255,255,0.05);
+  --field: rgba(255,255,255,0.05);
+  --tag: #8a8a8a;
+}
+#root { border: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+#brand, #title { letter-spacing: 0.18em; text-transform: uppercase; font-weight: normal; }
+#brand { text-align: center; }
+.mod.cur { box-shadow: none; text-shadow: 0 0 0.8vh rgba(255,255,255,0.8); background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.12), rgba(255,255,255,0)); }
+.pg.cur { box-shadow: none; text-shadow: 0 0 0.8vh rgba(255,255,255,0.8); background: transparent; border-bottom: 1px solid var(--accent); }
+.opt.hdr, .ph { border-bottom: none; text-align: center; justify-content: center; letter-spacing: 0.2em;
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.35), rgba(255,255,255,0)) bottom / 100% 1px no-repeat; }
+.opt:hover, .mod:hover { text-shadow: 0 0 0.6vh rgba(255,255,255,0.6); }
+.btn { background: transparent; text-transform: uppercase; letter-spacing: 0.1em; }
+.btn.pri { background: rgba(255,255,255,0.1); }

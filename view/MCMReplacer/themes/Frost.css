@@ -1,0 +1,22 @@
+/* Frost - cold blue night, icy accent. */
+:root {
+  --bg: linear-gradient(180deg, rgba(14,22,32,0.95), rgba(8,12,20,0.95));
+  --box-bg: #111a26;
+  --line: rgba(160,205,235,0.28);
+  --line-soft: rgba(160,205,235,0.14);
+  --text: #dde8f0;
+  --text-list: #c2d2de;
+  --text-mid: #a6b8c6;
+  --text-dim: #74889a;
+  --text-off: #56687a;
+  --brand: #e6f4ff;
+  --head: #9fd3f5;
+  --value: #bfe6ff;
+  --accent: #8fd0f7;
+  --accent-ink: #08121c;
+  --accent-bg: rgba(130,200,245,0.2);
+  --accent-fade: rgba(130,200,245,0.03);
+  --accent-line: rgba(150,210,250,0.65);
+  --tag: #8aa6bd;
+}
+#root { box-shadow: 0 1vh 4vh rgba(0,0,0,0.6), inset 0 0 3vh rgba(140,200,240,0.07); }
