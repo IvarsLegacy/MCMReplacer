@@ -644,8 +644,21 @@ namespace MCME::MCM
 					}
 				}
 			}
-			std::sort(found.begin(), found.end(), [](const Config& a, const Config& b) { return _stricmp(a.name.c_str(), b.name.c_str()) < 0; });
-			return found;
+			// sort by the name the list shows: translated ("$SUNHELM_NAME"), without colour tags, and without the leading
+			// spaces and signs some mods put in front to be listed first in SkyUI
+			std::vector<std::pair<std::string, size_t>> keys;
+			for (size_t i = 0; i < found.size(); ++i) {
+				std::string k = Tr(found[i].name);
+				const auto a = std::find_if(k.begin(), k.end(), [](unsigned char ch) { return ch >= 0x80 || std::isalnum(ch); });
+				k.erase(k.begin(), a);
+				std::transform(k.begin(), k.end(), k.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+				keys.push_back({ std::move(k), i });
+			}
+			std::stable_sort(keys.begin(), keys.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+			std::vector<Config> sorted;
+			sorted.reserve(found.size());
+			for (auto& [k, i] : keys) sorted.push_back(std::move(found[i]));
+			return sorted;
 		}
 
 		void Scan()

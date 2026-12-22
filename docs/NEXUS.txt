@@ -47,6 +47,12 @@ Saved settings and profiles live in [i]Documents\My Games\Skyrim Special Edition
 [*]Start buttons are only found on short pages, to avoid pressing normal options. Press any other start button once yourself; it is remembered for the next new game.
 [/list]
 
+[size=4][b]Changelog[/b][/size]
+[list]
+[*][b]1.0.1[/b] - the mod list is sorted by the names you see (translated, without the spaces and signs some mods put in front). Before, mods with a translated name were listed first.
+[*][b]1.0.0[/b] - first release.
+[/list]
+
 [size=4][b]License[/b][/size]
 The code of {{NAME}} ({{FOLDER}}.dll, the Papyrus script and the Prisma UI page) is released under the [url=https://www.gnu.org/licenses/gpl-3.0.html]GNU General Public License v3.0[/url], because the DLL is built with [url=https://github.com/alandtse/CommonLibSSE-NG]CommonLibSSE-NG[/url] (GPL-3.0). The full license text and the copyright notice are in the download (SKSE\Plugins\{{FOLDER}}-LICENSE.txt, {{FOLDER}}-README.md), the complete source code is on [url=https://github.com/IvarsLegacy/{{FOLDER}}]GitHub[/url].
 

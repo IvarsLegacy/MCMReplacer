@@ -66,6 +66,11 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
   to avoid pressing normal options. Press any other start button once yourself; it is remembered for
   the next new game.
 
+## Changelog
+
+- 1.0.1: the mod list is sorted by the names you see (translated, without the spaces and signs some mods put in front). Before, mods with a translated name were listed first.
+- 1.0.0: first release.
+
 ## Credits
 
 - SKSE team, SkyUI team, Prisma UI, CommonLibSSE-NG, Address Library.
