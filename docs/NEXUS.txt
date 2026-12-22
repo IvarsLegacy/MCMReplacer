@@ -5,7 +5,7 @@ A fast replacement for SkyUI's Mod Configuration menu. Every MCM in one quick me
 [list]
 [*][b]Every MCM in one menu[/b] - mod list with search, pages, all option types (toggles, sliders, menus, text input, colors, key maps), mod messages and questions. MCM Helper mods work too.
 [*][b]No 128 menu limit[/b] - mods are found directly, without SkyUI's registration.
-[*][b]Fast[/b] - drawn with Prisma UI; most pages open in well under a second (a slow mod script stays slow).
+[*][b]Fast[/b] - drawn with Prisma UI or Magelight UI, whichever you use; most pages open in well under a second (a slow mod script stays slow).
 [*][b]Settings are saved automatically[/b] - every change is written to disk at once and restored in the background after loading a save or in a new game. Untick "Restore on load" on a mod's page to leave that mod out.
 [*][b]Profiles[/b] - save the settings of all mods into a profile, load it later or use it as start profile for every new game (loads in the background after character creation, without opening the menu). Missing mods are listed, never fatal. In new games only mods whose saved values differ from a fresh game are opened, so loading gets much faster from the second new game on.
 [*][b]Start buttons[/b] - some mods only run after you press their start button once. In a new game the menu finds these buttons and presses them for you (setting: Off / Ask / Auto). "Never ask" leaves a mod alone for good.
@@ -20,7 +20,7 @@ A fast replacement for SkyUI's Mod Configuration menu. Every MCM in one quick me
 [*]SKSE64
 [*]Address Library for SKSE Plugins
 [*]SkyUI
-[*]Prisma UI
+[*]Prisma UI [b]or[/b] Magelight UI (one of the two is enough; with both installed Prisma UI is used, set UIHost = magelight in Data\SKSE\Plugins\MCMReplacer.ini to use Magelight UI)
 [/list]
 
 [size=4][b]How to use[/b][/size]
@@ -50,18 +50,19 @@ Saved settings and profiles live in [i]Documents\My Games\Skyrim Special Edition
 
 [size=4][b]Changelog[/b][/size]
 [list]
-[*][b]1.0.1[/b] - the mod list is sorted by the names you see (translated, without the spaces and signs some mods put in front). Before, mods with a translated name were listed first. Six looks to pick from (Profiles & Saving > Look), and your own as .css files.
+[*][b]1.0.1[/b] - the mod list is sorted by the names you see (translated, without the spaces and signs some mods put in front). Before, mods with a translated name were listed first. Six looks to pick from (Profiles & Saving > Look), and your own as .css files. Works with Magelight UI as well as Prisma UI.
 [*][b]1.0.0[/b] - first release.
 [/list]
 
 [size=4][b]License[/b][/size]
-The code of {{NAME}} ({{FOLDER}}.dll, the Papyrus script and the Prisma UI page) is released under the [url=https://www.gnu.org/licenses/gpl-3.0.html]GNU General Public License v3.0[/url], because the DLL is built with [url=https://github.com/alandtse/CommonLibSSE-NG]CommonLibSSE-NG[/url] (GPL-3.0). The full license text and the copyright notice are in the download (SKSE\Plugins\{{FOLDER}}-LICENSE.txt, {{FOLDER}}-README.md), the complete source code is on [url=https://github.com/IvarsLegacy/{{FOLDER}}]GitHub[/url].
+The code of {{NAME}} ({{FOLDER}}.dll, the Papyrus script and the menu page) is released under the [url=https://www.gnu.org/licenses/gpl-3.0.html]GNU General Public License v3.0[/url], because the DLL is built with [url=https://github.com/alandtse/CommonLibSSE-NG]CommonLibSSE-NG[/url] (GPL-3.0). The full license text and the copyright notice are in the download (SKSE\Plugins\{{FOLDER}}-LICENSE.txt, {{FOLDER}}-README.md), the complete source code is on [url=https://github.com/IvarsLegacy/{{FOLDER}}]GitHub[/url].
 
 [size=4][b]Credits[/b][/size]
 [list]
 [*][b]SKSE team[/b] - SKSE64
 [*][b]schlangster and the SkyUI team[/b] - SkyUI (the MCM framework this menu reads)
 [*][b]The Prisma UI team[/b] - Prisma UI
+[*][b]Severause[/b] - Magelight UI (MIT)
 [*][b]CharmedBaryon, alandtse and contributors[/b] - CommonLibSSE-NG (GPL-3.0)
 [*][b]meh321[/b] - Address Library for SKSE Plugins
 [/list]

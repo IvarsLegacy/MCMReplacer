@@ -1,21 +1,60 @@
-// Prisma UI view. The page draws everything itself and reports user actions through mcmAction("verb|arg|...").
+// The menu page, shown by Prisma UI or Magelight UI (same page; Magelight gets it by its absolute path). The page draws
+// everything itself and reports user actions through mcmAction("verb|arg|...").
+// Host: Prisma UI if installed, else Magelight UI; Data\SKSE\Plugins\MCMReplacer.ini "UIHost=prisma|magelight" picks one.
 // Esc / gamepad B are forwarded as mcm.nav('back') so the page can close an open dialog first. While a keymap option
 // waits for a key, the next key press is caught here (DirectInput scan codes, like SkyUI).
 #include "view.h"
 #include "PrismaUI_API.h"
+#include "MagelightUI_API.h"
+
+#include <fstream>
 #include "mcm.h"
 
 namespace MCME::View
 {
 	namespace
 	{
+		namespace ML = MAGELIGHT_API;
 		PRISMA_UI_API::IVPrismaUI1* g_prisma = nullptr;
 		PrismaView                  g_view = 0;
+		const ML::MagelightApi4*    g_ml = nullptr;
+		ML::ModId                   g_mlMod = 0;
+		ML::ViewId                  g_mlView = 0;
 		std::atomic_bool            g_ready{ false };
 		std::atomic_bool            g_open{ false };
 		std::atomic_bool            g_capture{ false };
 		std::atomic_bool            g_boxHidden{ false };  // stepped aside for a game message box (MessageBoxMenu)
 		std::atomic_bool            g_shift{ false };      // a Shift key is held (game input)
+
+		bool HasView() { return (g_prisma && g_view) || (g_ml && g_mlView); }
+		void HostShow(bool focus)
+		{
+			if (g_prisma) {
+				g_prisma->Show(g_view);
+				if (focus) g_prisma->Focus(g_view, true);
+			} else if (g_ml) {
+				g_ml->ShowView(g_mlView, true);
+				if (focus) {
+					const auto r = g_ml->RequestUIMode(g_mlView, ML::kUIModeFlagPause);
+					if (r != ML::Result::Ok) logger::warn("Magelight UI refused the menu ({}): {}", static_cast<int>(r), g_ml->GetLastErrorMessage(g_mlMod));
+				}
+			}
+		}
+		void HostHide()
+		{
+			if (g_prisma) {
+				g_prisma->Unfocus(g_view);
+				g_prisma->Hide(g_view);
+			} else if (g_ml) {
+				if (g_ml->GetUIModeOwner() == g_mlMod) g_ml->ReleaseUIMode(g_mlMod);
+				g_ml->ShowView(g_mlView, false);
+			}
+		}
+		void HostInvoke(const char* js)
+		{
+			if (g_prisma) g_prisma->Invoke(g_view, js);
+			else if (g_ml) g_ml->InvokeJS(g_mlView, js);
+		}
 
 		// A mod may open a real game message box (Debug.MessageBox) from its page. Prisma draws above every game menu,
 		// so the box would sit hidden behind the view and could not be answered: step aside while it is open.
@@ -27,11 +66,10 @@ namespace MCME::View
 				if (!ev || ev->menuName != RE::MessageBoxMenu::MENU_NAME) return RE::BSEventNotifyControl::kContinue;
 				const bool opening = ev->opening;
 				SKSE::GetTaskInterface()->AddTask([opening] {
-					if (!g_prisma || !g_view) return;
+					if (!HasView()) return;
 					if (opening) {
 						if (g_open && !g_boxHidden.exchange(true)) {
-							g_prisma->Unfocus(g_view);
-							g_prisma->Hide(g_view);
+							HostHide();
 							logger::info("message box open - view steps aside");
 						}
 					} else if (g_boxHidden.exchange(false) && g_open) {
@@ -40,8 +78,7 @@ namespace MCME::View
 							g_boxHidden = true;  // the next box is already up
 							return;
 						}
-						g_prisma->Show(g_view);
-						g_prisma->Focus(g_view, true);
+						HostShow(true);
 						logger::info("message box closed - view back");
 					}
 				});
@@ -60,6 +97,100 @@ namespace MCME::View
 		{
 			std::string s = arg ? arg : "";
 			SKSE::GetTaskInterface()->AddTask([s] { MCM::Action(s); });
+		}
+
+		// Magelight calls page listeners on its render thread inside the frame, where SKSE's AddTask can hang: copy the
+		// text and let Magelight run it on the game thread
+		void OnMlAction(ML::ViewId, const char* arg, void*)
+		{
+			auto* s = new std::string(arg ? arg : "");
+			if (g_ml->PostGameTask([](void* u) { std::unique_ptr<std::string> a(static_cast<std::string*>(u)); MCM::Action(*a); }, s) != ML::Result::Ok) delete s;
+		}
+
+		void OnMlEvent(const ML::EventData* e, void*)  // game thread
+		{
+			if (!e || (e->view && e->view != g_mlView)) return;
+			switch (e->type) {
+			case ML::Event::ViewDomReady:
+				g_ready = true;
+				logger::info("view ready (Magelight UI)");
+				break;
+			case ML::Event::ViewLoadFailed:
+				logger::error("Magelight UI could not load the menu: {}", e->detail ? e->detail : "");
+				break;
+			case ML::Event::UIModeExited:
+			case ML::Event::UIModeRefused:
+				// not our own close or a message box: a load, the host's toggle key or another mod took over - close cleanly
+				if (g_open && !g_boxHidden) {
+					logger::info("Magelight UI ended the menu's UI mode - menu closed");
+					MCM::Action("close");
+				}
+				break;
+			case ML::Event::ConsoleMessage:
+				if (e->x >= 2) logger::warn("page error: {}", e->detail ? e->detail : "");
+				break;
+			case ML::Event::RenderDead:
+				logger::error("Magelight UI turned itself off for this session");
+				break;
+			default: break;
+			}
+		}
+
+		// Data\SKSE\Plugins\MCMReplacer.ini: UIHost = auto | prisma | magelight
+		std::string HostChoice()
+		{
+			std::ifstream f("Data/SKSE/Plugins/MCMReplacer.ini");
+			std::string   l, v = "auto";
+			while (std::getline(f, l)) {
+				std::string k;
+				for (char ch : l)
+					if (!std::isspace(static_cast<unsigned char>(ch))) k += static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+				if (k.rfind("uihost=", 0) == 0) v = k.substr(7);
+			}
+			return v;
+		}
+
+		bool InitMagelight()
+		{
+			g_ml = ML::RequestApi4();
+			if (!g_ml) return false;
+			if (g_ml->hostVersionNumber < ML::PackVersion(1, 0, 0)) {
+				logger::warn("Magelight UI {} is too old (needs 1.0.0)", g_ml->hostVersion ? g_ml->hostVersion : "?");
+				g_ml = nullptr;
+				return false;
+			}
+			ML::ModDesc md{};
+			md.size = sizeof(md);
+			md.modId = "MCMReplacer";
+			md.displayName = "MCM Replacer";
+			md.modVersion = ML::PackVersion(1, 0, 1);
+			md.minHostVersion = ML::PackVersion(1, 0, 0);
+			md.callbackThread = ML::CallbackThread::GameThread;
+			md.onEvent = OnMlEvent;
+			if (g_ml->RegisterMod(&md, &g_mlMod) != ML::Result::Ok) {
+				logger::warn("Magelight UI did not register the menu: {}", g_ml->GetLastErrorMessage(g_mlMod));
+				g_ml = nullptr;
+				return false;
+			}
+			wchar_t exe[MAX_PATH]{};
+			GetModuleFileNameW(nullptr, exe, MAX_PATH);
+			const auto page = (std::filesystem::path(exe).parent_path() / L"Data" / L"PrismaUI" / L"views" / L"MCMReplacer" / L"index.html").u8string();
+			ML::ViewDesc vd{};
+			vd.size = sizeof(vd);
+			vd.name = "menu";
+			vd.htmlPath = reinterpret_cast<const char*>(page.c_str());
+			vd.fullscreen = true;
+			vd.startVisible = false;
+			vd.layer = ML::Layer::Panel;
+			if (const auto r = g_ml->CreateViewEx(g_mlMod, &vd, &g_mlView); r != ML::Result::Ok) {
+				logger::error("Magelight UI could not create the menu ({}): {}", static_cast<int>(r), g_ml->GetLastErrorMessage(g_mlMod));
+				g_ml = nullptr;
+				return false;
+			}
+			g_ml->RegisterJSListenerEx(g_mlView, "mcmAction", OnMlAction, nullptr);
+			g_ml->SetEscapeCapture(g_mlView, true);  // Escape goes to the page (closes a dialog first, then the menu)
+			logger::info("MCM Replacer runs on Magelight UI {}", g_ml->hostVersion ? g_ml->hostVersion : "?");
+			return true;
 		}
 
 		// controller: buttons and the left stick become mcm.pad('<name>'); held directions repeat
@@ -173,7 +304,7 @@ namespace MCME::View
 						}
 						continue;
 					}
-					if (dev == RE::INPUT_DEVICE::kKeyboard && code == 1) Js("mcm.nav('back');");
+					if (dev == RE::INPUT_DEVICE::kKeyboard && code == 1 && !g_ml) Js("mcm.nav('back');");  // Magelight: the page gets Escape itself
 				}
 				return RE::BSEventNotifyControl::kContinue;
 			}
@@ -182,21 +313,25 @@ namespace MCME::View
 
 	void Init()
 	{
-		g_prisma = static_cast<PRISMA_UI_API::IVPrismaUI1*>(PRISMA_UI_API::RequestPluginAPI(PRISMA_UI_API::InterfaceVersion::V1));
-		if (!g_prisma) {
-			logger::error("Prisma UI not installed - MCM Replacer has no view");
+		const auto host = HostChoice();
+		if (host != "magelight")
+			g_prisma = static_cast<PRISMA_UI_API::IVPrismaUI1*>(PRISMA_UI_API::RequestPluginAPI(PRISMA_UI_API::InterfaceVersion::V1));
+		if (g_prisma) {
+			g_view = g_prisma->CreateView("MCMReplacer/index.html", OnDomReady);
+			g_prisma->Hide(g_view);
+			g_prisma->RegisterJSListener(g_view, "mcmAction", OnAction);
+			logger::info("MCM Replacer runs on Prisma UI");
+		} else if (host == "prisma" || !InitMagelight()) {
+			logger::error("{} - MCM Replacer has no view", host == "prisma" ? "UIHost=prisma, but Prisma UI is not installed" : "neither Prisma UI nor Magelight UI is installed");
 			return;
 		}
-		g_view = g_prisma->CreateView("MCMReplacer/index.html", OnDomReady);
-		g_prisma->Hide(g_view);
-		g_prisma->RegisterJSListener(g_view, "mcmAction", OnAction);
 		static Input input;
 		static BoxSink box;
 		if (auto ui = RE::UI::GetSingleton()) ui->AddEventSink<RE::MenuOpenCloseEvent>(&box);
 		if (auto mgr = RE::BSInputDeviceManager::GetSingleton()) mgr->AddEventSink(&input);
 	}
 
-	bool Available() { return g_prisma && g_view && g_ready; }
+	bool Available() { return HasView() && g_ready; }
 	bool IsOpen() { return g_open; }
 	bool ShiftHeld() { return g_shift; }
 
@@ -205,9 +340,8 @@ namespace MCME::View
 		if (!Available()) return;
 		g_open = true;
 		g_boxHidden = false;
-		g_prisma->Invoke(g_view, "mcm.open();");
-		g_prisma->Show(g_view);
-		g_prisma->Focus(g_view, true);
+		HostInvoke("mcm.open();");
+		HostShow(true);
 	}
 
 	void Hide()
@@ -215,15 +349,16 @@ namespace MCME::View
 		if (!g_open.exchange(false)) return;
 		g_capture = false;
 		g_boxHidden = false;
-		if (g_prisma && g_view) {
-			g_prisma->Unfocus(g_view);
-			g_prisma->Hide(g_view);
-		}
+		if (HasView()) HostHide();
 	}
 
 	void Js(const std::string& js)
 	{
-		if (!g_prisma || !g_view) return;
+		if (!HasView()) return;
+		if (g_ml) {
+			g_ml->InvokeJS(g_mlView, js.c_str());  // Magelight takes it from any thread
+			return;
+		}
 		SKSE::GetTaskInterface()->AddTask([js] {
 			if (g_prisma && g_view) g_prisma->Invoke(g_view, js.c_str());
 		});

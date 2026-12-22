@@ -9,7 +9,7 @@ saves every setting you change and restores it after loading a save or in a new 
   text input, colors, key maps), mod messages and questions. MCM Helper mods work too.
 - **No 128 menu limit.** Mods are found directly, without SkyUI's registration, so menus hidden by the
   limit show up as well.
-- **Fast.** Drawn with Prisma UI; most mod pages open in well under a second (a slow mod script stays slow).
+- **Fast.** Drawn with Prisma UI or Magelight UI, whichever you use; most mod pages open in well under a second (a slow mod script stays slow).
 - **Settings are saved automatically.** Every change is written to disk at once and restored in the
   background after loading a save or starting a new game. Untick "Restore on load" on a mod's page to
   leave that mod out.
@@ -33,7 +33,7 @@ saves every setting you change and restores it after loading a save or in a new 
 - [SKSE64](https://skse.silverlock.org/)
 - [Address Library for SKSE Plugins](https://www.nexusmods.com/skyrimspecialedition/mods/32444)
 - [SkyUI](https://www.nexusmods.com/skyrimspecialedition/mods/12604)
-- [Prisma UI](https://www.nexusmods.com/skyrimspecialedition/mods/148718)
+- [Prisma UI](https://www.nexusmods.com/skyrimspecialedition/mods/148718) **or** Magelight UI (one of the two is enough)
 
 ## Use
 
@@ -41,6 +41,13 @@ saves every setting you change and restores it after loading a save or in a new 
 - Hold **Shift** while choosing Mod Configuration to open SkyUI's original menu instead.
 - **Profiles & Saving** (top of the mod list): profiles, start profile, start buttons, "Restore now".
 - On a mod's page: "Restore on load", "Forget saved", "Hide from list".
+
+## Prisma UI or Magelight UI
+
+The menu works with either. With only one of them installed it uses that one. With both, it uses Prisma UI;
+to use Magelight UI instead, open `Data\SKSE\Plugins\MCMReplacer.ini` and set `UIHost = magelight`
+(`prisma` forces Prisma UI, `auto` is the default). The page lives in `Data\PrismaUI\views\MCMReplacer`
+for both.
 
 ## Make your own look
 
@@ -80,11 +87,12 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 
 - 1.0.1: the mod list is sorted by the names you see (translated, without the spaces and signs some mods put in front). Before, mods with a translated name were listed first.
   Six looks to pick from (Profiles & Saving > Look), and your own as .css files.
+  Works with Magelight UI as well as Prisma UI (UIHost in MCMReplacer.ini).
 - 1.0.0: first release.
 
 ## Credits
 
-- SKSE team, SkyUI team, Prisma UI, CommonLibSSE-NG, Address Library.
+- SKSE team, SkyUI team, Prisma UI, Severause (Magelight UI, MIT), CommonLibSSE-NG, Address Library.
 
 Author: {{AUTHOR}}
 
@@ -93,7 +101,7 @@ Author: {{AUTHOR}}
 {{NAME}}
 Copyright (C) 2026 {{AUTHOR}}
 
-The code of this mod ({{FOLDER}}.dll, the Papyrus script and the Prisma UI page) is free software: you can
+The code of this mod ({{FOLDER}}.dll, the Papyrus script and the menu page) is free software: you can
 redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any later version.
 

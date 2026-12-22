@@ -22,6 +22,7 @@ Copy-Item "$proj\view\MCMReplacer\themes\*.css" "$stage\PrismaUI\views\MCMReplac
 Copy-Item $pex "$stage\Scripts\"
 Copy-Item "$proj\papyrus\MCMReplacer.psc" "$stage\Source\Scripts\"
 Copy-Item "$proj\docs\LICENSE.txt" "$stage\SKSE\Plugins\MCMReplacer-LICENSE.txt"
+Copy-Item "$proj\docs\MCMReplacer.ini" "$stage\SKSE\Plugins\"
 
 function Fill([string]$src, [string]$dst) {
     $t = [IO.File]::ReadAllText($src)

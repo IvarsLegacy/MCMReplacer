@@ -1,6 +1,6 @@
 # MCM Replacer
 
-A fast replacement for SkyUI's Mod Configuration menu for Skyrim SE/AE: every MCM in one Prisma UI menu,
+A fast replacement for SkyUI's Mod Configuration menu for Skyrim SE/AE: every MCM in one Prisma UI or Magelight UI menu,
 every setting saved and restored automatically, profiles and a start profile for new games.
 No ESP, nothing written into saves, no MCM script replaced.
 
@@ -23,11 +23,12 @@ xmake
 
 ## Layout
 
-- `src/` SKSE plugin: MCM reading and driving (`mcm.cpp`), UI.* hook (`hook.cpp`), Prisma UI view (`view.cpp`),
+- `src/` SKSE plugin: MCM reading and driving (`mcm.cpp`), UI.* hook (`hook.cpp`), the view on Prisma UI or Magelight UI (`view.cpp`),
   settings and profiles on disk (`store.cpp`), pause menu entry (`journal.cpp`)
-- `view/MCMReplacer/index.html` the Prisma UI page
+- `view/MCMReplacer/index.html` the menu page, `view/MCMReplacer/themes/*.css` the looks
 - `papyrus/MCMReplacer.psc` native function declarations
 - `src/PrismaUI_API.h` from Prisma UI (API header, provided by its authors for use in other mods)
+- `src/MagelightUI_API.h` from Magelight UI by Severause (API header, MIT license)
 
 ## License
 

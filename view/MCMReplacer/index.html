@@ -689,7 +689,9 @@
 
   // keyboard: arrows/Enter/Backspace behave like the controller (Esc comes from the DLL as nav('back'))
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { e.preventDefault(); return; }
+    // Prisma: the plugin sends Escape as mcm.nav('back'). Magelight hands Escape to the page; while a key is being
+    // bound the plugin cancels that itself
+    if (e.key === 'Escape') { e.preventDefault(); if (window.__MAGELIGHT__ && state.dialog !== 'key') window.mcm.nav('back'); return; }
     if (e.key === 'f' && e.ctrlKey) { e.preventDefault(); $('search').focus(); $('search').select(); return; }
     var inField = document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'range';
     if (e.key === 'Enter' && state.dialog === 'slider') { var ok = $('box').querySelector('[data-b=ok]'); if (ok) ok.click(); return; }
