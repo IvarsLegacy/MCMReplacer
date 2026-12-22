@@ -1,0 +1,18 @@
+# only sources, build scripts and docs are public
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/xmake.lua
+!/xmake-requires.lock
+!/src/
+!/papyrus/
+!/view/
+!/docs/
+/docs/PLAN.md
+/docs/WERKZEUGE.md
+!/tools/
+/tools/*
+!/tools/build.ps1
+!/tools/install.ps1
+!/tools/package.ps1

@@ -1,0 +1,233 @@
+// Prisma UI view. The page draws everything itself and reports user actions through mcmAction("verb|arg|...").
+// Esc / gamepad B are forwarded as mcm.nav('back') so the page can close an open dialog first. While a keymap option
+// waits for a key, the next key press is caught here (DirectInput scan codes, like SkyUI).
+#include "view.h"
+#include "PrismaUI_API.h"
+#include "mcm.h"
+
+namespace MCME::View
+{
+	namespace
+	{
+		PRISMA_UI_API::IVPrismaUI1* g_prisma = nullptr;
+		PrismaView                  g_view = 0;
+		std::atomic_bool            g_ready{ false };
+		std::atomic_bool            g_open{ false };
+		std::atomic_bool            g_capture{ false };
+		std::atomic_bool            g_boxHidden{ false };  // stepped aside for a game message box (MessageBoxMenu)
+		std::atomic_bool            g_shift{ false };      // a Shift key is held (game input)
+
+		// A mod may open a real game message box (Debug.MessageBox) from its page. Prisma draws above every game menu,
+		// so the box would sit hidden behind the view and could not be answered: step aside while it is open.
+		class BoxSink final : public RE::BSTEventSink<RE::MenuOpenCloseEvent>
+		{
+		public:
+			RE::BSEventNotifyControl ProcessEvent(const RE::MenuOpenCloseEvent* ev, RE::BSTEventSource<RE::MenuOpenCloseEvent>*) override
+			{
+				if (!ev || ev->menuName != RE::MessageBoxMenu::MENU_NAME) return RE::BSEventNotifyControl::kContinue;
+				const bool opening = ev->opening;
+				SKSE::GetTaskInterface()->AddTask([opening] {
+					if (!g_prisma || !g_view) return;
+					if (opening) {
+						if (g_open && !g_boxHidden.exchange(true)) {
+							g_prisma->Unfocus(g_view);
+							g_prisma->Hide(g_view);
+							logger::info("message box open - view steps aside");
+						}
+					} else if (g_boxHidden.exchange(false) && g_open) {
+						auto ui = RE::UI::GetSingleton();
+						if (ui && ui->IsMenuOpen(RE::MessageBoxMenu::MENU_NAME)) {
+							g_boxHidden = true;  // the next box is already up
+							return;
+						}
+						g_prisma->Show(g_view);
+						g_prisma->Focus(g_view, true);
+						logger::info("message box closed - view back");
+					}
+				});
+				return RE::BSEventNotifyControl::kContinue;
+			}
+		};
+
+		void OnDomReady(PrismaView v)
+		{
+			if (g_prisma) g_prisma->Hide(v);
+			g_ready = true;
+			logger::info("view ready");
+		}
+
+		void OnAction(const char* arg)
+		{
+			std::string s = arg ? arg : "";
+			SKSE::GetTaskInterface()->AddTask([s] { MCM::Action(s); });
+		}
+
+		// controller: buttons and the left stick become mcm.pad('<name>'); held directions repeat
+		const char* PadName(std::uint32_t code)
+		{
+			switch (code) {
+			case 0x0001: return "up";
+			case 0x0002: return "down";
+			case 0x0004: return "left";
+			case 0x0008: return "right";
+			case 0x0010: return "start";
+			case 0x0020: return "back";
+			case 0x0100: return "lb";
+			case 0x0200: return "rb";
+			case 0x1000: return "a";
+			case 0x2000: return "b";
+			case 0x4000: return "x";
+			case 0x8000: return "y";
+			case 0x0009: return "lt";
+			case 0x000A: return "rt";
+			default: return nullptr;
+			}
+		}
+
+		void Pad(RE::ButtonEvent* b)
+		{
+			const auto  code = b->GetIDCode();
+			const char* name = PadName(code);
+			if (!name || !b->IsPressed()) return;
+			const bool dir = code <= 0x0008 || code == 0x0100 || code == 0x0200;
+			static std::uint32_t lastCode = 0;
+			static float         nextAt = 0.0f;
+			const float          held = b->HeldDuration();
+			if (b->IsDown()) {
+				lastCode = code;
+				nextAt = 0.38f;
+			} else {
+				if (!dir || code != lastCode || held < nextAt) return;  // repeat only held directions
+				nextAt = held + 0.075f;
+			}
+			Js(std::format("mcm.pad('{}');", name));
+		}
+
+		void Stick(float x, float y)
+		{
+			using C = std::chrono::steady_clock;
+			static const char*    last = nullptr;
+			static C::time_point next;
+			const char*           dir = nullptr;
+			if (std::fabs(x) > 0.55f || std::fabs(y) > 0.55f) dir = std::fabs(y) >= std::fabs(x) ? (y > 0 ? "up" : "down") : (x > 0 ? "right" : "left");
+			const auto now = C::now();
+			if (dir != last) {
+				last = dir;
+				if (!dir) return;
+				next = now + std::chrono::milliseconds(380);
+			} else if (!dir || now < next) {
+				return;
+			} else {
+				next = now + std::chrono::milliseconds(75);
+			}
+			Js(std::format("mcm.pad('{}');", dir));
+		}
+
+		class Input : public RE::BSTEventSink<RE::InputEvent*>
+		{
+		public:
+			RE::BSEventNotifyControl ProcessEvent(RE::InputEvent* const* ev, RE::BSTEventSource<RE::InputEvent*>*) override
+			{
+				if (!ev) return RE::BSEventNotifyControl::kContinue;
+				// Shift state from the game's own input (works with remappers and injected input), for the pause menu entry
+				for (auto e = *ev; e; e = e->next)
+					if (auto b = e->AsButtonEvent(); b && b->GetDevice() == RE::INPUT_DEVICE::kKeyboard && (b->GetIDCode() == 0x2A || b->GetIDCode() == 0x36)) {
+						if (b->IsDown()) g_shift = true;
+						else if (b->IsUp()) g_shift = false;
+					}
+				if (!g_open) return RE::BSEventNotifyControl::kContinue;
+				for (auto e = *ev; e; e = e->next) {
+					if (!g_capture) {
+						if (auto t = e->AsThumbstickEvent(); t && t->IsLeft()) {
+							Stick(t->xValue, t->yValue);
+							continue;
+						}
+						if (auto b = e->AsButtonEvent(); b && b->GetDevice() == RE::INPUT_DEVICE::kGamepad) {
+							Pad(b);
+							continue;
+						}
+					}
+					auto b = e->AsButtonEvent();
+					if (!b || !b->IsDown()) continue;
+					const auto code = static_cast<std::int32_t>(b->GetIDCode());
+					const auto dev = b->GetDevice();
+					if (g_capture) {
+						std::int32_t key = -1;
+						if (dev == RE::INPUT_DEVICE::kKeyboard) key = code;
+						else if (dev == RE::INPUT_DEVICE::kMouse) key = 256 + code;
+						else if (dev == RE::INPUT_DEVICE::kGamepad) {
+							// SkyUI / SKSE gamepad key codes start at 266
+							static const std::pair<std::uint32_t, std::int32_t> pad[] = { { 0x0001, 266 }, { 0x0002, 267 }, { 0x0004, 268 }, { 0x0008, 269 }, { 0x0010, 270 }, { 0x0020, 271 }, { 0x0040, 272 },
+								{ 0x0080, 273 }, { 0x0100, 274 }, { 0x0200, 275 }, { 0x1000, 276 }, { 0x2000, 277 }, { 0x4000, 278 }, { 0x8000, 279 }, { 0x0009, 280 }, { 0x000A, 281 } };
+							for (auto& [c, k] : pad)
+								if (static_cast<std::uint32_t>(code) == c) key = k;
+						}
+						if (key == 1 || key == 271) {  // Esc or the controller's Back button cancels
+							g_capture = false;
+							Js("mcm.keyCanceled();");
+							SKSE::GetTaskInterface()->AddTask([] { MCM::Action("keycancel"); });
+						} else if (key >= 0) {
+							g_capture = false;
+							Js(std::format("mcm.keyCaptured({});", key));
+							SKSE::GetTaskInterface()->AddTask([key] { MCM::KeyCaptured(key); });
+						}
+						continue;
+					}
+					if (dev == RE::INPUT_DEVICE::kKeyboard && code == 1) Js("mcm.nav('back');");
+				}
+				return RE::BSEventNotifyControl::kContinue;
+			}
+		};
+	}
+
+	void Init()
+	{
+		g_prisma = static_cast<PRISMA_UI_API::IVPrismaUI1*>(PRISMA_UI_API::RequestPluginAPI(PRISMA_UI_API::InterfaceVersion::V1));
+		if (!g_prisma) {
+			logger::error("Prisma UI not installed - MCM Replacer has no view");
+			return;
+		}
+		g_view = g_prisma->CreateView("MCMReplacer/index.html", OnDomReady);
+		g_prisma->Hide(g_view);
+		g_prisma->RegisterJSListener(g_view, "mcmAction", OnAction);
+		static Input input;
+		static BoxSink box;
+		if (auto ui = RE::UI::GetSingleton()) ui->AddEventSink<RE::MenuOpenCloseEvent>(&box);
+		if (auto mgr = RE::BSInputDeviceManager::GetSingleton()) mgr->AddEventSink(&input);
+	}
+
+	bool Available() { return g_prisma && g_view && g_ready; }
+	bool IsOpen() { return g_open; }
+	bool ShiftHeld() { return g_shift; }
+
+	void Show()
+	{
+		if (!Available()) return;
+		g_open = true;
+		g_boxHidden = false;
+		g_prisma->Invoke(g_view, "mcm.open();");
+		g_prisma->Show(g_view);
+		g_prisma->Focus(g_view, true);
+	}
+
+	void Hide()
+	{
+		if (!g_open.exchange(false)) return;
+		g_capture = false;
+		g_boxHidden = false;
+		if (g_prisma && g_view) {
+			g_prisma->Unfocus(g_view);
+			g_prisma->Hide(g_view);
+		}
+	}
+
+	void Js(const std::string& js)
+	{
+		if (!g_prisma || !g_view) return;
+		SKSE::GetTaskInterface()->AddTask([js] {
+			if (g_prisma && g_view) g_prisma->Invoke(g_view, js.c_str());
+		});
+	}
+
+	void CaptureKey(bool on) { g_capture = on; }
+}

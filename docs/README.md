@@ -1,0 +1,91 @@
+# {{NAME}} {{VERSION}}
+
+A fast replacement for SkyUI's Mod Configuration menu. It shows every SkyUI MCM in one quick menu,
+saves every setting you change and restores it after loading a save or in a new game.
+
+## Features
+
+- **Every MCM in one menu.** Mod list with search, pages, all option types (toggles, sliders, menus,
+  text input, colors, key maps), mod messages and questions. MCM Helper mods work too.
+- **No 128 menu limit.** Mods are found directly, without SkyUI's registration, so menus hidden by the
+  limit show up as well.
+- **Fast.** Drawn with Prisma UI; most mod pages open in well under a second (a slow mod script stays slow).
+- **Settings are saved automatically.** Every change is written to disk at once and restored in the
+  background after loading a save or starting a new game. Untick "Restore on load" on a mod's page to
+  leave that mod out.
+- **Profiles.** Save the settings of all mods into a profile, load it later or in another playthrough,
+  or use it as start profile for every new game (it loads in the background after character creation, without
+  opening the menu). Missing mods or options are listed, never fatal. In new games the menu remembers how each mod
+  looks right after character creation and only opens mods whose saved values differ, so loading gets much faster
+  from the second new game on.
+- **Start buttons.** Some mods only run after you press their start button once. In a new game the
+  menu can find these buttons and press them for you (setting: Off / Ask / Auto). "Never ask" leaves a mod alone
+  for good, for mods you only want to start yourself.
+- **Controller and keyboard.** D-pad/stick, A select, B back, X default, Y profiles, LB/RB pages.
+- **Safe.** No plugin (ESP), nothing is written into your saves, no MCM script is replaced. If a mod's
+  page hangs, only that mod is skipped.
+
+## Requirements
+
+- Skyrim Special Edition 1.5.97 or Anniversary Edition 1.6.x (not VR)
+- [SKSE64](https://skse.silverlock.org/)
+- [Address Library for SKSE Plugins](https://www.nexusmods.com/skyrimspecialedition/mods/32444)
+- [SkyUI](https://www.nexusmods.com/skyrimspecialedition/mods/12604)
+- [Prisma UI](https://www.nexusmods.com/skyrimspecialedition/mods/148718)
+
+## Use
+
+- Pause menu > **Mod Configuration** opens this menu.
+- Hold **Shift** while choosing Mod Configuration to open SkyUI's original menu instead.
+- **Profiles & Saving** (top of the mod list): profiles, start profile, start buttons, "Restore now".
+- On a mod's page: "Restore on load", "Forget saved", "Hide from list".
+
+## Install / uninstall
+
+Install with your mod manager. You can add or remove it at any time, also during a playthrough.
+
+Saved settings and profiles are kept outside your saves in
+`Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}\`. Delete that folder to start from scratch.
+The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
+
+## Compatibility
+
+- Works with any SkyUI MCM, including mods that use MCM Helper and patched SkyUI config scripts
+  (e.g. MCM Recorder).
+- Other mods that restore MCM settings (MCM Recorder playback, MCM Save Restore and similar) do the
+  same job; use only one of them for restoring, or they set the same options twice.
+- Tested on Skyrim SE 1.5.97 with about 160 MCMs. The Anniversary Edition build is the same DLL but has
+  not been tested in game yet; please report problems.
+
+## Known limits
+
+- Images that some mods show on their pages (SkyUI custom content, e.g. a logo page) are not drawn.
+- The first new game with a profile is slower: the menu learns how every mod looks in a fresh game. From the
+  second new game on only the mods with different values are opened.
+- Start buttons are found only on short pages (a start option with hardly anything else on the page),
+  to avoid pressing normal options. Press any other start button once yourself; it is remembered for
+  the next new game.
+
+## Credits
+
+- SKSE team, SkyUI team, Prisma UI, CommonLibSSE-NG, Address Library.
+
+Author: {{AUTHOR}}
+
+## License
+
+{{NAME}}
+Copyright (C) 2026 {{AUTHOR}}
+
+The code of this mod ({{FOLDER}}.dll, the Papyrus script and the Prisma UI page) is free software: you can
+redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program ({{FOLDER}}-LICENSE.txt).
+If not, see https://www.gnu.org/licenses/gpl-3.0.html
+
+{{FOLDER}}.dll is built with CommonLibSSE-NG (GPL-3.0), https://github.com/alandtse/CommonLibSSE-NG
+Complete source code: https://github.com/IvarsLegacy/{{FOLDER}}

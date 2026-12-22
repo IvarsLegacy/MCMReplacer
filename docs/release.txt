@@ -1,0 +1,4 @@
+# read by tools\package.ps1
+NAME = MCM Replacer
+AUTHOR = LencevioX
+FOLDER = MCMReplacer

@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mod Settings</title>
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; height: 100%; }
+  body { font-family: "Futura Condensed", "Segoe UI", Arial, sans-serif; color: #e6e0d4; font-size: 1.45vh; user-select: none; }
+  #root { display: none; position: absolute; left: 7vw; top: 7vh; width: 86vw; height: 86vh;
+    background: linear-gradient(180deg, rgba(16,16,18,0.95), rgba(10,10,12,0.94));
+    border: 1px solid rgba(220,205,170,0.22); border-radius: 6px; box-shadow: 0 1vh 4vh rgba(0,0,0,0.6); }
+  #root.open { display: flex; }
+  /* left column: search + mod list */
+  #side { width: 21vw; border-right: 1px solid rgba(220,205,170,0.14); display: flex; flex-direction: column; }
+  #brand { padding: 1.6vh 1.2vw 0.8vh; font-size: 2.1vh; letter-spacing: 0.12em; color: #f1e6cc; text-transform: uppercase; }
+  #count { padding: 0 1.2vw 0.8vh; color: #8f887a; font-size: 1.2vh; }
+  #search { margin: 0 1vw 1vh; padding: 0.8vh 0.7vw; background: rgba(255,255,255,0.06); border: 1px solid rgba(220,205,170,0.2);
+    border-radius: 4px; color: #fff; font: inherit; outline: none; }
+  #search:focus { border-color: rgba(240,210,150,0.6); }
+  #mods { flex: 1; overflow-y: auto; padding-bottom: 1vh; }
+  .mod { padding: 0.55vh 1.2vw; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #cfc8b8; }
+  .mod:hover { background: rgba(255,255,255,0.06); color: #fff; }
+  .mod.cur { background: linear-gradient(90deg, rgba(240,200,130,0.28), rgba(240,200,130,0.04)); color: #fff; box-shadow: inset 3px 0 0 #f0c98b; }
+  .mod .tag { color: #7d8a9c; font-size: 1.05vh; margin-left: 0.4vw; }
+  /* right: header, pages, options, info */
+  #main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #head { padding: 1.6vh 1.6vw 0.6vh; display: flex; align-items: baseline; gap: 1vw; }
+  #title { font-size: 2.3vh; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #busy { color: #b99b62; font-size: 1.2vh; visibility: hidden; }
+  #busy.on { visibility: visible; }
+  #close { margin-left: auto; cursor: pointer; color: #9c9584; padding: 0 0.4vw; font-size: 2vh; }
+  #close:hover { color: #fff; }
+  #pages { display: flex; flex-wrap: wrap; gap: 0.3vw; padding: 0.4vh 1.4vw 0.9vh; border-bottom: 1px solid rgba(220,205,170,0.12); }
+  .pg { padding: 0.45vh 0.8vw; border-radius: 3px; cursor: pointer; color: #b9b2a2; background: rgba(255,255,255,0.03); }
+  .pg:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  .pg.cur { color: #fff; background: rgba(240,200,130,0.2); box-shadow: inset 0 -2px 0 #f0c98b; }
+  #opts { flex: 1; overflow-y: auto; padding: 1vh 1.4vw; display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.2vw; align-content: start; }
+  .opt { display: flex; align-items: center; min-height: 3.1vh; padding: 0 0.6vw; border-radius: 3px; cursor: pointer; gap: 0.8vw; }
+  .opt:hover { background: rgba(255,255,255,0.06); }
+  .opt .t { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .opt .v { color: #f0d9a8; white-space: nowrap; max-width: 45%; overflow: hidden; text-overflow: ellipsis; }
+  .opt.dis { color: #6f6a60; cursor: default; }
+  .opt.dis .v { color: #7d7465; }
+  .opt.dis:hover { background: transparent; }
+  .opt.empty { cursor: default; }
+  .opt.empty:hover { background: transparent; }
+  .opt.hdr { cursor: default; color: #d8c79f; font-size: 1.25vh; text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 1px solid rgba(220,205,170,0.16); border-radius: 0; margin-top: 0.9vh; }
+  .opt.hdr:hover { background: transparent; }
+  .chk { width: 1.5vh; height: 1.5vh; border: 1px solid #a9a08b; border-radius: 2px; display: inline-block; position: relative; }
+  .chk.on { background: #e9c27e; border-color: #e9c27e; }
+  .chk.on::after { content: ""; position: absolute; left: 0.45vh; top: 0.1vh; width: 0.4vh; height: 0.85vh; border: solid #1a1712; border-width: 0 0.22vh 0.22vh 0; transform: rotate(45deg); }
+  .sw { width: 1.6vh; height: 1.6vh; border-radius: 2px; border: 1px solid rgba(255,255,255,0.4); display: inline-block; }
+  .keycap { border: 1px solid rgba(240,217,168,0.5); border-radius: 3px; padding: 0 0.4vw; font-size: 1.25vh; }
+  #info { min-height: 5vh; padding: 0.9vh 1.6vw 1.2vh; border-top: 1px solid rgba(220,205,170,0.12); color: #bdb6a6; white-space: pre-wrap; }
+  #empty { color: #8f887a; padding: 3vh 1.6vw; }
+  /* dialogs */
+  #dlg { display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.45); align-items: center; justify-content: center; }
+  #dlg.on { display: flex; }
+  #box { min-width: 26vw; max-width: 46vw; max-height: 70vh; display: flex; flex-direction: column; background: #17171a;
+    border: 1px solid rgba(220,205,170,0.3); border-radius: 6px; padding: 1.8vh 1.4vw; box-shadow: 0 1vh 4vh rgba(0,0,0,0.7); }
+  #box h3 { margin: 0 0 1.2vh; font-weight: normal; font-size: 1.8vh; color: #fff; }
+  #box .msg { white-space: pre-wrap; margin-bottom: 1.6vh; line-height: 1.4; overflow-y: auto; }
+  .btns { display: flex; justify-content: flex-end; gap: 0.6vw; margin-top: 1.6vh; }
+  .btn { padding: 0.6vh 1.2vw; border-radius: 4px; background: rgba(255,255,255,0.07); border: 1px solid rgba(220,205,170,0.25); cursor: pointer; }
+  .btn:hover { background: rgba(240,200,130,0.22); color: #fff; }
+  .btn.pri { background: rgba(240,200,130,0.25); border-color: rgba(240,200,130,0.6); color: #fff; }
+  .srow { display: flex; align-items: center; gap: 1vw; }
+  input[type=range] { flex: 1; accent-color: #e9c27e; }
+  .num, .txt { background: rgba(255,255,255,0.06); border: 1px solid rgba(220,205,170,0.25); color: #fff; font: inherit; padding: 0.5vh 0.5vw; border-radius: 3px; outline: none; }
+  .num { width: 6vw; text-align: right; }
+  .txt { width: 100%; box-sizing: border-box; }
+  .sval { min-width: 6vw; text-align: right; color: #f0d9a8; }
+  .mlist { overflow-y: auto; max-height: 50vh; }
+  .mi { padding: 0.55vh 0.6vw; cursor: pointer; border-radius: 3px; }
+  .mi:hover { background: rgba(255,255,255,0.07); }
+  .mi.cur { background: rgba(240,200,130,0.22); color: #fff; }
+  .pal { display: grid; grid-template-columns: repeat(10, 2.4vh); gap: 0.4vh; margin-bottom: 1.2vh; }
+  .pal div { width: 2.4vh; height: 2.4vh; border-radius: 3px; cursor: pointer; border: 1px solid rgba(255,255,255,0.15); }
+  /* controller / keyboard focus */
+  .foc { outline: 2px solid rgba(240,201,139,0.85); outline-offset: -2px; background: rgba(240,200,130,0.12) !important; }
+  .mod .dot { color: #e9c27e; font-size: 1vh; margin-left: 0.4vw; }
+  .mod.prof { color: #f0d9a8; border-bottom: 1px solid rgba(220,205,170,0.12); margin-bottom: 0.4vh; }
+  #modbar { display: none; padding: 0 1.6vw 0.5vh; gap: 1.2vw; align-items: center; color: #8f887a; font-size: 1.2vh; }
+  #modbar.on { display: flex; }
+  #modbar .ctl { display: inline-flex; align-items: center; gap: 0.4vw; cursor: pointer; padding: 0.2vh 0.4vw; border-radius: 3px; color: #bdb6a6; }
+  #modbar .ctl:hover { color: #fff; }
+  #modbar .chk { width: 1.2vh; height: 1.2vh; }
+  #modbar .chk.on::after { left: 0.33vh; top: 0.05vh; width: 0.3vh; height: 0.65vh; }
+  #opts.panel { display: block; }
+  .pp { max-width: 52vw; }
+  .ph { color: #d8c79f; font-size: 1.25vh; text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 1px solid rgba(220,205,170,0.16); margin: 1.6vh 0 0.8vh; padding-bottom: 0.3vh; }
+  .pt { color: #a9a292; margin-bottom: 0.9vh; line-height: 1.4; }
+  .pp .btn { display: inline-block; }
+  .prow { display: flex; align-items: center; gap: 0.6vw; padding: 0.35vh 0; }
+  .prow .pn { flex: 1; }
+  #run { display: none; padding: 0.6vh 1.6vw; border-top: 1px solid rgba(220,205,170,0.12); color: #e9c27e; white-space: pre-wrap; }
+  #run.on { display: block; }
+  #run.err { color: #ff9a7a; }
+  #hint { padding: 0.5vh 1.6vw 0.8vh; color: #6f6a60; font-size: 1.1vh; }
+  ::-webkit-scrollbar { width: 0.6vh; }
+  ::-webkit-scrollbar-thumb { background: rgba(220,205,170,0.25); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="side">
+    <div id="brand">Mod Settings</div>
+    <div id="count"></div>
+    <input id="search" placeholder="Search mods …" autocomplete="off">
+    <div id="mods"></div>
+  </div>
+  <div id="main">
+    <div id="head"><div id="title"></div><div id="busy">loading …</div><div id="close" title="Close (Esc)">✕</div></div>
+    <div id="modbar"><span id="saved"></span><span class="ctl nav" data-c="excl"><span class="chk" id="exclchk"></span>Restore on load</span><span class="ctl nav" data-c="forget">Forget saved</span><span class="ctl nav" data-c="hide" id="hidectl"></span><span class="ctl nav" data-c="bmode" id="bmode" title="Remembered buttons (start/enable, load preset) are pressed on load before the values"></span></div>
+    <div id="pages"></div>
+    <div id="opts"></div>
+    <div id="info"></div>
+    <div id="run"></div>
+    <div id="hint">Controller: A select · B back · X default · LB/RB page · Y profiles · Start close &nbsp;|&nbsp; Mouse: right-click = default</div>
+  </div>
+  <div id="dlg"><div id="box"></div></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  // option types / flags as in SKI_ConfigBase
+  var T = { EMPTY: 0, HEADER: 1, TEXT: 2, TOGGLE: 3, SLIDER: 4, MENU: 5, COLOR: 6, KEYMAP: 7, INPUT: 8 };
+  var F_DISABLED = 1, F_HIDDEN = 2, F_UNMAP = 4;
+  var $ = function (id) { return document.getElementById(id); };
+  function act(a) { if (window.mcmAction) window.mcmAction(a); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // SkyUI translation keys ($KEY) are not translated yet (stage 2): show them readable
+  function tr(s) { s = String(s == null ? '' : s); return s.charAt(0) === '$' ? s.substr(1).replace(/_/g, ' ') : s; }
+
+  var state = { mods: [], cur: -1, page: null, filter: '', hl: -1, dialog: null, busyTimer: 0 };
+
+  // ---------- formatting ----------
+  function fmt(f, n) {
+    if (f == null || f === '') f = '{0}';
+    f = tr(f);
+    return f.replace(/\{(\d+)\}/g, function (_, d) { return Number(n).toFixed(parseInt(d, 10)); });
+  }
+  var KEYS = { 1: 'Esc', 2: '1', 3: '2', 4: '3', 5: '4', 6: '5', 7: '6', 8: '7', 9: '8', 10: '9', 11: '0', 12: '-', 13: '=', 14: 'Backspace', 15: 'Tab',
+    16: 'Q', 17: 'W', 18: 'E', 19: 'R', 20: 'T', 21: 'Y', 22: 'U', 23: 'I', 24: 'O', 25: 'P', 26: '[', 27: ']', 28: 'Enter', 29: 'Left Ctrl',
+    30: 'A', 31: 'S', 32: 'D', 33: 'F', 34: 'G', 35: 'H', 36: 'J', 37: 'K', 38: 'L', 39: ';', 40: "'", 41: '`', 42: 'Left Shift', 43: '\\',
+    44: 'Z', 45: 'X', 46: 'C', 47: 'V', 48: 'B', 49: 'N', 50: 'M', 51: ',', 52: '.', 53: '/', 54: 'Right Shift', 55: 'Num *', 56: 'Left Alt',
+    57: 'Leertaste', 58: 'Feststell', 59: 'F1', 60: 'F2', 61: 'F3', 62: 'F4', 63: 'F5', 64: 'F6', 65: 'F7', 66: 'F8', 67: 'F9', 68: 'F10',
+    69: 'Num-Lock', 70: 'Rollen', 71: 'Num 7', 72: 'Num 8', 73: 'Num 9', 74: 'Num -', 75: 'Num 4', 76: 'Num 5', 77: 'Num 6', 78: 'Num +',
+    79: 'Num 1', 80: 'Num 2', 81: 'Num 3', 82: 'Num 0', 83: 'Num ,', 87: 'F11', 88: 'F12', 156: 'Num Enter', 157: 'Right Ctrl', 181: 'Num /',
+    183: 'Print Screen', 184: 'Right Alt', 197: 'Pause', 199: 'Home', 200: 'Up Arrow', 201: 'Page Up', 203: 'Left Arrow', 205: 'Right Arrow',
+    207: 'End', 208: 'Down Arrow', 209: 'Page Down', 210: 'Insert', 211: 'Delete', 256: 'Left Mouse', 257: 'Right Mouse', 258: 'Middle Mouse',
+    259: 'Mouse 4', 260: 'Mouse 5', 264: 'Wheel Up', 265: 'Wheel Down',
+    266: 'D-Pad Up', 267: 'D-Pad Down', 268: 'D-Pad Left', 269: 'D-Pad Right', 270: 'Start', 271: 'Back',
+    272: 'Linker Stick', 273: 'Rechter Stick', 274: 'LB', 275: 'RB', 276: 'A', 277: 'B', 278: 'X', 279: 'Y', 280: 'LT', 281: 'RT' };
+  function keyName(k) { k = Math.round(k); if (k < 0) return '—'; return KEYS[k] || ('Key ' + k); }
+  function hex(c) { c = Math.max(0, Math.round(c)) & 0xFFFFFF; return '#' + ('000000' + c.toString(16)).slice(-6); }
+
+  // ---------- mod list ----------
+  function drawMods() {
+    var f = state.filter.toLowerCase(), h = '', n = 0;
+    if (!f) h += '<div class="mod prof' + (state.cur === 'prof' ? ' cur' : '') + '" data-id="prof">★ Profiles &amp; Saving</div>';
+    var nh = 0;
+    state.mods.forEach(function (m) {
+      if (m.hidden && m.id !== state.cur) nh++;
+      if (m.hidden && !state.showHidden && m.id !== state.cur) return;
+      if (f && m.name.toLowerCase().indexOf(f) < 0 && tr(m.name).toLowerCase().indexOf(f) < 0) return;
+      n++;
+      h += '<div class="mod' + (m.id === state.cur ? ' cur' : '') + '" data-id="' + m.id + '"' + (m.hidden ? ' style="opacity:0.5"' : '') + '>' + esc(tr(m.name)) +
+        (m.helper ? '<span class="tag">MCM Helper</span>' : '') + (m.saved > 0 ? '<span class="dot" title="saved settings">●</span>' : '') + '</div>';
+    });
+    if (nh) h += '<div class="mod" data-id="hid" style="color:#8f887a">' + (state.showHidden ? 'Hide hidden mods' : 'Show ' + nh + ' hidden') + '</div>';
+    $('mods').innerHTML = h || '<div id="empty">No match</div>';
+    if (nav.zone === 'mods') refocus();
+    $('count').textContent = state.mods.length + ' mods' + (f ? ', ' + n + ' found' : '');
+  }
+  $('mods').addEventListener('click', function (e) {
+    var el = e.target.closest('.mod'); if (!el) return;
+    nav.zone = 'mods'; nav.i = Array.prototype.indexOf.call(modEls(), el);
+    if (el.dataset.id === 'prof') showProfiles(); else if (el.dataset.id === 'hid') { state.showHidden = !state.showHidden; drawMods(); } else selectMod(parseInt(el.dataset.id, 10), true);
+  });
+  $('search').addEventListener('input', function () { state.filter = this.value; drawMods(); });
+
+  function selectMod(id, send) {
+    if (id === state.cur && state.page) return;
+    state.cur = id; state.page = null; state.hl = -1; state.autoPage = null;
+    var m = state.mods[id];
+    $('title').textContent = m ? tr(m.name) : '';
+    $('opts').classList.remove('panel');
+    $('pages').innerHTML = ''; $('opts').innerHTML = ''; $('info').textContent = '';
+    drawModbar();
+    busy(true);
+    drawMods();
+    if (send) act('mod|' + id);
+  }
+
+  // ---------- page ----------
+  function busy(on) {
+    clearTimeout(state.busyTimer);
+    if (on) state.busyTimer = setTimeout(function () { $('busy').classList.add('on'); }, 120);
+    else $('busy').classList.remove('on');
+  }
+
+  function valueHtml(o) {
+    var type = o[0], str = o[3], num = o[4];
+    switch (type) {
+      case T.TOGGLE: return '<span class="chk' + (num ? ' on' : '') + '"></span>';
+      case T.SLIDER: return esc(fmt(str, num));
+      case T.TEXT: case T.MENU: case T.INPUT: return esc(tr(str));
+      case T.COLOR: return '<span class="sw" style="background:' + hex(num) + '"></span>';
+      case T.KEYMAP: return '<span class="keycap">' + esc(keyName(num)) + '</span>';
+      default: return '';
+    }
+  }
+
+  function drawPage() {
+    var p = state.page; if (!p) return;
+    // a mod with pages starts on its (mostly empty) title page in SkyUI: go straight to the first real page instead
+    if (p.pageIdx < 0 && (p.pages || []).length && !p.opts.some(function (o) { return o[0] > T.HEADER; })) {
+      if (state.autoPage !== p.mod) { state.autoPage = p.mod; busy(true); act('page|0'); return; }
+    } else if (p.pageIdx >= 0) state.autoPage = p.mod;
+    $('title').textContent = tr(p.title || (state.mods[p.mod] || {}).name || '');
+    var ph = '';
+    (p.pages || []).forEach(function (name, i) {
+      ph += '<div class="pg' + (i === p.pageIdx ? ' cur' : '') + '" data-i="' + i + '">' + esc(tr(name)) + '</div>';
+    });
+    $('pages').innerHTML = ph;
+    $('pages').style.display = ph ? '' : 'none';
+    var oh = '';
+    p.opts.forEach(function (o, i) {
+      var type = o[0], flags = o[1];
+      if (type === T.EMPTY || (flags & F_HIDDEN)) { oh += '<div class="opt empty"></div>'; return; }
+      if (type === T.HEADER) { oh += '<div class="opt hdr" data-i="' + i + '"><span class="t">' + esc(tr(o[2])) + '</span></div>'; return; }
+      oh += '<div class="opt' + (flags & F_DISABLED ? ' dis' : '') + '" data-i="' + i + '"><span class="t">' + esc(tr(o[2])) +
+        '</span><span class="v">' + valueHtml(o) + '</span></div>';
+    });
+    var scroll = $('opts').scrollTop;
+    $('opts').innerHTML = oh || '<div id="empty">' + (p.pageIdx < 0 && (p.pages || []).length ? 'Pick a page above.' : 'No options on this page.') + '</div>';
+    if (!p.resetCursor) $('opts').scrollTop = scroll; else $('opts').scrollTop = 0;
+    if (nav.zone === 'opts') {
+      if (p.resetCursor || nav.i < 0 || !actionable(nav.i)) nav.i = firstOpt();
+      refocus(true);
+    }
+  }
+
+  // ---------- saved settings of the current mod ----------
+  function drawModbar() {
+    var m = typeof state.cur === 'number' ? state.mods[state.cur] : null;
+    $('modbar').classList.toggle('on', !!m);
+    if (!m) return;
+    $('saved').textContent = m.saved > 0 ? m.saved + ' setting' + (m.saved === 1 ? '' : 's') + ' saved' : 'Nothing saved yet';
+    $('exclchk').classList.toggle('on', !m.excl);
+    $('hidectl').textContent = m.hidden ? 'Show in list again' : 'Hide from list';
+    var BM = { a: 'press automatically', s: 'start myself', n: 'never press' };
+    $('bmode').style.display = m.btn > 0 ? '' : 'none';
+    $('bmode').textContent = 'Buttons (' + (m.btn || 0) + '): ' + (BM[m.bmode] || BM.a);
+  }
+  $('modbar').addEventListener('click', function (e) {
+    var c = e.target.closest('.ctl'); if (!c) return;
+    ctl(c.dataset.c);
+  });
+  function ctl(c) {
+    var m = state.mods[state.cur]; if (!m) return;
+    if (c === 'excl') act('excl|' + (m.excl ? 0 : 1));
+    if (c === 'hide') act('hide|' + (m.hidden ? 0 : 1));
+    if (c === 'bmode') act('bmode|' + ({ a: 's', s: 'n', n: 'a' }[m.bmode] || 's'));
+    if (c === 'forget') {
+      if (!(m.saved > 0)) return;
+      confirmDlg('Forget the saved settings of "' + tr(m.name) + '"?\nThey will no longer be restored on load. The current values in the game stay as they are.', 'Forget', function () { act('forget'); });
+    }
+  }
+
+  // ---------- profiles ----------
+  var prof = { list: [], mods: 0, n: 0, start: '', smode: 'q' };
+  function pad2(x) { return (x < 10 ? '0' : '') + x; }
+  function defaultName() { var d = new Date(); return 'Profile ' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + '-' + pad2(d.getMinutes()); }
+  function showProfiles() {
+    state.cur = 'prof'; state.page = null;
+    $('title').textContent = 'Profiles & Saving';
+    $('pages').innerHTML = ''; $('pages').style.display = 'none'; $('info').textContent = '';
+    $('modbar').classList.remove('on');
+    busy(false); drawMods(); drawProfiles(); act('proflist');
+  }
+  function drawProfiles() {
+    if (state.cur !== 'prof') return;
+    var keep = $('pname') ? $('pname').value : defaultName();
+    var h = '<div class="pp"><div class="ph">Automatic</div><div class="pt">Every setting you change here is saved right away and restored automatically after loading a save or in a new game. ' +
+      'Saved: ' + prof.n + ' settings in ' + prof.mods + ' mods. To leave out a single mod, untick "Restore on load" at the top of its page.</div>' +
+      '<div class="btn nav" data-p="restore">Restore now</div>' +
+      '<div class="ph">Start profile for new games</div><div class="pt">Loaded automatically in the background in a new game once character creation is done, without opening the menu. ' +
+      'The automatically saved settings are applied on top. Current: ' + (prof.start ? '"' + esc(prof.start) + '"' : 'none') + '.</div>' +
+      (prof.start ? '<div class="btn nav" data-p="nostart">No start profile</div>' : '') +
+      '<div class="ph">Start buttons</div><div class="pt">Some mods only run after you press their start button once (e.g. Bathing in Skyrim). In a new game the menu looks for such buttons ' +
+      'once character creation is done. Off: do nothing. Ask: show the list and ask once. Auto: press them right away. A button you press yourself is always remembered and pressed again in the next new game.</div>' +
+      '<div class="srow">' + [['o', 'Off'], ['q', 'Ask'], ['a', 'Auto']].map(function (m) {
+        return '<div class="btn nav' + (prof.smode === m[0] ? ' pri' : '') + '" data-p="smode" data-n="' + m[0] + '">' + m[1] + '</div>';
+      }).join('') + '<div class="btn nav" data-p="scan">Find start buttons now</div></div>' +
+      '<div class="ph">SkyUI\'s own menu</div><div class="pt">Hold Shift while you choose Mod Configuration in the pause menu to open SkyUI\'s original menu instead of this one.</div>' +
+      '<div class="ph">Save profile</div><div class="pt">Saves every setting of every mod into a profile. This takes a few minutes; you can close the menu and keep playing meanwhile.</div>' +
+      '<div class="srow"><input id="pname" class="txt" style="flex:1" value="' + esc(keep) + '"><div class="btn pri nav" data-p="save">Save all to profile</div></div>' +
+      '<div class="ph">Load profile</div>';
+    if (!prof.list.length) h += '<div class="pt">No profiles yet.</div>';
+    prof.list.forEach(function (n) {
+      h += '<div class="prow"><span class="pn">' + esc(n) + (n === prof.start ? ' <span style="color:#e9c27e">(start profile)</span>' : '') + '</span><div class="btn nav" data-p="load" data-n="' + esc(n) + '">Load</div>' +
+        (n === prof.start ? '' : '<div class="btn nav" data-p="start" data-n="' + esc(n) + '">Use as start profile</div>') + '<div class="btn nav" data-p="del" data-n="' + esc(n) + '">Delete</div></div>';
+    });
+    $('opts').classList.add('panel');
+    $('opts').innerHTML = h + '</div>';
+    if (nav.zone === 'prof') refocus(true);
+  }
+  $('opts').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-p]'); if (!b || state.cur !== 'prof') return;
+    profAct(b.dataset.p, b.dataset.n);
+  });
+  function profAct(p, n) {
+    if (p === 'restore') act('restorenow');
+    else if (p === 'save') { var v = ($('pname').value || '').trim(); if (!v) v = defaultName(); act('profsave|' + v); }
+    else if (p === 'load') confirmDlg('Load profile "' + n + '"?\nAll mods are set to the values from the profile. Menus that no longer exist are listed afterwards.', 'Load', function () { act('profload|' + n); });
+    else if (p === 'start') act('profstart|' + n);
+    else if (p === 'nostart') act('profstart|');
+    else if (p === 'smode') act('startmode|' + n);
+    else if (p === 'scan') act('startscan');
+    else if (p === 'del') confirmDlg('Delete profile "' + n + '"?', 'Delete', function () { act('profdel|' + n); });
+  }
+
+  function runInfo(t, err) {
+    var r = $('run');
+    r.textContent = t; r.classList.toggle('on', !!t); r.classList.toggle('err', !!err);
+    if (err && t.indexOf('\n') >= 0 && !state.dialog) noteDlg(t);
+  }
+
+  $('pages').addEventListener('click', function (e) {
+    var el = e.target.closest('.pg'); if (!el || !state.page) return;
+    var i = parseInt(el.dataset.i, 10);
+    state.page.pageIdx = i; drawPage(); busy(true);
+    $('info').textContent = '';
+    act('page|' + i);
+  });
+
+  function optAt(e) {
+    var el = e.target.closest('.opt'); if (!el || el.dataset.i == null || !state.page) return null;
+    var i = parseInt(el.dataset.i, 10), o = state.page.opts[i];
+    return o ? { i: i, o: o } : null;
+  }
+  $('opts').addEventListener('mouseover', function (e) {
+    var x = optAt(e); if (!x || x.i === state.hl) return;
+    state.hl = x.i;
+    if (actionable(x.i)) { nav.zone = 'opts'; nav.i = x.i; refocus(); }
+    if (x.o[0] !== T.EMPTY) act('hl|' + x.i);
+  });
+  $('opts').addEventListener('click', function (e) {
+    var x = optAt(e); if (!x) return;
+    nav.zone = 'opts'; nav.i = x.i; refocus();
+    activate(x.i);
+  });
+  function activate(i) {
+    var o = state.page && state.page.opts[i];
+    if (!o || (o[1] & F_DISABLED)) return;
+    var x = { i: i, o: o };
+    switch (x.o[0]) {
+      case T.TEXT: case T.TOGGLE: act('sel|' + x.i); break;
+      case T.SLIDER: act('slider|' + x.i); break;
+      case T.MENU: act('menu|' + x.i); break;
+      case T.COLOR: act('color|' + x.i); break;
+      case T.INPUT: act('input|' + x.i); break;
+      case T.KEYMAP: keyDialog(x.i, x.o); break;
+    }
+  }
+  // right click = default value (like SkyUI's "Default" button)
+  $('opts').addEventListener('contextmenu', function (e) {
+    e.preventDefault();
+    var x = optAt(e); if (!x || (x.o[1] & F_DISABLED) || x.o[0] <= T.HEADER) return;
+    act('def|' + x.i);
+  });
+  $('close').addEventListener('click', function () { closeAll(); });
+
+  // ---------- dialogs ----------
+  function openDlg(kind, html) { state.dialog = kind; dlgPick = kind === 'color' ? -1 : 0; $('box').innerHTML = html; $('dlg').classList.add('on'); }
+  function closeDlg(cancel) {
+    if (!state.dialog) return;
+    var k = state.dialog; state.dialog = null; $('dlg').classList.remove('on'); $('box').innerHTML = '';
+    if (cancel && k === 'key') act('keycancel');
+    if (cancel && k === 'msg') act('msg|0');
+    if (cancel && /^(slider|menu|input|color)$/.test(k)) act('cancel');
+  }
+  function btns(okLabel, cancelLabel) {
+    return '<div class="btns">' + (cancelLabel ? '<div class="btn" data-b="cancel">' + esc(cancelLabel) + '</div>' : '') +
+      '<div class="btn pri" data-b="ok">' + esc(okLabel) + '</div></div>';
+  }
+  $('dlg').addEventListener('mousedown', function (e) { if (e.target === $('dlg') && state.dialog !== 'msg') closeDlg(true); });
+
+  function sliderDlg(i, start, def, min, max, step, f) {
+    var o = state.page && state.page.opts[i];
+    if (!(step > 0)) step = 1;
+    openDlg('slider', '<h3>' + esc(tr(o ? o[2] : '')) + '</h3><div class="srow"><input id="sr" type="range" min="' + min + '" max="' + max + '" step="' + step +
+      '" value="' + start + '"><input id="sn" class="num" value="' + start + '"><span id="sv" class="sval"></span></div>' +
+      '<div class="btns"><div class="btn" data-b="def">Default (' + esc(fmt(f, def)) + ')</div><div class="btn" data-b="cancel">Cancel</div><div class="btn pri" data-b="ok">OK</div></div>');
+    var sr = $('sr'), sn = $('sn');
+    function show(v) { $('sv').textContent = fmt(f, v); }
+    function clamp(v) { v = parseFloat(v); if (isNaN(v)) v = start; v = Math.min(max, Math.max(min, v)); return Math.round((v - min) / step) * step + min; }
+    sr.oninput = function () { sn.value = sr.value; show(sr.value); };
+    sn.onchange = function () { var v = clamp(sn.value); sn.value = +v.toFixed(6); sr.value = v; show(v); };
+    show(start);
+    $('box').onclick = function (e) {
+      var b = e.target.dataset.b; if (!b) return;
+      if (b === 'def') { sr.value = def; sn.value = def; show(def); return; }
+      if (b === 'ok') { var v = clamp(sn.value); closeDlg(false); act('sliderok|' + i + '|' + v); return; }
+      closeDlg(true);
+    };
+  }
+
+  function menuDlg(i, list, start, def) {
+    var o = state.page && state.page.opts[i], h = '<h3>' + esc(tr(o ? o[2] : '')) + '</h3><div class="mlist">';
+    list.forEach(function (s, k) { h += '<div class="mi' + (k === start ? ' cur' : '') + '" data-k="' + k + '">' + esc(tr(s)) + (k === def ? ' <span style="color:#8f887a">(default)</span>' : '') + '</div>'; });
+    h += '</div>' + btns('Cancel');
+    openDlg('menu', h.replace('class="btn pri" data-b="ok">Cancel', 'class="btn" data-b="cancel">Cancel'));
+    var cur = $('box').querySelector('.mi.cur'); if (cur) cur.scrollIntoView({ block: 'center' });
+    $('box').onclick = function (e) {
+      var mi = e.target.closest('.mi');
+      if (mi) { closeDlg(false); act('menuok|' + i + '|' + mi.dataset.k); return; }
+      if (e.target.dataset.b) closeDlg(true);
+    };
+  }
+
+  function inputDlg(i, text) {
+    var o = state.page && state.page.opts[i];
+    openDlg('input', '<h3>' + esc(tr(o ? o[2] : '')) + '</h3><input id="it" class="txt" value="' + esc(text) + '">' + btns('OK', 'Cancel'));
+    var it = $('it'); it.focus(); it.select();
+    function ok() { var v = it.value; closeDlg(false); act('inputok|' + i + '|' + v); }
+    it.onkeydown = function (e) { if (e.key === 'Enter') ok(); };
+    $('box').onclick = function (e) { var b = e.target.dataset.b; if (b === 'ok') ok(); else if (b) closeDlg(true); };
+  }
+
+  var PAL = ['#ffffff', '#c0c0c0', '#808080', '#404040', '#000000', '#ff0000', '#ff8000', '#ffff00', '#80ff00', '#00ff00',
+    '#00ff80', '#00ffff', '#0080ff', '#0000ff', '#8000ff', '#ff00ff', '#ff0080', '#804000', '#f0c98b', '#5c3a1e'];
+  function colorDlg(i, start, def) {
+    var o = state.page && state.page.opts[i], h = '<h3>' + esc(tr(o ? o[2] : '')) + '</h3><div class="pal">';
+    PAL.forEach(function (c) { h += '<div data-c="' + c + '" style="background:' + c + '"></div>'; });
+    h += '</div><div class="srow"><span class="sw" id="cs" style="width:3vh;height:3vh"></span><input id="ch" class="num" style="width:8vw;text-align:left" value="' + hex(start) + '">' +
+      (def >= 0 ? '<div class="btn" data-b="def">Default</div>' : '') + '</div>' + btns('OK', 'Cancel');
+    openDlg('color', h);
+    var ch = $('ch');
+    function show() { $('cs').style.background = /^#?[0-9a-f]{6}$/i.test(ch.value) ? (ch.value[0] === '#' ? ch.value : '#' + ch.value) : 'transparent'; }
+    ch.oninput = show; show();
+    $('box').onclick = function (e) {
+      if (e.target.dataset.c) { ch.value = e.target.dataset.c; show(); return; }
+      var b = e.target.dataset.b; if (!b) return;
+      if (b === 'def') { ch.value = hex(def); show(); return; }
+      if (b === 'ok') { var v = parseInt(ch.value.replace('#', ''), 16); if (isNaN(v)) return; closeDlg(false); act('colorok|' + i + '|' + v); return; }
+      closeDlg(true);
+    };
+  }
+
+  function keyDialog(i, o) {
+    openDlg('key', '<h3>' + esc(tr(o[2])) + '</h3><div class="msg">Press a new key …\nEsc cancels.</div>' +
+      '<div class="btns">' + ((o[1] & F_UNMAP) ? '<div class="btn" data-b="unmap">Unmap key</div>' : '') + '<div class="btn" data-b="cancel">Cancel</div></div>');
+    act('key|' + i);
+    $('box').onclick = function (e) {
+      var b = e.target.dataset.b; if (!b) return;
+      if (b === 'unmap') { act('keycancel'); closeDlg(false); act('unmap|' + i); return; }
+      closeDlg(true);
+    };
+  }
+
+  function messageDlg(msg, ok, cancel) {
+    openDlg('msg', '<div class="msg">' + esc(tr(msg)) + '</div>' + btns(tr(ok) || 'OK', cancel ? tr(cancel) : ''));
+    dlgPick = cancel ? 1 : 0; markBtn();
+    $('box').onclick = function (e) {
+      var b = e.target.dataset.b; if (!b) return;
+      state.dialog = null; $('dlg').classList.remove('on'); $('box').innerHTML = '';
+      act('msg|' + (b === 'ok' ? 1 : 0));
+    };
+  }
+
+  function confirmDlg(text, okLabel, fn) {
+    openDlg('confirm', '<div class="msg">' + esc(text) + '</div>' + btns(okLabel, 'Cancel'));
+    dlgPick = 1;
+    markBtn();
+    $('box').onclick = function (e) { var b = e.target.dataset.b; if (!b) return; closeDlg(false); if (b === 'ok') fn(); };
+  }
+  // mods that wait for their start button: one question for all of them
+  function startOffer(list) {
+    if (state.dialog) { setTimeout(function () { startOffer(list); }, 1000); return; }
+    var t = (list.length === 1 ? 'This mod seems to wait for its start button:' : 'These mods seem to wait for their start button:') + '\n' +
+      list.map(function (x) { return '  - ' + x[0] + '  (' + x[1] + (x[2] ? ': ' + x[2] : '') + ')'; }).join('\n') +
+      '\n\nPress ' + (list.length === 1 ? 'it' : 'them') + ' now? (Profiles & Saving > Start buttons: Off / Ask / Auto)';
+    openDlg('confirm', '<div class="msg">' + esc(t) + '\n"Never ask": you start ' + (list.length === 1 ? 'it' : 'them') + ' yourself when you want.</div>' +
+      btns('Start all', 'Not now').replace('<div class="btns">', '<div class="btns"><div class="btn" data-b="never">Never ask</div>'));
+    dlgPick = 2;
+    markBtn();
+    $('box').onclick = function (e) {
+      var b = e.target.dataset.b; if (!b) return; closeDlg(false);
+      act('startoffer|' + (b === 'ok' ? 1 : b === 'never' ? 2 : 0));
+    };
+  }
+  function noteDlg(text) {
+    openDlg('note', '<div class="msg">' + esc(text) + '</div>' + btns('OK'));
+    $('box').onclick = function (e) { if (e.target.dataset.b) closeDlg(false); };
+  }
+
+  function closeAll() {
+    if (state.dialog === 'msg') return;  // the mod waits for an answer
+    closeDlg(true);
+    $('root').classList.remove('open');
+    act('close');
+  }
+
+  // ---------- controller / keyboard navigation ----------
+  // zones: 'mods' (left list), 'ctl' (saved-settings bar), 'opts' (option grid, index = option index), 'prof' (profile panel)
+  var nav = { zone: 'mods', i: 0 };
+  var dlgPick = 0;
+  function modEls() { return $('mods').querySelectorAll('.mod'); }
+  function navEls() { return nav.zone === 'ctl' ? $('modbar').querySelectorAll('.nav') : $('opts').querySelectorAll('.nav'); }
+  function actionable(i) { var o = state.page && state.page.opts[i]; return !!o && o[0] > T.HEADER && !(o[1] & F_HIDDEN); }
+  function firstOpt() { var n = state.page ? state.page.opts.length : 0; for (var i = 0; i < n; i++) if (actionable(i)) return i; return -1; }
+  function optEl(i) { return $('opts').querySelector('.opt[data-i="' + i + '"]'); }
+  function refocus(noScroll) {
+    var all = document.querySelectorAll('.foc'); for (var k = 0; k < all.length; k++) all[k].classList.remove('foc');
+    var el = null;
+    if (nav.zone === 'mods') { var m = modEls(); if (m.length) { nav.i = Math.max(0, Math.min(nav.i, m.length - 1)); el = m[nav.i]; } }
+    else if (nav.zone === 'opts') { el = nav.i >= 0 ? optEl(nav.i) : null; }
+    else { var n = navEls(); if (n.length) { nav.i = Math.max(0, Math.min(nav.i, n.length - 1)); el = n[nav.i]; } }
+    if (!el) return;
+    el.classList.add('foc');
+    if (!noScroll || nav.zone !== 'opts') el.scrollIntoView({ block: 'nearest' });
+    if (nav.zone === 'opts' && nav.i !== state.hl) { state.hl = nav.i; act('hl|' + nav.i); }
+  }
+  function moveOpt(step) {
+    var n = state.page ? state.page.opts.length : 0;
+    for (var i = nav.i + step; i >= 0 && i < n; i += step) if (actionable(i)) { nav.i = i; refocus(); return true; }
+    return false;
+  }
+  function toOpts() {
+    if (state.cur === 'prof') { nav.zone = 'prof'; nav.i = 0; refocus(); return; }
+    if (!state.page) { nav.zone = 'opts'; nav.i = -1; return; }   // page still loading: focus comes with it
+    var f = firstOpt(); if (f < 0) return;
+    nav.zone = 'opts'; nav.i = f; refocus();
+  }
+  function toMods() {
+    nav.zone = 'mods';
+    var m = modEls(), want = state.cur === 'prof' ? 'prof' : String(state.cur);
+    for (var k = 0; k < m.length; k++) if (m[k].dataset.id === want) nav.i = k;
+    refocus();
+  }
+  function pickMod() {
+    var el = modEls()[nav.i]; if (!el) return;
+    if (el.dataset.id === 'prof') { showProfiles(); nav.zone = 'prof'; nav.i = 0; refocus(); return; }
+    if (el.dataset.id === 'hid') { state.showHidden = !state.showHidden; drawMods(); return; }
+    var id = parseInt(el.dataset.id, 10);
+    if (id === state.cur && state.page) { toOpts(); return; }
+    selectMod(id, true); nav.zone = 'opts'; nav.i = -1;
+  }
+  function switchPage(d) {
+    var p = state.page; if (!p || !(p.pages || []).length) return;
+    var i = p.pageIdx + d; if (i < 0) i = p.pages.length - 1; if (i >= p.pages.length) i = 0;
+    p.pageIdx = i; drawPage(); busy(true); $('info').textContent = '';
+    if (nav.zone === 'opts') nav.i = -1;
+    act('page|' + i);
+  }
+  function markBtn() {
+    var b = $('box').querySelectorAll('.btn'); for (var k = 0; k < b.length; k++) b[k].classList.toggle('foc', k === dlgPick);
+  }
+  function dialogPad(k) {
+    var d = state.dialog;
+    if (k === 'b') { if (d === 'msg') { var c = $('box').querySelector('[data-b=cancel]'); if (c) c.click(); } else closeDlg(true); return; }
+    if (d === 'slider') {
+      var sr = $('sr'), st = parseFloat(sr.step) || 1;
+      if (k === 'left' || k === 'right' || k === 'lb' || k === 'rb') {
+        var mul = (k === 'lb' || k === 'rb') ? 10 : 1, dir = (k === 'left' || k === 'lb') ? -1 : 1;
+        var v = Math.min(parseFloat(sr.max), Math.max(parseFloat(sr.min), parseFloat(sr.value) + dir * mul * st));
+        sr.value = v; sr.oninput();
+      } else if (k === 'x') { var df = $('box').querySelector('[data-b=def]'); if (df) df.click(); }
+      else if (k === 'a') { $('box').querySelector('[data-b=ok]').click(); }
+      return;
+    }
+    if (d === 'menu') {
+      var items = $('box').querySelectorAll('.mi'), cur = $('box').querySelector('.mi.cur'), idx = Array.prototype.indexOf.call(items, cur);
+      if (k === 'up' || k === 'down') {
+        idx = Math.max(0, Math.min(items.length - 1, idx + (k === 'up' ? -1 : 1)));
+        if (cur) cur.classList.remove('cur'); if (items[idx]) { items[idx].classList.add('cur'); items[idx].scrollIntoView({ block: 'nearest' }); }
+      } else if (k === 'a' && items[idx]) items[idx].click();
+      return;
+    }
+    if (d === 'color') {
+      var cells = $('box').querySelectorAll('.pal div');
+      if (/^(up|down|left|right)$/.test(k)) {
+        var step = { up: -10, down: 10, left: -1, right: 1 }[k];
+        dlgPick = dlgPick < 0 ? 0 : Math.max(0, Math.min(cells.length - 1, dlgPick + step));
+        for (var c2 = 0; c2 < cells.length; c2++) cells[c2].classList.toggle('foc', c2 === dlgPick);
+        cells[dlgPick].click();
+      } else if (k === 'x') { var dc = $('box').querySelector('[data-b=def]'); if (dc) dc.click(); }
+      else if (k === 'a') $('box').querySelector('[data-b=ok]').click();
+      return;
+    }
+    if (d === 'input') { if (k === 'a') $('box').querySelector('[data-b=ok]').click(); return; }
+    if (d === 'key') return;  // the DLL catches the next button
+    // msg, confirm, note: choose a button with left/right
+    var bs = $('box').querySelectorAll('.btn');
+    if (k === 'left' || k === 'right') { dlgPick = Math.max(0, Math.min(bs.length - 1, dlgPick + (k === 'left' ? -1 : 1))); markBtn(); }
+    else if (k === 'a' && bs[dlgPick]) bs[dlgPick].click();
+  }
+  function pad(k) {
+    if (!$('root').classList.contains('open')) return;
+    if (state.dialog) { dialogPad(k); return; }
+    if (k === 'start') { closeAll(); return; }
+    if (k === 'y') { if (state.cur === 'prof') toMods(); else { showProfiles(); nav.zone = 'prof'; nav.i = 0; refocus(); } return; }
+    if (k === 'lb' || k === 'rb') { switchPage(k === 'lb' ? -1 : 1); return; }
+    var z = nav.zone;
+    if (z === 'mods') {
+      var m = modEls();
+      if (k === 'up') nav.i = Math.max(0, nav.i - 1);
+      else if (k === 'down') nav.i = Math.min(m.length - 1, nav.i + 1);
+      else if (k === 'lt') nav.i = Math.max(0, nav.i - 12);
+      else if (k === 'rt') nav.i = Math.min(m.length - 1, nav.i + 12);
+      else if (k === 'a' || k === 'right') { pickMod(); return; }
+      else if (k === 'b') { closeAll(); return; }
+      refocus(); return;
+    }
+    if (z === 'opts') {
+      if (nav.i < 0) { if (k === 'b' || k === 'left') toMods(); else if ((k === 'a' || k === 'down') && state.page && (state.page.pages || []).length) switchPage(1); return; }
+      if (k === 'up') { if (!moveOpt(-2) && !moveOpt(-1)) { nav.zone = 'ctl'; nav.i = 0; refocus(); } }
+      else if (k === 'down') { if (!moveOpt(2)) moveOpt(1); }
+      else if (k === 'left') { if (nav.i % 2 === 1 && actionable(nav.i - 1)) { nav.i--; refocus(); } else if (!(nav.i % 2 === 1 && moveOpt(-1))) toMods(); }
+      else if (k === 'right') { if (nav.i % 2 === 0) moveOpt(1); }
+      else if (k === 'lt') { for (var s = 0; s < 6; s++) moveOpt(-2); }
+      else if (k === 'rt') { for (var s2 = 0; s2 < 6; s2++) moveOpt(2); }
+      else if (k === 'a') activate(nav.i);
+      else if (k === 'x') { var o = state.page.opts[nav.i]; if (o && !(o[1] & F_DISABLED)) act('def|' + nav.i); }
+      else if (k === 'b') toMods();
+      return;
+    }
+    if (z === 'ctl' || z === 'prof') {
+      var els = navEls(), horiz = z === 'ctl';
+      if (k === (horiz ? 'left' : 'up')) { if (nav.i > 0) { nav.i--; refocus(); } else if (horiz || true) toMods(); }
+      else if (k === (horiz ? 'right' : 'down')) { if (nav.i < els.length - 1) { nav.i++; refocus(); } }
+      else if (horiz && k === 'down') { nav.zone = 'opts'; nav.i = firstOpt(); if (nav.i < 0) toMods(); else refocus(); }
+      else if (!horiz && k === 'left') toMods();
+      else if (k === 'a' && els[nav.i]) { var el = els[nav.i]; if (z === 'ctl') ctl(el.dataset.c); else profAct(el.dataset.p, el.dataset.n); }
+      else if (k === 'b') toMods();
+    }
+  }
+
+  // keyboard: arrows/Enter/Backspace behave like the controller (Esc comes from the DLL as nav('back'))
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); return; }
+    if (e.key === 'f' && e.ctrlKey) { e.preventDefault(); $('search').focus(); $('search').select(); return; }
+    var inField = document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'range';
+    if (e.key === 'Enter' && state.dialog === 'slider') { var ok = $('box').querySelector('[data-b=ok]'); if (ok) ok.click(); return; }
+    if (inField) { if (e.key === 'ArrowDown' && document.activeElement === $('search')) { $('search').blur(); nav.zone = 'mods'; nav.i = 0; refocus(); e.preventDefault(); } return; }
+    var map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'a', ' ': 'a', Backspace: 'b', Delete: 'x', PageUp: 'lb', PageDown: 'rb' };
+    var k = map[e.key]; if (!k) return;
+    e.preventDefault(); pad(k);
+  });
+
+  // ---------- called from the DLL ----------
+  window.mcm = {
+    open: function () { $('root').classList.add('open'); closeDlg(false); drawMods(); nav.zone = 'mods'; nav.i = 0; refocus(); },
+    mods: function (list) { state.mods = list; state.cur = -1; state.page = null; $('title').textContent = 'Select a mod';
+      $('opts').classList.remove('panel'); $('modbar').classList.remove('on');
+      $('pages').innerHTML = ''; $('opts').innerHTML = '<div id="empty">Pick a mod on the left. Profiles are under "Profiles &amp; Saving" at the top.</div>'; $('info').textContent = ''; drawMods(); },
+    saved: function (id, n) { var m = state.mods[id]; if (!m) return; var had = m.saved > 0; m.saved = n; if (id === state.cur) drawModbar(); if (!had && n > 0) drawMods(); },
+    modState: function (id, n, excl) { var m = state.mods[id]; if (!m) return; m.saved = n; m.excl = excl; if (id === state.cur) drawModbar(); drawMods(); },
+    profiles: function (list, mods, n, start, smode) { prof.list = list; prof.mods = mods; prof.n = n; prof.start = start || ''; prof.smode = smode || 'q'; drawProfiles(); },
+    startOffer: function (list) { startOffer(list); },
+    hidden: function (id, on) { var m = state.mods[id]; if (!m) return; m.hidden = on; if (id === state.cur) drawModbar(); drawMods(); },
+    btnState: function (id, n, btn, mode) { var m = state.mods[id]; if (!m) return; var had = m.saved > 0; m.saved = n; m.btn = btn; m.bmode = mode; if (id === state.cur) drawModbar(); if (!had && n > 0) drawMods(); },
+    runInfo: function (t, err) { runInfo(t, err); },
+    stuck: function (t) { busy(false); runInfo(t, true); },
+    pad: function (k) { pad(k); },
+    selectMod: function (id) { selectMod(id, false); },
+    page: function (p) { if (p.mod !== state.cur) return; busy(false); state.page = p; if (p.resetCursor) state.hl = -1; drawPage(); drawModbar(); },
+    info: function (t) { $('info').textContent = tr(t); },
+    slider: function (i, start, def, min, max, step, f) { sliderDlg(i, start, def, min, max, step, f); },
+    menu: function (i, list, start, def) { menuDlg(i, list, start, def); },
+    input: function (i, text) { inputDlg(i, text); },
+    color: function (i, start, def) { colorDlg(i, start, def); },
+    message: function (msg, ok, cancel) { messageDlg(msg, ok, cancel); },
+    keyCaptured: function () { if (state.dialog === 'key') { state.dialog = null; $('dlg').classList.remove('on'); } },
+    keyCanceled: function () { if (state.dialog === 'key') { state.dialog = null; $('dlg').classList.remove('on'); } },
+    nav: function (k) { if (k === 'back') { if (state.dialog && state.dialog !== 'msg') closeDlg(true); else if (!state.dialog) { if (nav.zone !== 'mods') toMods(); else closeAll(); } } }
+  };
+})();
+</script>
+</body>
+</html>
