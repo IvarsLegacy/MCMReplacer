@@ -18,7 +18,7 @@ target('MCMReplacer')
     add_rules('commonlibsse-ng.plugin', {
         name        = 'MCMReplacer',
         author      = 'LencevioX',
-        description = 'Fast mod settings menu for every SkyUI MCM, drawn with Prisma UI; saves and restores settings.'
+        description = 'Fast mod settings menu for every SkyUI MCM, drawn with Prisma UI or Magelight UI; saves and restores settings.'
     })
     add_files('src/**.cpp')
     add_headerfiles('src/**.h')
