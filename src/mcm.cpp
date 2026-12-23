@@ -2186,7 +2186,9 @@ namespace MCME::MCM
 			++g_resetCount;
 		} else if (c.fn == "InvokeString" && t == ".setInfoText") {
 			g_info = c.s;
-			View::Js("mcm.info(" + QT(g_info) + ");");
+			std::string text = Display(g_info);
+			for (size_t p; (p = text.find("\\n")) != std::string::npos;) text.replace(p, 2, "\n");  // SkyUI turns a written \n into a line break
+			View::Js("mcm.info(" + Q(text) + ");");
 		} else if (c.fn == "InvokeString" && t == ".setTitleText") {
 			g_title = c.s;
 		} else if (c.fn == "InvokeStringA" && t == ".setMenuDialogOptions") {

@@ -97,7 +97,8 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 
 - 1.0.5: engine for the separate mod "MCM Replacer - SKSE Menu Framework Edition", which shows the MCMs inside SKSE
   Menu Framework (only a different look: the MCMs and their logic stay as they are). Key names Space, Caps Lock, Scroll Lock and the
-  stick buttons are shown in English.
+  stick buttons are shown in English. Fix: info texts that write "\n" for a new line (e.g. A Matter of Time) showed
+  a literal "\n" - it is a line break now.
 - 1.0.4: fix: with Magelight UI, binding a key (e.g. OStim "Scene start") waited for a key that never came -
   the keyboard seemed dead, only mouse buttons worked. The page now catches the key itself; Esc cancels.
 - 1.0.3: colours and bold/italic text on MCM pages are drawn (before, a coloured text from a translation file
