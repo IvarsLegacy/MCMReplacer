@@ -69,6 +69,7 @@ Saved settings and profiles live in [i]Documents\My Games\Skyrim Special Edition
 
 [size=4][b]Changelog[/b][/size]
 [list]
+[*][b]1.0.6[/b] - [b]Fix:[/b] key options could not be unbound. A click on "Cancel" or "Unmap key" in the key dialog was taken as the new key (left mouse button) - the left mouse button is never bound now, it only clicks the buttons. And like in SkyUI, the Wait key (T) or the controller's Back button over a key option unbinds it (only where the mod allows unbinding).
 [*][b]1.0.5[/b] - Engine for the separate mod [b]MCM Replacer - SKSE Menu Framework Edition[/b], which shows the MCMs inside SKSE Menu Framework (only a different look: the MCMs and their logic stay as they are). Key names Space, Caps Lock, Scroll Lock and the stick buttons are shown in English. [b]Fix:[/b] info texts that write "\n" for a new line (e.g. A Matter of Time) showed a literal "\n" - it is a line break now.
 [*][b]1.0.4[/b] - [b]Fix:[/b] with Magelight UI, binding a key (e.g. OStim "Scene start") waited for a key that never came - the keyboard seemed dead, only mouse buttons worked. The key is now caught by the menu page itself; Esc cancels.
 [*][b]1.0.3[/b] - colours and bold/italic text on MCM pages are drawn (a coloured text from a translation file showed its raw <font color> tag). [b]Fix:[/b] MCM Helper lists are found even when a translator mod changes the option's text (e.g. Wayfarer's Glance "Style"), and lists a mod fills from its script show too. Optional: show the Mod Organizer 2 folder names in the list (ModNames = mo2 in MCMReplacer.ini).

@@ -53,4 +53,8 @@ The look comes from SKSE Menu Framework and its themes.
 
 ## Changelog
 
+- 1.0.1: Fix: key options could not be unbound. A click on "Cancel" or "Unbind" in the key dialog was taken as the new key
+  (left mouse button) - the left mouse button is never bound now, it only clicks the buttons. And like in SkyUI, the Wait key
+  (T) or the controller's Back button over a key option unbinds it (only where the mod allows unbinding). The key dialog has a Cancel button.
+  Needs MCM Replacer 1.0.6 (included).
 - 1.0.0: first version.
