@@ -2524,6 +2524,10 @@ namespace MCME::MCM
 		} else if (v == "keycancel") {
 			g_keyIdx = -1;
 			View::CaptureKey(false);
+		} else if (v == "keyset") {
+			// Magelight UI gives the keyboard to the page, not to the game's input: the page sends the key it caught
+			View::CaptureKey(false);
+			KeyCaptured(n(1));  // g_lock is recursive
 		} else if (v == "unmap") {
 			g_recIdx = idx;
 			Enqueue(Call("RemapKey", [idx] { return RE::MakeFunctionArguments(static_cast<std::int32_t>(idx), static_cast<std::int32_t>(-1), RE::BSFixedString(""), RE::BSFixedString("")); }, Dirty));

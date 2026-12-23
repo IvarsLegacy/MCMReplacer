@@ -3,7 +3,7 @@ set_xmakever('3.0.1')
 includes(os.getenv('COMMONLIB_PATH') or 'lib/commonlibsse-ng')
 
 set_project('MCMReplacer')
-set_version('1.0.3')
+set_version('1.0.4')
 
 set_languages('c++23')
 set_warnings('allextra')

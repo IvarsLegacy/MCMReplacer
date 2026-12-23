@@ -750,7 +750,32 @@
   }
 
   // keyboard: arrows/Enter/Backspace behave like the controller (Esc comes from the DLL as nav('back'))
+  // DOM key (e.code) -> DirectInput scan code, the numbers SkyUI key options use. Needed with Magelight UI: it gives
+  // the keyboard to the page, so the plugin never sees the key the player presses to bind it.
+  var DX = (function () {
+    var m = { Escape: 1, Minus: 12, Equal: 13, Backspace: 14, Tab: 15, BracketLeft: 26, BracketRight: 27, Enter: 28, ControlLeft: 29,
+      Semicolon: 39, Quote: 40, Backquote: 41, ShiftLeft: 42, Backslash: 43, Comma: 51, Period: 52, Slash: 53, ShiftRight: 54,
+      NumpadMultiply: 55, AltLeft: 56, Space: 57, CapsLock: 58, NumLock: 69, ScrollLock: 70, NumpadSubtract: 74, NumpadAdd: 78,
+      NumpadDecimal: 83, IntlBackslash: 86, F11: 87, F12: 88, NumpadEnter: 156, ControlRight: 157, NumpadDivide: 181,
+      PrintScreen: 183, AltRight: 184, Pause: 197, Home: 199, ArrowUp: 200, PageUp: 201, ArrowLeft: 203, ArrowRight: 205,
+      End: 207, ArrowDown: 208, PageDown: 209, Insert: 210, Delete: 211, MetaLeft: 219, MetaRight: 220, ContextMenu: 221 };
+    'QWERTYUIOP'.split('').forEach(function (c, i) { m['Key' + c] = 16 + i; });
+    'ASDFGHJKL'.split('').forEach(function (c, i) { m['Key' + c] = 30 + i; });
+    'ZXCVBNM'.split('').forEach(function (c, i) { m['Key' + c] = 44 + i; });
+    '1234567890'.split('').forEach(function (c, i) { m['Digit' + c] = 2 + i; });
+    for (var f = 1; f <= 10; f++) m['F' + f] = 58 + f;
+    [82, 79, 80, 81, 75, 76, 77, 71, 72, 73].forEach(function (c, i) { m['Numpad' + i] = c; });
+    return m;
+  })();
+
   document.addEventListener('keydown', function (e) {
+    if (state.dialog === 'key' && window.__MAGELIGHT__) {
+      e.preventDefault();
+      if (e.code === 'Escape') { act('keycancel'); window.mcm.keyCanceled(); return; }
+      var dx = DX[e.code];
+      if (dx) { act('keyset|' + dx); window.mcm.keyCaptured(dx); }
+      return;
+    }
     // Prisma: the plugin sends Escape as mcm.nav('back'). Magelight hands Escape to the page; while a key is being
     // bound the plugin cancels that itself
     if (e.key === 'Escape') { e.preventDefault(); if (window.__MAGELIGHT__ && state.dialog !== 'key') window.mcm.nav('back'); return; }

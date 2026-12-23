@@ -95,6 +95,8 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 
 ## Changelog
 
+- 1.0.4: fix: with Magelight UI, binding a key (e.g. OStim "Scene start") waited for a key that never came -
+  the keyboard seemed dead, only mouse buttons worked. The page now catches the key itself; Esc cancels.
 - 1.0.3: colours and bold/italic text on MCM pages are drawn (before, a coloured text from a translation file
   showed its raw `<font color=...>` tag). MCM Helper lists are found even when a translator mod changes the
   option's text (e.g. Wayfarer's Glance "Style"), and lists a mod fills from its script (SetMenuOptions) show
