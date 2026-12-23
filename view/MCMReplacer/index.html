@@ -153,7 +153,7 @@
     <div id="opts"></div>
     <div id="info"></div>
     <div id="run"></div>
-    <div id="hint">Controller: A select · B back · X default · LB/RB page · Y profiles · Start close &nbsp;|&nbsp; Mouse: right-click = default</div>
+    <div id="hint">Controller: A select · B back · X default · Back unmap key · LB/RB page · Y profiles · Start close &nbsp;|&nbsp; Mouse: right-click = default · T unmaps a key</div>
   </div>
   <div id="dlg"><div id="box"></div></div>
 </div>
@@ -560,6 +560,14 @@
     };
   }
 
+  // SkyUI: the Wait key (T) or the controller's Back button over a key option with an "unmap" flag clears that key
+  function unmapAt(i) {
+    var o = state.page && state.page.opts[i];
+    if (!o || o[0] !== T.KEYMAP || !(o[1] & F_UNMAP) || (o[1] & (F_DISABLED | F_HIDDEN))) return;
+    act('unmap|' + i);
+  }
+  function unmapHere() { if (!state.dialog && state.page) unmapAt(nav.zone === 'opts' && nav.i >= 0 ? nav.i : state.hl); }
+
   function keyDialog(i, o) {
     openDlg('key', '<h3>' + esc(tr(o[2])) + '</h3><div class="msg">Press a new key …\nEsc cancels.</div>' +
       '<div class="btns">' + ((o[1] & F_UNMAP) ? '<div class="btn" data-b="unmap">Unmap key</div>' : '') + '<div class="btn" data-b="cancel">Cancel</div></div>');
@@ -735,6 +743,7 @@
       else if (k === 'rt') { for (var s2 = 0; s2 < 6; s2++) moveOpt(2); }
       else if (k === 'a') activate(nav.i);
       else if (k === 'x') { var o = state.page.opts[nav.i]; if (o && !(o[1] & F_DISABLED)) act('def|' + nav.i); }
+      else if (k === 'back') unmapAt(nav.i);
       else if (k === 'b') toMods();
       return;
     }
@@ -779,6 +788,7 @@
     // Prisma: the plugin sends Escape as mcm.nav('back'). Magelight hands Escape to the page; while a key is being
     // bound the plugin cancels that itself
     if (e.key === 'Escape') { e.preventDefault(); if (window.__MAGELIGHT__ && state.dialog !== 'key') window.mcm.nav('back'); return; }
+    if (window.__MAGELIGHT__ && DX[e.code] && DX[e.code] === window.mcm.unmapKey && !(document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))) { unmapHere(); return; }
     if (e.key === 'f' && e.ctrlKey) { e.preventDefault(); $('search').focus(); $('search').select(); return; }
     var inField = document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'range';
     if (e.key === 'Enter' && state.dialog === 'slider') { var ok = $('box').querySelector('[data-b=ok]'); if (ok) ok.click(); return; }
@@ -819,7 +829,8 @@
     message: function (msg, ok, cancel) { messageDlg(msg, ok, cancel); },
     keyCaptured: function () { if (state.dialog === 'key') { state.dialog = null; $('dlg').classList.remove('on'); } },
     keyCanceled: function () { if (state.dialog === 'key') { state.dialog = null; $('dlg').classList.remove('on'); } },
-    nav: function (k) { if (k === 'back') { if (state.dialog && state.dialog !== 'msg') closeDlg(true); else if (!state.dialog) { if (nav.zone !== 'mods') toMods(); else closeAll(); } } }
+    unmapKey: 20,
+    nav: function (k) { if (k === 'unmap') { if (!(document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))) unmapHere(); return; } if (k === 'back') { if (state.dialog && state.dialog !== 'msg') closeDlg(true); else if (!state.dialog) { if (nav.zone !== 'mods') toMods(); else closeAll(); } } }
   };
 })();
 </script>

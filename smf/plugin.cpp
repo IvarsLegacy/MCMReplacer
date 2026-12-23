@@ -163,6 +163,7 @@ namespace
 	} g_prof;
 	std::atomic<int>         g_keyWait{ 0 };     // 1 = waiting for a key to bind
 	std::atomic<int>         g_keyGot{ -2 };     // the key caught by the input callback, -1 = canceled
+	std::atomic<bool>        g_unmapReq{ false };  // Wait key (T) or the controller's Back button: unmap the key option under the cursor
 	SKSEMenuFramework::Model::InputEvent* g_input = nullptr;
 
 	Mod* FindMod(int id)
@@ -360,10 +361,32 @@ namespace
 	// ---------- key capture: the next key press while the key dialog is open ----------
 	bool __stdcall OnInput(RE::InputEvent* ev)
 	{
-		if (!g_keyWait) return false;
+		if (!g_keyWait) {
+			// SkyUI unmaps the key option under the cursor with the Wait key (T) or the controller's Back button
+			for (auto e = ev; e; e = e->next) {
+				auto b = e->AsButtonEvent();
+				if (!b || !b->IsDown()) continue;
+				const auto code = b->GetIDCode();
+				if (b->GetDevice() == RE::INPUT_DEVICE::kGamepad && code == 0x0020) g_unmapReq = true;
+				if (b->GetDevice() == RE::INPUT_DEVICE::kKeyboard) {
+					auto      cm = RE::ControlMap::GetSingleton();
+					auto      wait = cm ? cm->GetMappedKey("Wait", RE::INPUT_DEVICE::kKeyboard) : 0xFFu;
+					if (wait == 0xFFu || wait == 0) wait = 0x14;  // T
+					if (code == wait && !GetIO()->WantTextInput) g_unmapReq = true;
+				}
+			}
+			return false;
+		}
+		bool lmb = false;
 		for (auto e = ev; e; e = e->next) {
 			auto b = e->AsButtonEvent();
-			if (!b || !b->IsDown()) continue;
+			if (!b) continue;
+			// the left mouse button clicks the dialog's buttons (Cancel, Unbind): never bound as a key
+			if (b->GetDevice() == RE::INPUT_DEVICE::kMouse && b->GetIDCode() == 0) {
+				lmb = true;
+				continue;
+			}
+			if (!b->IsDown()) continue;
 			const auto code = static_cast<std::int32_t>(b->GetIDCode());
 			int        key = -1;
 			switch (b->GetDevice()) {
@@ -385,7 +408,7 @@ namespace
 			g_keyGot = (key == 1 || key == 271) ? -1 : key;  // Esc or the controller's Back button cancels
 			return true;
 		}
-		return true;  // nothing else reaches the menu while it waits
+		return !lmb;  // nothing else reaches the menu while it waits, only the left mouse button for the dialog's buttons
 	}
 
 	// ---------- drawing ----------
@@ -435,6 +458,7 @@ namespace
 			g_hl = i;
 			Act(std::format("hl|{}", i));
 		}
+		if (hovered && o.type == kKeymap && (o.flags & kUnmap) && !g_dlg.kind && g_unmapReq.exchange(false)) Act(std::format("unmap|{}", i));
 		if (right && o.type > kHeader) Act(std::format("def|{}", i));
 		if (!clicked) return;
 		switch (o.type) {
@@ -539,6 +563,12 @@ namespace
 					g_keyWait = 0;
 					Act("keycancel");
 					done(std::format("unmap|{}", i));
+					break;
+				}
+				if (g_dlg.sel) SameLine();
+				if (Button("Cancel")) {
+					g_keyWait = 0;
+					done("keycancel");
 					break;
 				}
 				break;
@@ -807,6 +837,7 @@ namespace
 			EndTable();
 		}
 		DrawDialog();
+		g_unmapReq = false;  // only for the option under the cursor in this frame
 	}
 
 	void __stdcall OnMenuEvent(SKSEMenuFramework::Model::EventType t)

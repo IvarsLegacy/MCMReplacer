@@ -195,6 +195,13 @@ namespace MCME::View
 		}
 
 		// controller: buttons and the left stick become mcm.pad('<name>'); held directions repeat
+		std::int32_t WaitKey()
+		{
+			auto cm = RE::ControlMap::GetSingleton();
+			const auto k = cm ? cm->GetMappedKey("Wait", RE::INPUT_DEVICE::kKeyboard) : 0xFFu;
+			return k == 0xFFu || k == 0 ? 0x14 : static_cast<std::int32_t>(k);  // T
+		}
+
 		const char* PadName(std::uint32_t code)
 		{
 			switch (code) {
@@ -283,6 +290,8 @@ namespace MCME::View
 					if (!b || !b->IsDown()) continue;
 					const auto code = static_cast<std::int32_t>(b->GetIDCode());
 					const auto dev = b->GetDevice();
+					// the left mouse button clicks the key dialog's buttons (Cancel, Unmap key): never bound as a key
+					if (g_capture && dev == RE::INPUT_DEVICE::kMouse && code == 0) continue;
 					if (g_capture) {
 						std::int32_t key = -1;
 						if (dev == RE::INPUT_DEVICE::kKeyboard) key = code;
@@ -306,6 +315,8 @@ namespace MCME::View
 						continue;
 					}
 					if (dev == RE::INPUT_DEVICE::kKeyboard && code == 1 && !g_ml) Js("mcm.nav('back');");  // Magelight: the page gets Escape itself
+					// SkyUI unmaps the key option under the cursor with the Wait key (T); Magelight: the page catches it
+					if (dev == RE::INPUT_DEVICE::kKeyboard && !g_ml && code == WaitKey()) Js("mcm.nav('unmap');");
 				}
 				return RE::BSEventNotifyControl::kContinue;
 			}
@@ -351,7 +362,7 @@ namespace MCME::View
 		g_open = true;
 		g_boxHidden = false;
 		if (g_bridge) return;
-		HostInvoke("mcm.open();");
+		HostInvoke(std::format("mcm.unmapKey = {}; mcm.open();", WaitKey()).c_str());
 		HostShow(true);
 	}
 
