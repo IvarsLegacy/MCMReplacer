@@ -22,7 +22,7 @@ try {
     xmake f -P . -p windows -a x64 -m release --skyrim_vr=n -y *> "$work\build.log"
     xmake -P . -y *>> "$work\build.log"
     # the library's install step of both targets can collide ("busy"): one more run finishes it
-    if ($LASTEXITCODE -ne 0) { xmake -P . -y *>> "$work\build.log" }
+    for ($try = 0; $LASTEXITCODE -ne 0 -and $try -lt 3; $try++) { Start-Sleep 5; xmake -P . -y *>> "$work\build.log" }
     if ($LASTEXITCODE -ne 0) { Get-Content "$work\build.log" | Where-Object { $_ -match 'error' } | Select-Object -First 30; throw 'BUILD FAILED' }
 } finally { Pop-Location }
 $dll = "$work\build\windows\x64\release\MCMReplacer.dll"
