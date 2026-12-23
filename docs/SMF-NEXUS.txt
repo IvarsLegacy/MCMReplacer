@@ -1,6 +1,6 @@
 [size=5][b]MCM Replacer - SKSE Menu Framework Edition[/b][/size]
 Every SkyUI MCM inside SKSE Menu Framework. Your settings are saved and restored automatically, in every save and in new games.
-[b]For Skyrim SE 1.5.97 and AE 1.6.x - one file for both.[/b] Not for Skyrim 1.7 (SKSE Menu Framework has no 1.7 version).
+[b]For Skyrim SE 1.5.97 and AE 1.6.x - one file for both.[/b] Not for Skyrim 1.7 (there is no known 1.7 version of SKSE Menu Framework).
 
 [size=4][b]What this is - and what it is not[/b][/size]
 [list]
