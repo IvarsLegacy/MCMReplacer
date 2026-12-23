@@ -22,7 +22,8 @@ mod - there is no extra menu window. The pause menu's "Mod Configuration" stays 
 
 - SKSE Menu Framework
 - SkyUI (the mods' MCM scripts need it), SKSE64, Address Library for SKSE Plugins
-- Skyrim SE 1.5.97 or AE 1.6.x
+- Skyrim SE 1.5.97 or AE 1.6.x (one file for both). There is no file for Skyrim 1.7 yet: SKSE Menu Framework itself
+  has to support 1.7 first.
 
 Prisma UI or Magelight UI is not needed.
 

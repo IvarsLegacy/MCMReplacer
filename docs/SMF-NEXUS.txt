@@ -25,7 +25,7 @@ Every SkyUI MCM inside SKSE Menu Framework. Your settings are saved and restored
 [*]SKSE Menu Framework
 [*]SkyUI (the mods' MCM scripts need it)
 [*]SKSE64 and Address Library for SKSE Plugins
-[*]Skyrim SE 1.5.97 or AE 1.6.x
+[*]Skyrim SE 1.5.97 or AE 1.6.x (one file for both). There is no file for Skyrim 1.7 yet: SKSE Menu Framework itself has to support 1.7 first.
 [/list]
 Prisma UI or Magelight UI is not needed.
 
