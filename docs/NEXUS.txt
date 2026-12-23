@@ -27,6 +27,7 @@ Do not use the 1.7 beta on SE 1.5.97 or AE 1.6.x - use the main file there.
 [*][b]Start buttons[/b] - some mods only run after you press their start button once. In a new game the menu finds these buttons and presses them for you (setting: Off / Ask / Auto). "Never ask" leaves a mod alone for good.
 [*][b]Looks[/b] - six looks to pick from under Profiles & Saving: Default, Nordic (close to Skyrim's own menus), Parchment, Frost, Ebony and Dwemer. Add your own as a .css file in Data\PrismaUI\views\MCMReplacer\themes (see the README).
 [*][b]Your own list[/b] - pin the mods you use most to the top and put them in your order, and give mods your own names ("Pin to top", ▲/▼ and "Rename" at the top of a mod's page). Search finds both the old and the new name. Kept for all saves.
+[*][b]Mod Organizer 2 names[/b] (optional) - set ModNames = mo2 in Data\SKSE\Plugins\MCMReplacer.ini and the list shows each mod under its MO2 folder name. New in 1.0.3 and not yet tested under MO2 - please report how it works.
 [*][b]Controller and keyboard[/b] - D-pad/stick, A select, B back, X default, Y profiles, LB/RB pages.
 [*][b]Safe[/b] - no plugin (ESP), nothing written into your saves, no MCM script replaced. If a mod's page hangs, only that mod is skipped.
 [/list]
@@ -62,13 +63,13 @@ Saved settings and profiles live in [i]Documents\My Games\Skyrim Special Edition
 [size=4][b]Known limits[/b][/size]
 [list]
 [*]Images that some mods show on their pages (SkyUI custom content) are not drawn.
-[*]MCM Helper menus whose entries a mod only fills in from its script at runtime (not in its config.json) cannot be shown.
 [*]The first new game with a profile is slower: the menu has to learn how every mod looks in a fresh game. From the second new game on only the mods with different values are opened.
 [*]Start buttons are only found on short pages, to avoid pressing normal options. Press any other start button once yourself; it is remembered for the next new game.
 [/list]
 
 [size=4][b]Changelog[/b][/size]
 [list]
+[*][b]1.0.3[/b] - colours and bold/italic text on MCM pages are drawn (a coloured text from a translation file showed its raw <font color> tag). [b]Fix:[/b] MCM Helper lists are found even when a translator mod changes the option's text (e.g. Wayfarer's Glance "Style"), and lists a mod fills from its script show too. Optional: show the Mod Organizer 2 folder names in the list (ModNames = mo2 in MCMReplacer.ini).
 [*][b]1.0.2[/b] - your own list: pin mods to the top, change their order, rename them. [b]Fix:[/b] menu options of MCM Helper mods (e.g. Fair Exchange "Basket Display", TrueHUD) showed an empty list with only "Cancel" - their entries now show, and they are saved and restored like all others.
 [*][b]1.0.1[/b] - the mod list is sorted by the names you see (translated, without the spaces and signs some mods put in front). Before, mods with a translated name were listed first. Six looks to pick from (Profiles & Saving > Look), and your own as .css files. Works with Magelight UI as well as Prisma UI. Untested beta file for Skyrim 1.7.104.
 [*][b]1.0.0[/b] - first release.

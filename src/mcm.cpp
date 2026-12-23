@@ -29,7 +29,53 @@ namespace MCME::MCM
 			std::string name;
 			std::string script;
 			bool        helper = false;  // MCM Helper (JSON) config
+			std::string mo2;             // Mod Organizer 2 folder of the mod's plugin (only with ModNames = mo2)
 		};
+
+		// Data\SKSE\Plugins\MCMReplacer.ini "ModNames = mo2": show the Mod Organizer 2 folder name of each mod (own names
+		// from Rename still win). Under MO2 a file opened through Data resolves to ...\mods\<folder>\<file>.
+		bool UseMo2Names()
+		{
+			static const bool on = [] {
+				std::ifstream f("Data/SKSE/Plugins/MCMReplacer.ini");
+				std::string   l;
+				bool          r = false;
+				while (std::getline(f, l)) {
+					std::string k;
+					for (char ch : l)
+						if (!std::isspace(static_cast<unsigned char>(ch))) k += static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+					if (k.rfind("modnames=", 0) == 0) r = k.substr(9) == "mo2";
+				}
+				logger::info("mod names: {}", r ? "Mod Organizer 2 folders" : "MCM names");
+				return r;
+			}();
+			return on;
+		}
+
+		std::string Mo2Folder(const std::string& plugin)
+		{
+			static std::map<std::string, std::string> cache;
+			if (plugin.empty()) return {};
+			if (auto it = cache.find(plugin); it != cache.end()) return it->second;
+			std::string folder;
+			const auto  wpath = SKSE::stl::utf8_to_utf16("Data\\" + plugin).value_or(std::wstring());
+			HANDLE      h = CreateFileW(wpath.c_str(), 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+			if (h != INVALID_HANDLE_VALUE) {
+				wchar_t buf[2048];
+				const auto n = GetFinalPathNameByHandleW(h, buf, 2048, FILE_NAME_NORMALIZED);
+				CloseHandle(h);
+				if (n > 0 && n < 2048) {
+					std::wstring p(buf, n), lp = p;
+					for (auto& ch : lp) ch = static_cast<wchar_t>(towlower(ch));
+					if (auto m = lp.rfind(L"\\mods\\"); m != std::wstring::npos) {
+						const auto a = m + 6, b = p.find(L'\\', a);
+						if (b != std::wstring::npos) folder = SKSE::stl::utf16_to_utf8(p.substr(a, b - a)).value_or(std::string());
+					}
+				}
+			}
+			logger::info("  MO2 folder of {}: {}", plugin, folder.empty() ? "(none)" : folder);
+			return cache[plugin] = folder;
+		}
 
 		struct Option
 		{
@@ -200,7 +246,38 @@ namespace MCME::MCM
 			}
 			return std::string(s);
 		}
-		std::string QT(std::string_view s) { return Q(Tr(s)); }
+		// For the view: like Tr, but SkyUI's HTML stays (the view draws <font color>, <b>, <i>, <u>, <br> and drops the rest).
+		// "$KEY" between tags is translated; a translation may bring its own tags too (MCM pages that colour their texts).
+		std::string Display(std::string_view s)
+		{
+			if (s.find('<') == std::string_view::npos || s.find('>') == std::string_view::npos) return Tr(s);
+			std::string out;
+			size_t      i = 0;
+			while (i < s.size()) {
+				if (s[i] == '<') {
+					const auto e = s.find('>', i);
+					if (e == std::string_view::npos) {
+						out += s.substr(i);
+						break;
+					}
+					out += s.substr(i, e - i + 1);
+					i = e + 1;
+					continue;
+				}
+				auto e = s.find('<', i);
+				if (e == std::string_view::npos) e = s.size();
+				const auto seg = s.substr(i, e - i);
+				const auto a = seg.find_first_not_of(" \t\r\n");
+				if (a != std::string_view::npos && seg[a] == '$') {
+					const auto b = seg.find_last_not_of(" \t\r\n");
+					out += std::string(seg.substr(0, a)) + Tr(seg.substr(a, b - a + 1)) + std::string(seg.substr(b + 1));
+				} else
+					out += seg;
+				i = e;
+			}
+			return out;
+		}
+		std::string QT(std::string_view s) { return Q(Display(s)); }
 
 		std::string Num(float f)
 		{
@@ -411,7 +488,13 @@ namespace MCME::MCM
 			return it == byName.end() ? nullptr : it->second.get();
 		}
 
-		std::vector<std::string> HelperMenuEntries(const std::string& modName, const std::string& page, const std::vector<Option>& opts, int idx)
+		// entries a mod set from its script (MCM_ConfigBase.SetMenuOptions), per config object and control id; these win
+		// over config.json, as in MCM Helper itself
+		std::mutex                                                              g_helperLock;
+		std::map<std::pair<const void*, std::string>, std::vector<std::string>> g_helperMenus;
+
+		std::string Lower(std::string k);
+		std::vector<std::string> HelperMenuEntries(const void* obj, const std::string& modName, const std::string& page, const std::vector<Option>& opts, int idx)
 		{
 			std::vector<std::string> out;
 			if (idx < 0 || idx >= static_cast<int>(opts.size()) || opts[idx].type != kMenu) return out;
@@ -421,7 +504,7 @@ namespace MCME::MCM
 			std::string fill = cfg->Str("cursorFillMode");
 			if (auto pages = cfg->Get("pages"); pages && pages->kind == Json::kArr) {
 				for (auto& p : pages->a)
-					if (p.Str("pageDisplayName") == page || Tr(p.Str("pageDisplayName")) == Tr(page)) {
+					if (Lower(p.Str("pageDisplayName")) == Lower(page) || Lower(Tr(p.Str("pageDisplayName"))) == Lower(Tr(page))) {
 						content = p.Get("content");
 						if (auto f = p.Str("cursorFillMode"); !f.empty()) fill = f;
 						break;
@@ -429,19 +512,33 @@ namespace MCME::MCM
 			} else
 				content = cfg->Get("content");
 			if (!content || content->kind != Json::kArr) return out;
-			// position of this option among the menu options with the same text, in the order they were added
-			const auto& text = opts[idx].text;
+			// position of this option among the menu options with the same text, in the order they were added. Texts are
+			// compared without case and translated: a runtime translator may change what the page shows ("Style" -> "style").
+			auto norm = [](const std::string& s) { return Lower(Tr(s)); };
+			const auto text = norm(opts[idx].text);
+			bool       byText = false;
+			for (auto& c : content->a) {
+				const auto type = c.Str("type");
+				if ((type == "menu" || type == "enum") && (norm(c.Str("text")) == text || Lower(c.Str("text")) == Lower(opts[idx].text))) byText = true;
+			}
+			// no control with that text: fall back to the position among all menu options of the page
 			std::vector<int> same;
 			for (int i = 0; i < static_cast<int>(opts.size()); ++i)
-				if (opts[i].type == kMenu && opts[i].text == text) same.push_back(i);
+				if (opts[i].type == kMenu && (!byText || norm(opts[i].text) == text)) same.push_back(i);
 			if (fill == "topToBottom")  // SkyUI numbers the grid row by row; this mode fills the left column first
 				std::stable_sort(same.begin(), same.end(), [](int a, int b) { return std::pair(a % 2, a / 2) < std::pair(b % 2, b / 2); });
 			const auto k = std::find(same.begin(), same.end(), idx) - same.begin();
+			if (!byText) logger::info("  MCM Helper menu '{}': no control with that text in config.json, using menu #{} of the page", opts[idx].text, k);
 			int n = 0;
 			for (auto& c : content->a) {
 				const auto type = c.Str("type");
-				if ((type != "menu" && type != "enum") || c.Str("text") != text) continue;
+				if (type != "menu" && type != "enum") continue;
+				if (byText && norm(c.Str("text")) != text && Lower(c.Str("text")) != Lower(opts[idx].text)) continue;
 				if (n++ != k) continue;
+				if (const auto id = c.Str("id"); !id.empty() && obj) {
+					std::scoped_lock l(g_helperLock);
+					if (auto it = g_helperMenus.find({ obj, id }); it != g_helperMenus.end()) return it->second;
+				}
 				if (auto vo = c.Get("valueOptions"))
 					if (auto list = vo->Get("options"); list && list->kind == Json::kArr)
 						for (auto& e : list->a)
@@ -452,6 +549,13 @@ namespace MCME::MCM
 		}
 
 		// ---------- JSON for the view ----------
+		// own name from Rename, else (ModNames = mo2) the Mod Organizer 2 folder name, else none (the view shows the MCM name)
+		std::string ShownAlias(const Config& c)
+		{
+			auto a = Store::Alias(c.script, c.name);
+			return a.empty() ? c.mo2 : a;
+		}
+
 		std::string ModsJson()
 		{
 			std::string j = "[";
@@ -459,7 +563,7 @@ namespace MCME::MCM
 				if (i) j += ',';
 				auto& c = g_configs[i];
 				j += std::format("{{\"id\":{},\"name\":{},\"script\":{},\"helper\":{},\"saved\":{},\"excl\":{},\"btn\":{},\"bmode\":\"{}\",\"hidden\":{},\"pin\":{},\"alias\":{}}}", i, QT(c.name), Q(c.script), c.helper ? "true" : "false",
-					Store::SavedCount(c.script, c.name), Store::IsExcluded(c.script, c.name) ? "true" : "false",Store::ButtonCount(c.script, c.name), Store::ButtonMode(c.script, c.name), Store::IsHidden(c.script, c.name) ? "true" : "false", Store::PinIndex(c.script, c.name), Q(Store::Alias(c.script, c.name)));
+					Store::SavedCount(c.script, c.name), Store::IsExcluded(c.script, c.name) ? "true" : "false",Store::ButtonCount(c.script, c.name), Store::ButtonMode(c.script, c.name), Store::IsHidden(c.script, c.name) ? "true" : "false", Store::PinIndex(c.script, c.name), Q(ShownAlias(c)));
 			}
 			return j + "]";
 		}
@@ -470,7 +574,7 @@ namespace MCME::MCM
 			std::string j = "[";
 			for (size_t i = 0; i < g_configs.size(); ++i) {
 				auto& c = g_configs[i];
-				j += std::format("{}[{},{},{}]", i ? "," : "", i, Store::PinIndex(c.script, c.name), Q(Store::Alias(c.script, c.name)));
+				j += std::format("{}[{},{},{}]", i ? "," : "", i, Store::PinIndex(c.script, c.name), Q(ShownAlias(c)));
 			}
 			View::Js("mcm.list(" + j + "]);");
 		}
@@ -839,7 +943,13 @@ namespace MCME::MCM
 						if (!init || !init->GetBool()) continue;  // quest not started / OnInit not run
 						std::string name = String(o->GetProperty("ModName"));
 						if (name.empty()) continue;
-						found.push_back({ ObjPtr(o), name, type && type->GetName() ? type->GetName() : "", helper });
+						std::string mo2;
+						if (UseMo2Names()) {
+							auto policy = vm->GetObjectHandlePolicy();
+							auto form = policy ? static_cast<RE::TESForm*>(policy->GetObjectForHandle(static_cast<RE::VMTypeID>(RE::FormType::Quest), handle)) : nullptr;
+							if (auto file = form ? form->GetFile(0) : nullptr) mo2 = Mo2Folder(file->fileName);
+						}
+						found.push_back({ ObjPtr(o), name, type && type->GetName() ? type->GetName() : "", helper, mo2 });
 					}
 				}
 			}
@@ -1498,7 +1608,7 @@ namespace MCME::MCM
 						Enqueue(RJ("RequestMenuDialogData", [idx] {
 							g_menuOptions.clear();
 							return IntArg(idx);
-						}, [sel, want = e.str, mod = m.name, text = e.text, helperList = HelperMenuEntries(m.name, page, opts, idx)] {
+						}, [sel, want = e.str, mod = m.name, text = e.text, helperList = HelperMenuEntries(g_run && g_run->obj ? g_run->obj.get() : nullptr, m.name, page, opts, idx)] {
 							auto list = g_menuOptions;
 							if (list.empty() && g_run && g_run->obj)
 								if (auto prop = g_run->obj->GetProperty("MostRecentlyConfiguredMenuDialogOptions")) list = Strings(prop);
@@ -1713,6 +1823,14 @@ namespace MCME::MCM
 		}
 		std::sort(out.begin(), out.end(), [](const std::string& a, const std::string& b) { return _stricmp(a.c_str(), b.c_str()) < 0; });
 		return out;
+	}
+
+	void OnHelperMenuOptions(const void* config, const std::string& id, std::vector<std::string> options)
+	{
+		if (!config || id.empty()) return;
+		logger::info("MCM Helper: a mod set {} entries for menu '{}'", options.size(), id);
+		std::scoped_lock l(g_helperLock);
+		g_helperMenus[{ config, id }] = std::move(options);
 	}
 
 	void SendThemes()
@@ -2363,7 +2481,7 @@ namespace MCME::MCM
 				if (g_menuOptions.empty() && !reset && Cur())
 					if (auto prop = Cur()->GetProperty("MostRecentlyConfiguredMenuDialogOptions")) g_menuOptions = Strings(prop);
 				if (g_menuOptions.empty() && !reset && g_cur >= 0 && g_cur < static_cast<int>(g_configs.size()) && g_configs[g_cur].helper) {
-					g_menuOptions = HelperMenuEntries(g_configs[g_cur].name, g_page, g_opts, idx);
+					g_menuOptions = HelperMenuEntries(g_configs[g_cur].obj.get(), g_configs[g_cur].name, g_page, g_opts, idx);
 					if (!g_menuOptions.empty()) logger::info("menu {}: {} entries from MCM Helper's config.json", idx, g_menuOptions.size());
 				}
 				if (g_menuOptions.empty()) {

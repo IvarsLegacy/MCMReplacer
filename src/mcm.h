@@ -22,6 +22,8 @@ namespace MCME
 	{
 		bool SessionActive();                 // any thread
 		void OnUiCall(const UiCall& c);       // Papyrus VM thread
+		// MCM Helper: a mod set the entries of one of its menus from its script (MCM_ConfigBase.SetMenuOptions); any thread
+		void OnHelperMenuOptions(const void* config, const std::string& id, std::vector<std::string> options);
 
 		void Open();                          // main thread: scan configs, show the view
 		void OnViewClosed();                  // main thread: CloseConfig on the active mod

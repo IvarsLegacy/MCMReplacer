@@ -21,6 +21,24 @@ namespace MCME::Hook
 		std::vector<std::pair<void**, Call_t>>    g_vtables;  // vtable -> original Call
 		std::vector<std::pair<IFunction*, std::string>> g_watched;  // function object -> name
 		Call_t                                    g_origCall = nullptr;
+		IFunction*                                g_setMenuOptions = nullptr;  // MCM Helper's MCM_ConfigBase.SetMenuOptions
+		std::atomic<void**>                       g_helperVtbl{ nullptr };     // its vtable (in MCMHelper.dll) ...
+		std::atomic<Call_t>                       g_helperOrig{ nullptr };     // ... and its original Call
+
+		// SetMenuOptions(string a_ID, string[] a_options, string[] a_shortNames): copy id and entries, always (mods call it
+		// in OnConfigInit/OnConfigOpen/OnPageSelect, also before our menu was opened)
+		std::vector<std::string> StrArray(const Variable& v);
+		void ObserveSetMenuOptions(IFunction* self, Stack* stack)
+		{
+			auto frame = stack->top;
+			if (!frame || frame->owningFunction.get() != self || self->GetParamCount() < 2) return;
+			const auto page = stack->GetPageForFrame(frame);
+			auto& vId = stack->GetStackFrameVariable(frame, 0, page);
+			auto& vOpts = stack->GetStackFrameVariable(frame, 1, page);
+			if (!vId.IsString()) return;
+			const void* obj = frame->self.IsObject() ? static_cast<const void*>(frame->self.GetObject().get()) : nullptr;
+			MCM::OnHelperMenuOptions(obj, std::string(vId.GetString()), StrArray(vOpts));
+		}
 
 		bool IEquals(std::string_view a, std::string_view b)
 		{
@@ -85,12 +103,19 @@ namespace MCME::Hook
 			Call_t orig = g_origCall;  // all patched vtables had the same original (checked in Install)
 			for (auto& [v, o] : g_vtables)
 				if (v == vtbl) orig = o;
+			if (vtbl == g_helperVtbl.load()) orig = g_helperOrig.load();
 			if (!orig) {
 				static std::atomic_int warned{ 0 };
 				if (warned++ < 5) logger::error("HookedCall: no original for vtable {:X}", reinterpret_cast<std::uintptr_t>(vtbl));
 				return IFunction::CallResult::kFailedAbort;
 			}
-			if (MCM::SessionActive() && stack) {
+			if (self == g_setMenuOptions && stack) {
+				try {
+					ObserveSetMenuOptions(self, stack.get());
+				} catch (...) {
+					logger::error("watch SetMenuOptions: exception while reading the arguments");
+				}
+			} else if (MCM::SessionActive() && stack) {
 				for (auto& [f, name] : g_watched) {
 					if (f != self) continue;
 					try {
@@ -150,5 +175,28 @@ namespace MCME::Hook
 		for (auto& [vtbl, orig] : g_vtables) REL::safe_write(reinterpret_cast<std::uintptr_t>(&vtbl[kCallSlot]), reinterpret_cast<std::uintptr_t>(&HookedCall));
 		g_installed = !g_watched.empty();
 		logger::info("UI watcher: {} of {} functions, {} vtables", g_watched.size(), wanted.size(), g_vtables.size());
+
+		// MCM Helper (optional): watch MCM_ConfigBase.SetMenuOptions the same way. Its native object lives in MCMHelper.dll,
+		// so its vtable and original Call are its own; they are kept apart from the UI ones.
+		BSTSmartPointer<ObjectTypeInfo> helper;
+		if (!g_installed || !vm->GetScriptObjectType1("MCM_ConfigBase", helper) || !helper || !helper->IsLinked()) return;
+		auto mfuncs = helper->GetMemberFuncIter();
+		for (std::uint32_t i = 0; mfuncs && i < helper->GetNumMemberFuncs(); ++i) {
+			auto f = mfuncs[i].func.get();
+			if (!f || !f->GetIsNative() || !IEquals(f->GetName().c_str(), "SetMenuOptions")) continue;
+			auto vtbl = *reinterpret_cast<void***>(f);
+			auto orig = reinterpret_cast<Call_t>(vtbl[kCallSlot]);
+			if (!orig) break;
+			bool known = false;
+			for (auto& [v, o] : g_vtables) known = known || v == vtbl;
+			if (known || orig == reinterpret_cast<Call_t>(&HookedCall)) break;  // never chain onto ourselves
+			f->IncRef();
+			g_setMenuOptions = f;
+			g_helperOrig = orig;
+			g_helperVtbl = vtbl;  // set before the patch: HookedCall finds the original from the first call on
+			REL::safe_write(reinterpret_cast<std::uintptr_t>(&vtbl[kCallSlot]), reinterpret_cast<std::uintptr_t>(&HookedCall));
+			logger::info("MCM Helper: watching MCM_ConfigBase.SetMenuOptions (vtable {:X})", reinterpret_cast<std::uintptr_t>(vtbl));
+			break;
+		}
 	}
 }

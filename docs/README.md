@@ -53,6 +53,11 @@ to use Magelight UI instead, open `Data\SKSE\Plugins\MCMReplacer.ini` and set `U
 (`prisma` forces Prisma UI, `auto` is the default). The page lives in `Data\PrismaUI\views\MCMReplacer`
 for both.
 
+## Mod Organizer 2 names
+
+Set `ModNames = mo2` in `Data\SKSE\Plugins\MCMReplacer.ini` and the list shows each mod under the name of its
+Mod Organizer 2 folder instead of the name the mod gives its menu. Your own names from "Rename" still come first.
+
 ## Make your own look
 
 A look is one .css file in `Data\PrismaUI\views\MCMReplacer\themes`. Every .css file there shows up as a button
@@ -82,8 +87,6 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 ## Known limits
 
 - Images that some mods show on their pages (SkyUI custom content, e.g. a logo page) are not drawn.
-- MCM Helper menus whose entries a mod only fills in from its script at runtime (not in its config.json) stay
-  empty; the menu then opens no list.
 - The first new game with a profile is slower: the menu learns how every mod looks in a fresh game. From the
   second new game on only the mods with different values are opened.
 - Start buttons are found only on short pages (a start option with hardly anything else on the page),
@@ -92,6 +95,10 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 
 ## Changelog
 
+- 1.0.3: colours and bold/italic text on MCM pages are drawn (before, a coloured text from a translation file
+  showed its raw `<font color=...>` tag). MCM Helper lists are found even when a translator mod changes the
+  option's text (e.g. Wayfarer's Glance "Style"), and lists a mod fills from its script (SetMenuOptions) show
+  too. Optional: Mod Organizer 2 folder names in the list (`ModNames = mo2`).
 - 1.0.2: your own list order and names: pin mods to the top, change their order, rename them.
   Menu and enum options of MCM Helper mods show their entries again (before: an empty list with only
   "Cancel", e.g. Fair Exchange "Basket Display", TrueHUD). MCM Helper sends these entries straight to SkyUI's

@@ -167,7 +167,34 @@
   function act(a) { if (window.mcmAction) window.mcmAction(a); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   // SkyUI translation keys ($KEY) are not translated yet (stage 2): show them readable
-  function tr(s) { s = String(s == null ? '' : s); return s.charAt(0) === '$' ? s.substr(1).replace(/_/g, ' ') : s; }
+  // SkyUI texts are HTML: <font color>, <b>, <i>, <u>, <br> are drawn (rich), every other tag is dropped.
+  var TAG = /<\/?[a-zA-Z][^<>]*>/g;
+  function unent(s) { return s.replace(/&(lt|gt|quot|apos|#39|nbsp|amp);/g, function (m, e) { return { lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'", nbsp: ' ', amp: '&' }[e]; }); }
+  function plain(s) { s = String(s == null ? '' : s); return s.indexOf('<') < 0 ? s : unent(s.replace(/<br\s*\/?>/gi, ' ').replace(TAG, '')); }
+  function tr(s) { s = plain(s); return s.charAt(0) === '$' ? s.substr(1).replace(/_/g, ' ') : s; }
+  function rich(s) {
+    s = String(s == null ? '' : s);
+    if (s.indexOf('<') < 0) return esc(tr(s));
+    var out = '', open = [], last = 0, m;
+    TAG.lastIndex = 0;
+    function text(t) { out += esc(unent(t)); }
+    while ((m = TAG.exec(s))) {
+      text(s.slice(last, m.index)); last = TAG.lastIndex;
+      var t = m[0], close = t.charAt(1) === '/', name = (/^<\/?\s*([a-zA-Z]+)/.exec(t) || [])[1];
+      name = name ? name.toLowerCase() : '';
+      if (name === 'br') { out += '<br>'; continue; }
+      if (name !== 'font' && name !== 'b' && name !== 'i' && name !== 'u') continue;
+      if (close) { var k = open.lastIndexOf(name); if (k < 0) continue; while (open.length > k) out += '</' + (open.pop() === 'font' ? 'span' : name) + '>'; continue; }
+      if (name === 'font') {
+        var c = /color\s*=\s*["']?\s*#?([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/.exec(t);
+        out += c ? '<span style="color:#' + c[1] + '">' : '<span>';
+      } else out += '<' + name + '>';
+      open.push(name);
+    }
+    text(s.slice(last));
+    while (open.length) { var n = open.pop(); out += '</' + (n === 'font' ? 'span' : n) + '>'; }
+    return out;
+  }
 
   var state = { mods: [], cur: -1, page: null, filter: '', hl: -1, dialog: null, busyTimer: 0 };
 
@@ -257,7 +284,7 @@
     switch (type) {
       case T.TOGGLE: return '<span class="chk' + (num ? ' on' : '') + '"></span>';
       case T.SLIDER: return esc(fmt(str, num));
-      case T.TEXT: case T.MENU: case T.INPUT: return esc(tr(str));
+      case T.TEXT: case T.MENU: case T.INPUT: return rich(str);
       case T.COLOR: return '<span class="sw" style="background:' + hex(num) + '"></span>';
       case T.KEYMAP: return '<span class="keycap">' + esc(keyName(num)) + '</span>';
       default: return '';
@@ -274,7 +301,7 @@
     $('title').textContent = pm && pm.alias && (!p.title || p.title === pm.name) ? pm.alias : tr(p.title || (pm || {}).name || '');
     var ph = '';
     (p.pages || []).forEach(function (name, i) {
-      ph += '<div class="pg' + (i === p.pageIdx ? ' cur' : '') + '" data-i="' + i + '">' + esc(tr(name)) + '</div>';
+      ph += '<div class="pg' + (i === p.pageIdx ? ' cur' : '') + '" data-i="' + i + '">' + rich(name) + '</div>';
     });
     $('pages').innerHTML = ph;
     $('pages').style.display = ph ? '' : 'none';
@@ -282,8 +309,8 @@
     p.opts.forEach(function (o, i) {
       var type = o[0], flags = o[1];
       if (type === T.EMPTY || (flags & F_HIDDEN)) { oh += '<div class="opt empty"></div>'; return; }
-      if (type === T.HEADER) { oh += '<div class="opt hdr" data-i="' + i + '"><span class="t">' + esc(tr(o[2])) + '</span></div>'; return; }
-      oh += '<div class="opt' + (flags & F_DISABLED ? ' dis' : '') + '" data-i="' + i + '"><span class="t">' + esc(tr(o[2])) +
+      if (type === T.HEADER) { oh += '<div class="opt hdr" data-i="' + i + '"><span class="t">' + rich(o[2]) + '</span></div>'; return; }
+      oh += '<div class="opt' + (flags & F_DISABLED ? ' dis' : '') + '" data-i="' + i + '"><span class="t">' + rich(o[2]) +
         '</span><span class="v">' + valueHtml(o) + '</span></div>';
     });
     var scroll = $('opts').scrollTop;
@@ -484,7 +511,7 @@
 
   function menuDlg(i, list, start, def) {
     var o = state.page && state.page.opts[i], h = '<h3>' + esc(tr(o ? o[2] : '')) + '</h3><div class="mlist">';
-    list.forEach(function (s, k) { h += '<div class="mi' + (k === start ? ' cur' : '') + '" data-k="' + k + '">' + esc(tr(s)) + (k === def ? ' <span class="def">(default)</span>' : '') + '</div>'; });
+    list.forEach(function (s, k) { h += '<div class="mi' + (k === start ? ' cur' : '') + '" data-k="' + k + '">' + rich(s) + (k === def ? ' <span class="def">(default)</span>' : '') + '</div>'; });
     h += '</div>' + btns('Cancel');
     openDlg('menu', h.replace('class="btn pri" data-b="ok">Cancel', 'class="btn" data-b="cancel">Cancel'));
     var cur = $('box').querySelector('.mi.cur'); if (cur) cur.scrollIntoView({ block: 'center' });
@@ -545,7 +572,7 @@
   }
 
   function messageDlg(msg, ok, cancel) {
-    openDlg('msg', '<div class="msg">' + esc(tr(msg)) + '</div>' + btns(tr(ok) || 'OK', cancel ? tr(cancel) : ''));
+    openDlg('msg', '<div class="msg">' + rich(msg) + '</div>' + btns(tr(ok) || 'OK', cancel ? tr(cancel) : ''));
     dlgPick = cancel ? 1 : 0; markBtn();
     $('box').onclick = function (e) {
       var b = e.target.dataset.b; if (!b) return;
@@ -759,7 +786,7 @@
     pad: function (k) { pad(k); },
     selectMod: function (id) { selectMod(id, false); },
     page: function (p) { if (p.mod !== state.cur) return; busy(false); state.page = p; if (p.resetCursor) state.hl = -1; drawPage(); drawModbar(); },
-    info: function (t) { $('info').textContent = tr(t); },
+    info: function (t) { $('info').innerHTML = rich(t); },
     slider: function (i, start, def, min, max, step, f) { sliderDlg(i, start, def, min, max, step, f); },
     menu: function (i, list, start, def) { menuDlg(i, list, start, def); },
     input: function (i, text) { inputDlg(i, text); },
