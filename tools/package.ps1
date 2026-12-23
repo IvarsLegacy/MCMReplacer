@@ -37,3 +37,20 @@ $zip = "$dist\$safe-$ver.zip"
 Compress-Archive -Path "$stage\*" -DestinationPath $zip
 Remove-Item $stage -Recurse -Force
 Get-Item $zip | Select-Object Name, Length
+
+# SKSE Menu Framework Edition: the same engine without the page, plus the bridge that draws the menu in SKSE Menu Framework
+$smf = "$proj\build\windows\x64\release\MCMReplacerSMF.dll"
+if (Test-Path $smf) {
+    $sver = [regex]::Match((Get-Content "$proj\xmake.lua" -Raw), "target\('MCMReplacerSMF'\)\s*set_version\('([\d.]+)'\)").Groups[1].Value
+    New-Item -ItemType Directory -Force "$stage\SKSE\Plugins", "$stage\Scripts", "$stage\Source\Scripts" | Out-Null
+    Copy-Item $dll, $smf "$stage\SKSE\Plugins\"
+    Copy-Item $pex "$stage\Scripts\"
+    Copy-Item "$proj\papyrus\MCMReplacer.psc" "$stage\Source\Scripts\"
+    Copy-Item "$proj\docs\LICENSE.txt" "$stage\SKSE\Plugins\MCMReplacerSMF-LICENSE.txt"
+    Copy-Item "$proj\docs\MCMReplacer.ini" "$stage\SKSE\Plugins\"
+    Copy-Item "$proj\docs\SMF-README.md" "$stage\SKSE\Plugins\MCMReplacerSMF-README.md"
+    $szip = "$dist\MCM_Replacer_SKSE_Menu_Framework_Edition-$sver.zip"
+    Compress-Archive -Path "$stage\*" -DestinationPath $szip
+    Remove-Item $stage -Recurse -Force
+    Get-Item $szip | Select-Object Name, Length
+}

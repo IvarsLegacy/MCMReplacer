@@ -1862,7 +1862,7 @@ namespace MCME::MCM
 		auto autoSet = Store::AutoCopy();
 		size_t n = 0;
 		for (auto& m : autoSet) n += m.entries.size();
-		View::Js(std::format("mcm.profiles({},{},{},{},'{}');", j, autoSet.size(), n, Q(Store::StartProfile()), Store::StartMode()));
+		View::Js(std::format("mcm.profiles({},{},{},{},\"{}\");", j, autoSet.size(), n, Q(Store::StartProfile()), Store::StartMode()));
 	}
 
 	void StartDump(const std::string& name)

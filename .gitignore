@@ -6,6 +6,7 @@
 !/xmake.lua
 !/xmake-requires.lock
 !/src/
+!/smf/
 !/papyrus/
 !/view/
 !/docs/

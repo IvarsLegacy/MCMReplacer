@@ -1,0 +1,41 @@
+[size=5][b]MCM Replacer - SKSE Menu Framework Edition[/b][/size]
+Every SkyUI MCM inside SKSE Menu Framework. Your settings are saved and restored automatically, in every save and in new games.
+
+[size=4][b]What this is - and what it is not[/b][/size]
+[list]
+[*][b]The MCMs are shown inside SKSE Menu Framework[/b] (F1 by default): MCM Replacer > Mod settings. That is the only menu of this mod - there is no extra menu window. The pause menu's "Mod Configuration" stays SkyUI's normal panel.
+[*][b]The MCMs do not become native SKSE Menu Framework pages.[/b] An MCM is a Papyrus script inside its mod. That script decides which options exist and what a click does. This mod shows that script's page inside SKSE Menu Framework and passes your clicks back to it. [b]The logic of the mods is not changed.[/b] A real native page would mean rewriting each mod's menu by hand in C++, one mod at a time - that cannot be done for all mods at once.
+[*][b]Other SKSE Menu Framework pages are not touched.[/b] Mods that already have their own page there keep it as it is; this mod only adds its own section.
+[*][b]Saving comes from this mod, not from SKSE Menu Framework.[/b] SKSE Menu Framework has no saving of its own for MCMs. Each mod still keeps its values where it always does (in the save, or in its INI for MCM Helper mods); this mod also writes every change to its own file and restores it after loading a save or in a new game.
+[*]A page opens as fast as the mod's script answers.
+[/list]
+
+[size=4][b]Features[/b][/size]
+[list]
+[*][b]Every MCM[/b] - mod list with search, all pages and option types: toggles, sliders, menus, text input, colors, key maps (keyboard, mouse or controller), buttons and mod messages. Right-click an option for its default value.
+[*][b]No 128 menu limit[/b] - mods are found directly, without SkyUI's registration.
+[*][b]Settings saved automatically[/b] - every change is written to disk at once and restored in the background after loading a save or in a new game. Untick "Restore on load" to leave a mod out.
+[*][b]Profiles[/b] - save the settings of all mods into a profile, load it later or use it as start profile for every new game.
+[*][b]Start buttons[/b] - some mods only run after you press their start button once. In a new game this mod finds these buttons and presses them for you (Off / Ask / Auto).
+[*][b]Your own list[/b] - pin mods to the top in your order, give them your own names, hide the ones you never use.
+[/list]
+
+[size=4][b]Requirements[/b][/size]
+[list]
+[*]SKSE Menu Framework
+[*]SkyUI (the mods' MCM scripts need it)
+[*]SKSE64 and Address Library for SKSE Plugins
+[*]Skyrim SE 1.5.97 or AE 1.6.x
+[/list]
+Prisma UI or Magelight UI is not needed.
+
+[size=4][b]With MCM Replacer[/b][/size]
+Do not install both. This edition contains the same MCMReplacer.dll. If you also want MCM Replacer's own menu (Prisma UI / Magelight UI), install MCM Replacer and let it overwrite this mod's files - then you have both menus, sharing the same saved settings.
+
+[size=4][b]Permissions and source code[/b][/size]
+GPL-3.0 (built with CommonLibSSE-NG). Source code: [url=https://github.com/IvarsLegacy/MCMReplacer]github.com/IvarsLegacy/MCMReplacer[/url] (folder smf). Uses the public header of SKSE Menu Framework by Thiago099 and JSON for Modern C++ by Niels Lohmann (MIT).
+
+[size=4][b]Changelog[/b][/size]
+[list]
+[*][b]1.0.0[/b] - first version.
+[/list]

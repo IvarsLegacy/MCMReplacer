@@ -1,0 +1,55 @@
+# MCM Replacer - SKSE Menu Framework Edition
+
+Every SkyUI MCM inside SKSE Menu Framework (F1 by default): MCM Replacer > Mod settings. This is the only menu of this
+mod - there is no extra menu window. The pause menu's "Mod Configuration" stays SkyUI's normal panel.
+
+## What this is - and what it is not
+
+- **It shows the MCMs inside SKSE Menu Framework.** Behind it runs the engine of MCM Replacer (included, nothing else
+  to install): it talks to each mod's MCM script, and saves and restores your settings.
+- **The MCMs do not become native SKSE Menu Framework pages.** An MCM is a Papyrus script inside its mod. That script
+  decides which options exist and what a click does. This mod shows that script's page inside SKSE Menu Framework and
+  passes your clicks back to it. The logic of the mod is not changed. A real native page would mean rewriting each
+  mod's menu by hand in C++, one mod at a time, so it cannot be done for all mods at once.
+- **It does not touch other SKSE Menu Framework pages.** Mods that already have their own page in SKSE Menu Framework
+  keep it as it is; this mod adds its own section and nothing else.
+- **Saving comes from this mod, not from SKSE Menu Framework.** SKSE Menu Framework has no saving of its own for MCMs.
+  Each mod still keeps its values where it always does (in the save, or in its INI for MCM Helper mods); this mod also
+  writes every change to its own file and restores it after loading a save or in a new game.
+- A page opens as fast as the mod's script answers.
+
+## Requirements
+
+- SKSE Menu Framework
+- SkyUI (the mods' MCM scripts need it), SKSE64, Address Library for SKSE Plugins
+- Skyrim SE 1.5.97 or AE 1.6.x
+
+Prisma UI or Magelight UI is not needed.
+
+## With MCM Replacer
+
+Do not install both. This edition contains the same MCMReplacer.dll; if you also want MCM Replacer's own menu
+(Prisma UI / Magelight UI), install MCM Replacer and let it overwrite this mod's files - then you have both menus,
+sharing the same saved settings. Your saved settings (Documents\My Games\Skyrim Special Edition\SKSE\MCMReplacer)
+are the same for both, so you can switch between them.
+
+## What you can do in it
+
+- Mod list with search, pinned mods and your own names; hidden mods behind "Show N hidden".
+- All pages and option types: toggles, sliders, menus, text input, colors, key maps, buttons, mod messages.
+- Right-click an option for its default value; the info text of the option under the mouse is shown below.
+- "Restore on load", "Forget saved", pin / unpin and order, rename, hide, start button mode.
+- Profiles & Saving: restore now, save / load / delete profiles, start profile for new games, start buttons.
+- Key maps: press the new key (keyboard, mouse or controller); Esc or the controller's Back button cancels.
+
+The look comes from SKSE Menu Framework and its themes.
+
+## Credits
+
+- SKSE Menu Framework by Thiago099 (its public header `SKSEMenuFramework.h` is included to talk to it).
+- JSON for Modern C++ by Niels Lohmann (MIT).
+- CommonLibSSE-NG. Licensed under GPL-3.0; source code: https://github.com/IvarsLegacy/MCMReplacer (folder smf).
+
+## Changelog
+
+- 1.0.0: first version.

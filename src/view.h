@@ -11,4 +11,8 @@ namespace MCME::View
 	void Hide();                      // main thread
 	void Js(const std::string& js);   // any thread; runs on the main thread
 	void CaptureKey(bool on);         // next key press goes to MCM::KeyCaptured
+	// another DLL draws the menu instead of the page (SKSE Menu Framework bridge): Js() goes to its sink, no host is shown
+	using BridgeSink = void (*)(const char* js);
+	void SetBridge(BridgeSink sink);  // main thread; nullptr = back to Prisma / Magelight
+	bool Bridged();
 }

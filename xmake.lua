@@ -3,7 +3,7 @@ set_xmakever('3.0.1')
 includes(os.getenv('COMMONLIB_PATH') or 'lib/commonlibsse-ng')
 
 set_project('MCMReplacer')
-set_version('1.0.4')
+set_version('1.0.5')
 
 set_languages('c++23')
 set_warnings('allextra')
@@ -24,3 +24,18 @@ target('MCMReplacer')
     add_headerfiles('src/**.h')
     add_includedirs('src')
     set_pcxxheader('src/pch.h')
+
+-- MCM Replacer - SKSE Menu Framework Bridge: draws MCM Replacer's menu inside SKSE Menu Framework (own Nexus file)
+target('MCMReplacerSMF')
+    set_version('1.0.0')
+    add_deps('commonlibsse-ng')
+    set_symbols('debug')
+    add_rules('commonlibsse-ng.plugin', {
+        name        = 'MCMReplacerSMF',
+        author      = 'LencevioX',
+        description = 'Shows every SkyUI MCM inside SKSE Menu Framework, through MCM Replacer.'
+    })
+    add_files('smf/**.cpp')
+    add_headerfiles('smf/**.h')
+    add_includedirs('smf')
+    set_pcxxheader('smf/pch.h')

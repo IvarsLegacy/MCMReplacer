@@ -25,6 +25,7 @@ namespace MCME::View
 		std::atomic_bool            g_capture{ false };
 		std::atomic_bool            g_boxHidden{ false };  // stepped aside for a game message box (MessageBoxMenu)
 		std::atomic_bool            g_shift{ false };      // a Shift key is held (game input)
+		std::atomic<BridgeSink>     g_bridge{ nullptr };   // SKSE Menu Framework bridge draws the menu
 
 		bool HasView() { return (g_prisma && g_view) || (g_ml && g_mlView); }
 		void HostShow(bool focus)
@@ -66,7 +67,7 @@ namespace MCME::View
 				if (!ev || ev->menuName != RE::MessageBoxMenu::MENU_NAME) return RE::BSEventNotifyControl::kContinue;
 				const bool opening = ev->opening;
 				SKSE::GetTaskInterface()->AddTask([opening] {
-					if (!HasView()) return;
+					if (!HasView() || g_bridge) return;
 					if (opening) {
 						if (g_open && !g_boxHidden.exchange(true)) {
 							HostHide();
@@ -266,7 +267,7 @@ namespace MCME::View
 						if (b->IsDown()) g_shift = true;
 						else if (b->IsUp()) g_shift = false;
 					}
-				if (!g_open) return RE::BSEventNotifyControl::kContinue;
+				if (!g_open || g_bridge) return RE::BSEventNotifyControl::kContinue;  // the bridge reads its own input
 				for (auto e = *ev; e; e = e->next) {
 					if (!g_capture) {
 						if (auto t = e->AsThumbstickEvent(); t && t->IsLeft()) {
@@ -313,6 +314,13 @@ namespace MCME::View
 
 	void Init()
 	{
+		// the SKSE Menu Framework edition ships without the page: then the pause menu keeps SkyUI's panel and only the
+		// bridge draws the menu, even with Prisma UI or Magelight UI installed
+		std::error_code ec;
+		if (!std::filesystem::exists("Data/PrismaUI/views/MCMReplacer/index.html", ec)) {
+			logger::info("no menu page installed (Data\\PrismaUI\\views\\MCMReplacer) - menu only through SKSE Menu Framework");
+			return;
+		}
 		const auto host = HostChoice();
 		if (host != "magelight")
 			g_prisma = static_cast<PRISMA_UI_API::IVPrismaUI1*>(PRISMA_UI_API::RequestPluginAPI(PRISMA_UI_API::InterfaceVersion::V1));
@@ -331,7 +339,9 @@ namespace MCME::View
 		if (auto mgr = RE::BSInputDeviceManager::GetSingleton()) mgr->AddEventSink(&input);
 	}
 
-	bool Available() { return HasView() && g_ready; }
+	bool Available() { return g_bridge || (HasView() && g_ready); }
+	bool Bridged() { return g_bridge != nullptr; }
+	void SetBridge(BridgeSink sink) { g_bridge = sink; }
 	bool IsOpen() { return g_open; }
 	bool ShiftHeld() { return g_shift; }
 
@@ -340,6 +350,7 @@ namespace MCME::View
 		if (!Available()) return;
 		g_open = true;
 		g_boxHidden = false;
+		if (g_bridge) return;
 		HostInvoke("mcm.open();");
 		HostShow(true);
 	}
@@ -349,11 +360,15 @@ namespace MCME::View
 		if (!g_open.exchange(false)) return;
 		g_capture = false;
 		g_boxHidden = false;
-		if (HasView()) HostHide();
+		if (HasView() && !g_bridge) HostHide();
 	}
 
 	void Js(const std::string& js)
 	{
+		if (auto b = g_bridge.load()) {
+			b(js.c_str());
+			return;
+		}
 		if (!HasView()) return;
 		if (g_ml) {
 			g_ml->InvokeJS(g_mlView, js.c_str());  // Magelight takes it from any thread

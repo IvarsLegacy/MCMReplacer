@@ -10,7 +10,8 @@ $work = "$proj\build17"
 New-Item -ItemType Directory -Force $work | Out-Null
 if (Test-Path "$work\src") { Remove-Item -Recurse -Force "$work\src" }
 Copy-Item -Recurse "$proj\src" "$work\src"
-(Get-Content "$proj\xmake.lua" -Raw) -replace "set_policy\('package.requires_lock', true\)", '' | Set-Content "$work\xmake.lua" -NoNewline
+# without the SKSE Menu Framework Edition target: it has no 1.7 build
+(Get-Content "$proj\xmake.lua" -Raw) -replace "set_policy\('package.requires_lock', true\)", '' -replace "(?s)\r?\n-- MCM Replacer - SKSE Menu Framework.*$", '' | Set-Content "$work\xmake.lua" -NoNewline
 $env:PATH = "C:\SkyrimMods\tools\xmake;$env:PATH"
 $env:COMMONLIB_PATH = $lib
 $env:XSE_TES5_MODS_PATH = "$work\install"   # the library's rule installs after every build: keep it out of the shared mods folder
@@ -22,7 +23,7 @@ try {
 } finally { Pop-Location }
 $dll = "$work\build\windows\x64\release\MCMReplacer.dll"
 
-$zip = Get-ChildItem "$proj\dist\*.zip" | Where-Object { $_.Name -notmatch '1\.7' } | Select-Object -First 1
+$zip = Get-ChildItem "$proj\dist\*.zip" | Where-Object { $_.Name -notmatch '1\.7|Framework' } | Select-Object -First 1
 if (-not $zip) { throw 'run tools\package.ps1 first' }
 $out = $zip.FullName -replace '\.zip$', '-Skyrim-1.7-beta.zip'
 Copy-Item $zip.FullName $out -Force

@@ -69,6 +69,7 @@ Saved settings and profiles live in [i]Documents\My Games\Skyrim Special Edition
 
 [size=4][b]Changelog[/b][/size]
 [list]
+[*][b]1.0.5[/b] - Engine for the separate mod [b]MCM Replacer - SKSE Menu Framework Edition[/b], which shows the MCMs inside SKSE Menu Framework (only a different look: the MCMs and their logic stay as they are). Key names Space, Caps Lock, Scroll Lock and the stick buttons are shown in English.
 [*][b]1.0.4[/b] - [b]Fix:[/b] with Magelight UI, binding a key (e.g. OStim "Scene start") waited for a key that never came - the keyboard seemed dead, only mouse buttons worked. The key is now caught by the menu page itself; Esc cancels.
 [*][b]1.0.3[/b] - colours and bold/italic text on MCM pages are drawn (a coloured text from a translation file showed its raw <font color> tag). [b]Fix:[/b] MCM Helper lists are found even when a translator mod changes the option's text (e.g. Wayfarer's Glance "Style"), and lists a mod fills from its script show too. Optional: show the Mod Organizer 2 folder names in the list (ModNames = mo2 in MCMReplacer.ini).
 [*][b]1.0.2[/b] - your own list: pin mods to the top, change their order, rename them. [b]Fix:[/b] menu options of MCM Helper mods (e.g. Fair Exchange "Basket Display", TrueHUD) showed an empty list with only "Cancel" - their entries now show, and they are saved and restored like all others.
