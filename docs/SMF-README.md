@@ -22,8 +22,8 @@ mod - there is no extra menu window. The pause menu's "Mod Configuration" stays 
 
 - SKSE Menu Framework
 - SkyUI (the mods' MCM scripts need it), SKSE64, Address Library for SKSE Plugins
-- Skyrim SE 1.5.97 or AE 1.6.x (one file for both). There is no file for Skyrim 1.7 yet: SKSE Menu Framework itself
-  has to support 1.7 first.
+- Skyrim SE 1.5.97 or AE 1.6.x (main file, one file for both). For Skyrim 1.7.104 there is an untested beta file;
+  it needs a version of SKSE Menu Framework that runs on 1.7.
 
 Prisma UI or Magelight UI is not needed.
 
@@ -56,5 +56,5 @@ The look comes from SKSE Menu Framework and its themes.
 - 1.0.1: Fix: key options could not be unbound. A click on "Cancel" or "Unbind" in the key dialog was taken as the new key
   (left mouse button) - the left mouse button is never bound now, it only clicks the buttons. And like in SkyUI, the Wait key
   (T) or the controller's Back button over a key option unbinds it (only where the mod allows unbinding). The key dialog has a Cancel button.
-  Needs MCM Replacer 1.0.6 (included).
+  Needs MCM Replacer 1.0.6 (included). New: untested beta file for Skyrim 1.7.104.
 - 1.0.0: first version.

@@ -1,0 +1,20 @@
+MCM Replacer - SKSE Menu Framework Edition - Skyrim 1.7 beta (UNTESTED)
+=======================================================================
+
+This is the normal SKSE Menu Framework Edition with both DLLs (MCMReplacer.dll and MCMReplacerSMF.dll) built
+for Skyrim 1.7.104 (SKSE 2.3.1, Address Library v13). It has NOT been tested in game on 1.7: the author does
+not run 1.7. It is built from the same source as the SE/AE version, against alandtse's CommonLibSSE-NG 22.3,
+which supports 1.7.104. The plugins use no fixed game addresses of their own, so the port should work, but
+please treat it as a beta.
+
+Use it only on Skyrim 1.7.x. On SE 1.5.97 and AE 1.6.x use the main file.
+
+You need a version of SKSE Menu Framework that runs on Skyrim 1.7 (its changelog mentions 1.7 from the 3.1x
+versions on).
+
+If something goes wrong, please report on the Nexus page with:
+- your game version and SKSE version
+- Documents\My Games\Skyrim Special Edition\SKSE\MCMReplacer.log and MCMReplacerSMF.log (with the game closed)
+- a crash log, if the game crashed
+
+Your saves are safe either way: this mod writes nothing into them. Remove it and everything is as before.
