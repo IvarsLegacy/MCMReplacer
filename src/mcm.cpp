@@ -64,6 +64,8 @@ namespace MCME::MCM
 		std::string              g_title;
 		std::vector<std::string> g_menuOptions;
 		bool                     g_forceReset = false;
+		int                      g_resetCount = 0;
+		bool                     g_menuWatch = false;  // log every UI call while a menu list is requested  // page resets the mods asked for (a menu click may switch a mode instead)
 		bool                     g_dirty = false;
 		bool                     g_resetCursor = true;
 		int                      g_keyIdx = -1;
@@ -263,6 +265,192 @@ namespace MCME::MCM
 			return g_progressLists.contains(k);
 		}
 
+		// ---------- MCM Helper menus ----------
+		// MCM Helper hands the entries of a menu/enum option straight to SkyUI's Journal Menu movie (Scaleform), not
+		// through UI.InvokeStringA. With the Journal Menu closed they never arrive, so they are read from the mod's
+		// Data\MCM\Config\<mod>\config.json instead: the page by its name, the option by its text and position.
+		struct Json
+		{
+			enum Kind { kNull, kBool, kNum, kStr, kArr, kObj } kind = kNull;
+			std::string                              s;
+			std::vector<Json>                        a;
+			std::vector<std::pair<std::string, Json>> o;
+			const Json* Get(std::string_view k) const
+			{
+				for (auto& [n, v] : o)
+					if (n == k) return &v;
+				return nullptr;
+			}
+			std::string Str(std::string_view k) const
+			{
+				auto v = Get(k);
+				return v && v->kind == kStr ? v->s : std::string();
+			}
+		};
+
+		struct JsonParser
+		{
+			const std::string& t;
+			size_t             i = 0;
+			bool               bad = false;
+			void Ws()
+			{
+				while (i < t.size() && (t[i] == ' ' || t[i] == '\t' || t[i] == '\r' || t[i] == '\n')) ++i;
+			}
+			static void Utf8(std::string& out, unsigned c)
+			{
+				if (c < 0x80) out += static_cast<char>(c);
+				else if (c < 0x800) { out += static_cast<char>(0xC0 | (c >> 6)); out += static_cast<char>(0x80 | (c & 0x3F)); }
+				else if (c < 0x10000) { out += static_cast<char>(0xE0 | (c >> 12)); out += static_cast<char>(0x80 | ((c >> 6) & 0x3F)); out += static_cast<char>(0x80 | (c & 0x3F)); }
+				else { out += static_cast<char>(0xF0 | (c >> 18)); out += static_cast<char>(0x80 | ((c >> 12) & 0x3F)); out += static_cast<char>(0x80 | ((c >> 6) & 0x3F)); out += static_cast<char>(0x80 | (c & 0x3F)); }
+			}
+			unsigned Hex4()
+			{
+				if (i + 4 > t.size()) { bad = true; return 0; }
+				unsigned v = static_cast<unsigned>(std::strtoul(t.substr(i, 4).c_str(), nullptr, 16));
+				i += 4;
+				return v;
+			}
+			std::string Str()
+			{
+				std::string out;
+				++i;  // opening quote
+				while (i < t.size() && t[i] != '"') {
+					char ch = t[i++];
+					if (ch != '\\') { out += ch; continue; }
+					if (i >= t.size()) break;
+					ch = t[i++];
+					switch (ch) {
+					case 'n': out += '\n'; break;
+					case 't': out += '\t'; break;
+					case 'r': out += '\r'; break;
+					case 'b': out += '\b'; break;
+					case 'f': out += '\f'; break;
+					case 'u': {
+						unsigned c = Hex4();
+						if (c >= 0xD800 && c < 0xDC00 && i + 6 <= t.size() && t[i] == '\\' && t[i + 1] == 'u') {
+							i += 2;
+							unsigned lo = Hex4();
+							c = 0x10000 + ((c - 0xD800) << 10) + (lo - 0xDC00);
+						}
+						Utf8(out, c);
+						break;
+					}
+					default: out += ch;
+					}
+				}
+				++i;  // closing quote
+				return out;
+			}
+			Json Val(int depth = 0)
+			{
+				Json v;
+				Ws();
+				if (i >= t.size() || depth > 64) { bad = true; return v; }
+				const char ch = t[i];
+				if (ch == '{') {
+					v.kind = Json::kObj;
+					++i;
+					for (Ws(); i < t.size() && t[i] != '}';) {
+						if (t[i] != '"') { bad = true; return v; }
+						auto k = Str();
+						Ws();
+						if (i < t.size() && t[i] == ':') ++i;
+						v.o.emplace_back(std::move(k), Val(depth + 1));
+						Ws();
+						if (i < t.size() && t[i] == ',') { ++i; Ws(); }
+						if (bad) return v;
+					}
+					++i;
+				} else if (ch == '[') {
+					v.kind = Json::kArr;
+					++i;
+					for (Ws(); i < t.size() && t[i] != ']';) {
+						v.a.push_back(Val(depth + 1));
+						Ws();
+						if (i < t.size() && t[i] == ',') { ++i; Ws(); }
+						if (bad) return v;
+					}
+					++i;
+				} else if (ch == '"') {
+					v.kind = Json::kStr;
+					v.s = Str();
+				} else {  // number, true, false, null: kept as text
+					const size_t b = i;
+					while (i < t.size() && t[i] != ',' && t[i] != '}' && t[i] != ']' && t[i] != ' ' && t[i] != '\r' && t[i] != '\n' && t[i] != '\t') ++i;
+					v.s = t.substr(b, i - b);
+					v.kind = v.s == "null" ? Json::kNull : (v.s == "true" || v.s == "false") ? Json::kBool : Json::kNum;
+					if (b == i) bad = true;
+				}
+				return v;
+			}
+		};
+
+		// config.json of the MCM Helper mod whose ModName (its "displayName") is this name; parsed once
+		const Json* HelperConfig(const std::string& modName)
+		{
+			static std::map<std::string, std::shared_ptr<Json>> byName;
+			static bool scanned = false;
+			if (!scanned) {
+				scanned = true;
+				std::error_code ec;
+				for (auto& d : std::filesystem::directory_iterator("Data/MCM/Config", ec)) {
+					std::ifstream f(d.path() / "config.json", std::ios::binary);
+					if (!f) continue;
+					std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+					if (text.size() >= 3 && static_cast<unsigned char>(text[0]) == 0xEF) text.erase(0, 3);
+					JsonParser p{ text };
+					auto j = std::make_shared<Json>(p.Val());
+					if (p.bad || j->kind != Json::kObj) continue;
+					for (auto k : { "displayName", "modName" })
+						if (auto n = j->Str(k); !n.empty() && !byName.contains(n)) byName[n] = j;
+				}
+				logger::info("MCM Helper: {} config.json names read", byName.size());
+			}
+			auto it = byName.find(modName);
+			return it == byName.end() ? nullptr : it->second.get();
+		}
+
+		std::vector<std::string> HelperMenuEntries(const std::string& modName, const std::string& page, const std::vector<Option>& opts, int idx)
+		{
+			std::vector<std::string> out;
+			if (idx < 0 || idx >= static_cast<int>(opts.size()) || opts[idx].type != kMenu) return out;
+			auto cfg = HelperConfig(modName);
+			if (!cfg) return out;
+			const Json* content = nullptr;
+			std::string fill = cfg->Str("cursorFillMode");
+			if (auto pages = cfg->Get("pages"); pages && pages->kind == Json::kArr) {
+				for (auto& p : pages->a)
+					if (p.Str("pageDisplayName") == page || Tr(p.Str("pageDisplayName")) == Tr(page)) {
+						content = p.Get("content");
+						if (auto f = p.Str("cursorFillMode"); !f.empty()) fill = f;
+						break;
+					}
+			} else
+				content = cfg->Get("content");
+			if (!content || content->kind != Json::kArr) return out;
+			// position of this option among the menu options with the same text, in the order they were added
+			const auto& text = opts[idx].text;
+			std::vector<int> same;
+			for (int i = 0; i < static_cast<int>(opts.size()); ++i)
+				if (opts[i].type == kMenu && opts[i].text == text) same.push_back(i);
+			if (fill == "topToBottom")  // SkyUI numbers the grid row by row; this mode fills the left column first
+				std::stable_sort(same.begin(), same.end(), [](int a, int b) { return std::pair(a % 2, a / 2) < std::pair(b % 2, b / 2); });
+			const auto k = std::find(same.begin(), same.end(), idx) - same.begin();
+			int n = 0;
+			for (auto& c : content->a) {
+				const auto type = c.Str("type");
+				if ((type != "menu" && type != "enum") || c.Str("text") != text) continue;
+				if (n++ != k) continue;
+				if (auto vo = c.Get("valueOptions"))
+					if (auto list = vo->Get("options"); list && list->kind == Json::kArr)
+						for (auto& e : list->a)
+							if (e.kind == Json::kStr) out.push_back(e.s);
+				break;
+			}
+			return out;
+		}
+
 		// ---------- JSON for the view ----------
 		std::string ModsJson()
 		{
@@ -270,10 +458,21 @@ namespace MCME::MCM
 			for (size_t i = 0; i < g_configs.size(); ++i) {
 				if (i) j += ',';
 				auto& c = g_configs[i];
-				j += std::format("{{\"id\":{},\"name\":{},\"script\":{},\"helper\":{},\"saved\":{},\"excl\":{},\"btn\":{},\"bmode\":\"{}\",\"hidden\":{}}}", i, QT(c.name), Q(c.script), c.helper ? "true" : "false",
-					Store::SavedCount(c.script, c.name), Store::IsExcluded(c.script, c.name) ? "true" : "false",Store::ButtonCount(c.script, c.name), Store::ButtonMode(c.script, c.name), Store::IsHidden(c.script, c.name) ? "true" : "false");
+				j += std::format("{{\"id\":{},\"name\":{},\"script\":{},\"helper\":{},\"saved\":{},\"excl\":{},\"btn\":{},\"bmode\":\"{}\",\"hidden\":{},\"pin\":{},\"alias\":{}}}", i, QT(c.name), Q(c.script), c.helper ? "true" : "false",
+					Store::SavedCount(c.script, c.name), Store::IsExcluded(c.script, c.name) ? "true" : "false",Store::ButtonCount(c.script, c.name), Store::ButtonMode(c.script, c.name), Store::IsHidden(c.script, c.name) ? "true" : "false", Store::PinIndex(c.script, c.name), Q(Store::Alias(c.script, c.name)));
 			}
 			return j + "]";
+		}
+
+		// pins and own names of all mods, after one of them changed: [[id, pin, alias], ...]
+		void SendList()
+		{
+			std::string j = "[";
+			for (size_t i = 0; i < g_configs.size(); ++i) {
+				auto& c = g_configs[i];
+				j += std::format("{}[{},{},{}]", i ? "," : "", i, Store::PinIndex(c.script, c.name), Q(Store::Alias(c.script, c.name)));
+			}
+			View::Js("mcm.list(" + j + "]);");
 		}
 
 		std::string PageJson()
@@ -1299,10 +1498,11 @@ namespace MCME::MCM
 						Enqueue(RJ("RequestMenuDialogData", [idx] {
 							g_menuOptions.clear();
 							return IntArg(idx);
-						}, [sel, want = e.str, mod = m.name, text = e.text] {
+						}, [sel, want = e.str, mod = m.name, text = e.text, helperList = HelperMenuEntries(m.name, page, opts, idx)] {
 							auto list = g_menuOptions;
 							if (list.empty() && g_run && g_run->obj)
 								if (auto prop = g_run->obj->GetProperty("MostRecentlyConfiguredMenuDialogOptions")) list = Strings(prop);
+							if (list.empty()) list = helperList;  // MCM Helper: entries from its config.json
 							int byText = -1;
 							for (size_t i = 0; i < list.size() && byText < 0; ++i)
 								if (list[i] == want) byText = static_cast<int>(i);
@@ -1826,6 +2026,8 @@ namespace MCME::MCM
 	{
 		std::scoped_lock l(g_lock);
 		const auto& t = c.target;
+		if (g_menuWatch)
+			logger::info("  menu request: {} {} ({} strings){}", c.fn, t, c.sa.size(), c.caller && c.caller != static_cast<const void*>(Cur()) ? " from another script" : "");
 		// Only the mod we drive counts. Other scripts (e.g. MCM Memory restoring SmoothCam at game start) also call
 		// UI functions on the Journal Menu; their texts and questions must not land in our page or dialog.
 		if (c.caller) {
@@ -1863,6 +2065,7 @@ namespace MCME::MCM
 			} else if (c.fn == "Invoke" && t == ".forcePageReset") {
 				g_btnEffect = true;
 			g_forceReset = true;
+			++g_resetCount;
 		} else if (c.fn == "InvokeString" && t == ".setInfoText") {
 			g_info = c.s;
 			View::Js("mcm.info(" + QT(g_info) + ");");
@@ -2076,6 +2279,14 @@ namespace MCME::MCM
 			View::Js(std::format("mcm.hidden({},{});", g_cur, Store::IsHidden(c.script, c.name) ? "true" : "false"));
 			return;
 		}
+		if (v == "pin" || v == "pinmove" || v == "rename") {
+			auto& c = g_configs[g_cur];
+			if (v == "pin") Store::SetPinned(c.script, c.name, n(1) != 0);
+			else if (v == "pinmove") Store::MovePinned(c.script, c.name, n(1));
+			else Store::SetAlias(c.script, c.name, a.size() > 7 ? a.substr(7) : std::string());  // the whole rest: a name may hold '|'
+			SendList();
+			return;
+		}
 		if (v == "bmode") {
 			auto& c = g_configs[g_cur];
 			const char m = p.size() > 1 && !p[1].empty() ? p[1][0] : 'a';
@@ -2139,12 +2350,27 @@ namespace MCME::MCM
 			Enqueue(Call("SetSliderValue", [val] { return RE::MakeFunctionArguments(static_cast<float>(val)); }, Dirty));
 		} else if (v == "menu") {
 			g_menuOptions.clear();
-			Enqueue(Call("RequestMenuDialogData", [idx] { return IntArg(idx); }, [idx] {
+			const int resets = g_resetCount;
+			g_menuWatch = true;
+			Enqueue(Call("RequestMenuDialogData", [idx] { return IntArg(idx); }, [idx, resets] {
+				g_menuWatch = false;
 				auto p = Ints(Var(Cur(), "_menuParams"));
 				p.resize(2, -1);
+				// some mods use a menu option as a switch: on the click they change a mode and reset the page, without
+				// any menu entries. SkyUI then simply shows the new page; an empty list would only show "Cancel"
+				const bool reset = g_resetCount != resets;
 				// SKI_ConfigBase patched by MCM Recorder may skip UI.InvokeStringA, but keeps the list in this property
-				if (g_menuOptions.empty() && Cur())
+				if (g_menuOptions.empty() && !reset && Cur())
 					if (auto prop = Cur()->GetProperty("MostRecentlyConfiguredMenuDialogOptions")) g_menuOptions = Strings(prop);
+				if (g_menuOptions.empty() && !reset && g_cur >= 0 && g_cur < static_cast<int>(g_configs.size()) && g_configs[g_cur].helper) {
+					g_menuOptions = HelperMenuEntries(g_configs[g_cur].name, g_page, g_opts, idx);
+					if (!g_menuOptions.empty()) logger::info("menu {}: {} entries from MCM Helper's config.json", idx, g_menuOptions.size());
+				}
+				if (g_menuOptions.empty()) {
+					logger::info("menu {}: no entries{}, no dialog", idx, reset ? " (the mod reset its page)" : "");
+					Dirty();
+					return;
+				}
 				std::string list = "[";
 				for (size_t i = 0; i < g_menuOptions.size(); ++i) list += (i ? "," : "") + QT(g_menuOptions[i]);
 				list += "]";

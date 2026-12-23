@@ -10,6 +10,8 @@ namespace MCME::Store
 		std::set<std::string> g_excl;
 		std::map<std::string, char> g_bmode;
 		std::set<std::string> g_hidden;
+		std::vector<std::string>           g_pinned;
+		std::map<std::string, std::string> g_alias;
 		std::string           g_start;
 		char                  g_startMode = 'q';
 		// new-game values: script|name -> page -> option (text, occ, type) -> entry
@@ -90,6 +92,17 @@ namespace MCME::Store
 			while (std::getline(hf, l)) {
 				if (!l.empty() && l.back() == '\r') l.pop_back();
 				if (!l.empty()) g_hidden.insert(l);
+			}
+			std::ifstream pf(Dir() / "pinned.txt");
+			while (std::getline(pf, l)) {
+				if (!l.empty() && l.back() == '\r') l.pop_back();
+				if (!l.empty() && std::find(g_pinned.begin(), g_pinned.end(), l) == g_pinned.end()) g_pinned.push_back(l);
+			}
+			std::ifstream nf(Dir() / "names.txt");
+			while (std::getline(nf, l)) {
+				if (!l.empty() && l.back() == '\r') l.pop_back();
+				auto t = l.rfind('\t');
+				if (t != std::string::npos && t > 0 && t + 1 < l.size()) g_alias[l.substr(0, t)] = l.substr(t + 1);
 			}
 			std::ifstream sp(Dir() / "startprofile.txt");
 			if (std::getline(sp, g_start) && !g_start.empty() && g_start.back() == '\r') g_start.pop_back();
@@ -260,6 +273,73 @@ namespace MCME::Store
 		std::filesystem::create_directories(Dir(), ec);
 		std::ofstream f(Dir() / "hidden.txt", std::ios::trunc);
 		for (auto& k : g_hidden) f << k << "\n";
+	}
+
+	namespace
+	{
+		void SaveList()
+		{
+			std::error_code ec;
+			std::filesystem::create_directories(Dir(), ec);
+			std::ofstream p(Dir() / "pinned.txt", std::ios::trunc);
+			for (auto& k : g_pinned) p << k << "\n";
+			std::ofstream n(Dir() / "names.txt", std::ios::trunc);
+			for (auto& [k, v] : g_alias) n << k << '\t' << v << "\n";
+		}
+	}
+
+	int PinIndex(const std::string& script, const std::string& name)
+	{
+		std::scoped_lock l(g_lock);
+		EnsureLoaded();
+		auto it = std::find(g_pinned.begin(), g_pinned.end(), Key(script, name));
+		return it == g_pinned.end() ? -1 : static_cast<int>(it - g_pinned.begin());
+	}
+
+	void SetPinned(const std::string& script, const std::string& name, bool on)
+	{
+		std::scoped_lock l(g_lock);
+		EnsureLoaded();
+		const auto k = Key(script, name);
+		std::erase(g_pinned, k);
+		if (on) g_pinned.push_back(k);
+		SaveList();
+	}
+
+	void MovePinned(const std::string& script, const std::string& name, int by)
+	{
+		std::scoped_lock l(g_lock);
+		EnsureLoaded();
+		auto it = std::find(g_pinned.begin(), g_pinned.end(), Key(script, name));
+		if (it == g_pinned.end()) return;
+		const auto i = it - g_pinned.begin(), j = std::clamp<std::ptrdiff_t>(i + by, 0, static_cast<std::ptrdiff_t>(g_pinned.size()) - 1);
+		if (i == j) return;
+		auto k = *it;
+		g_pinned.erase(it);
+		g_pinned.insert(g_pinned.begin() + j, k);
+		SaveList();
+	}
+
+	std::string Alias(const std::string& script, const std::string& name)
+	{
+		std::scoped_lock l(g_lock);
+		EnsureLoaded();
+		auto it = g_alias.find(Key(script, name));
+		return it == g_alias.end() ? std::string() : it->second;
+	}
+
+	void SetAlias(const std::string& script, const std::string& name, const std::string& alias)
+	{
+		std::string a;
+		for (unsigned char ch : alias) if (ch >= 0x20) a += static_cast<char>(ch);  // no tabs or line breaks in the file
+		while (!a.empty() && a.back() == ' ') a.pop_back();
+		while (!a.empty() && a.front() == ' ') a.erase(a.begin());
+		if (a.size() > 80) a.resize(80);
+		std::scoped_lock l(g_lock);
+		EnsureLoaded();
+		if (a.empty()) g_alias.erase(Key(script, name));
+		else g_alias[Key(script, name)] = a;
+		SaveList();
 	}
 
 	char ButtonMode(const std::string& script, const std::string& name)

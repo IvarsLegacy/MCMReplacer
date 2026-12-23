@@ -45,6 +45,13 @@ namespace MCME::Store
 	bool IsHidden(const std::string& script, const std::string& name);
 	void SetHidden(const std::string& script, const std::string& name, bool on);
 
+	// the user's own list: mods pinned to the top (in this order, pinned.txt) and own names (names.txt)
+	int         PinIndex(const std::string& script, const std::string& name);  // -1 = not pinned
+	void        SetPinned(const std::string& script, const std::string& name, bool on);
+	void        MovePinned(const std::string& script, const std::string& name, int by);
+	std::string Alias(const std::string& script, const std::string& name);  // "" = the mod's own name
+	void        SetAlias(const std::string& script, const std::string& name, const std::string& alias);
+
 	bool IsExcluded(const std::string& script, const std::string& name);
 	void SetExcluded(const std::string& script, const std::string& name, bool on);
 

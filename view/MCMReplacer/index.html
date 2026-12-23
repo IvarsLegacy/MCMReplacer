@@ -112,6 +112,8 @@
   /* controller / keyboard focus */
   .foc { outline: 2px solid var(--accent-line); outline-offset: -2px; background: var(--accent-bg) !important; }
   .mod .dot { color: var(--accent); font-size: 1vh; margin-left: 0.4vw; }
+  .mod .pin { color: var(--accent); font-size: 1vh; margin-right: 0.4vw; }
+  .mod.lastpin { border-bottom: 1px solid var(--line-soft); margin-bottom: 0.4vh; }
   .mod.prof { color: var(--value); border-bottom: 1px solid var(--line-soft); margin-bottom: 0.4vh; }
   .hl { color: var(--accent); }
   #modbar { display: none; padding: 0 1.6vw 0.5vh; gap: 1.2vw; align-items: center; color: var(--text-dim); font-size: 1.2vh; }
@@ -146,7 +148,7 @@
   </div>
   <div id="main">
     <div id="head"><div id="title"></div><div id="busy">loading …</div><div id="close" title="Close (Esc)">✕</div></div>
-    <div id="modbar"><span id="saved"></span><span class="ctl nav" data-c="excl"><span class="chk" id="exclchk"></span>Restore on load</span><span class="ctl nav" data-c="forget">Forget saved</span><span class="ctl nav" data-c="hide" id="hidectl"></span><span class="ctl nav" data-c="bmode" id="bmode" title="Remembered buttons (start/enable, load preset) are pressed on load before the values"></span></div>
+    <div id="modbar"><span id="saved"></span><span class="ctl nav" data-c="excl"><span class="chk" id="exclchk"></span>Restore on load</span><span class="ctl nav" data-c="forget">Forget saved</span><span class="ctl nav" data-c="pin" id="pinctl"></span><span class="ctl nav" data-c="up" id="upctl" title="Move up">▲</span><span class="ctl nav" data-c="down" id="downctl" title="Move down">▼</span><span class="ctl nav" data-c="rename" title="Your own name for this mod in the list">Rename</span><span class="ctl nav" data-c="hide" id="hidectl"></span><span class="ctl nav" data-c="bmode" id="bmode" title="Remembered buttons (start/enable, load preset) are pressed on load before the values"></span></div>
     <div id="pages"></div>
     <div id="opts"></div>
     <div id="info"></div>
@@ -191,16 +193,31 @@
   function hex(c) { c = Math.max(0, Math.round(c)) & 0xFFFFFF; return '#' + ('000000' + c.toString(16)).slice(-6); }
 
   // ---------- mod list ----------
+  // the name the list shows: the user's own name, else the mod's (translated) name
+  function shown(m) { return m.alias || tr(m.name); }
+  function sortKey(m) { return shown(m).replace(/^[^0-9A-Za-z\u0080-\uffff]+/, '').toLowerCase(); }
+  // pinned mods first, in the user's order; then all others A-Z by the shown name
+  function ordered() {
+    return state.mods.slice().sort(function (a, b) {
+      var pa = a.pin >= 0, pb = b.pin >= 0;
+      if (pa !== pb) return pa ? -1 : 1;
+      if (pa) return a.pin - b.pin;
+      var ka = sortKey(a), kb = sortKey(b);
+      return ka < kb ? -1 : ka > kb ? 1 : a.id - b.id;
+    });
+  }
   function drawMods() {
     var f = state.filter.toLowerCase(), h = '', n = 0;
     if (!f) h += '<div class="mod prof' + (state.cur === 'prof' ? ' cur' : '') + '" data-id="prof">★ Profiles &amp; Saving</div>';
-    var nh = 0;
-    state.mods.forEach(function (m) {
+    var nh = 0, list = ordered(), lastPin = -1;
+    list.forEach(function (m, k) { if (m.pin >= 0) lastPin = k; });
+    list.forEach(function (m, k) {
       if (m.hidden && m.id !== state.cur) nh++;
       if (m.hidden && !state.showHidden && m.id !== state.cur) return;
-      if (f && m.name.toLowerCase().indexOf(f) < 0 && tr(m.name).toLowerCase().indexOf(f) < 0) return;
+      if (f && m.name.toLowerCase().indexOf(f) < 0 && tr(m.name).toLowerCase().indexOf(f) < 0 && shown(m).toLowerCase().indexOf(f) < 0) return;
       n++;
-      h += '<div class="mod' + (m.id === state.cur ? ' cur' : '') + '" data-id="' + m.id + '"' + (m.hidden ? ' style="opacity:0.5"' : '') + '>' + esc(tr(m.name)) +
+      h += '<div class="mod' + (m.id === state.cur ? ' cur' : '') + (k === lastPin && !f ? ' lastpin' : '') + '" data-id="' + m.id + '"' + (m.hidden ? ' style="opacity:0.5"' : '') +
+        (m.alias ? ' title="' + esc(tr(m.name)) + '"' : '') + '>' + (m.pin >= 0 ? '<span class="pin">▲</span>' : '') + esc(shown(m)) +
         (m.helper ? '<span class="tag">MCM Helper</span>' : '') + (m.saved > 0 ? '<span class="dot" title="saved settings">●</span>' : '') + '</div>';
     });
     if (nh) h += '<div class="mod dim" data-id="hid">' + (state.showHidden ? 'Hide hidden mods' : 'Show ' + nh + ' hidden') + '</div>';
@@ -219,7 +236,7 @@
     if (id === state.cur && state.page) return;
     state.cur = id; state.page = null; state.hl = -1; state.autoPage = null;
     var m = state.mods[id];
-    $('title').textContent = m ? tr(m.name) : '';
+    $('title').textContent = m ? shown(m) : '';
     $('opts').classList.remove('panel');
     $('pages').innerHTML = ''; $('opts').innerHTML = ''; $('info').textContent = '';
     drawModbar();
@@ -253,7 +270,8 @@
     if (p.pageIdx < 0 && (p.pages || []).length && !p.opts.some(function (o) { return o[0] > T.HEADER; })) {
       if (state.autoPage !== p.mod) { state.autoPage = p.mod; busy(true); act('page|0'); return; }
     } else if (p.pageIdx >= 0) state.autoPage = p.mod;
-    $('title').textContent = tr(p.title || (state.mods[p.mod] || {}).name || '');
+    var pm = state.mods[p.mod];
+    $('title').textContent = pm && pm.alias && (!p.title || p.title === pm.name) ? pm.alias : tr(p.title || (pm || {}).name || '');
     var ph = '';
     (p.pages || []).forEach(function (name, i) {
       ph += '<div class="pg' + (i === p.pageIdx ? ' cur' : '') + '" data-i="' + i + '">' + esc(tr(name)) + '</div>';
@@ -285,6 +303,10 @@
     $('saved').textContent = m.saved > 0 ? m.saved + ' setting' + (m.saved === 1 ? '' : 's') + ' saved' : 'Nothing saved yet';
     $('exclchk').classList.toggle('on', !m.excl);
     $('hidectl').textContent = m.hidden ? 'Show in list again' : 'Hide from list';
+    $('pinctl').textContent = m.pin >= 0 ? 'Unpin' : 'Pin to top';
+    var np = state.mods.filter(function (x) { return x.pin >= 0; }).length;
+    $('upctl').style.display = m.pin > 0 ? '' : 'none';
+    $('downctl').style.display = m.pin >= 0 && m.pin < np - 1 ? '' : 'none';
     var BM = { a: 'press automatically', s: 'start myself', n: 'never press' };
     $('bmode').style.display = m.btn > 0 ? '' : 'none';
     $('bmode').textContent = 'Buttons (' + (m.btn || 0) + '): ' + (BM[m.bmode] || BM.a);
@@ -297,6 +319,10 @@
     var m = state.mods[state.cur]; if (!m) return;
     if (c === 'excl') act('excl|' + (m.excl ? 0 : 1));
     if (c === 'hide') act('hide|' + (m.hidden ? 0 : 1));
+    if (c === 'pin') act('pin|' + (m.pin >= 0 ? 0 : 1));
+    if (c === 'up') act('pinmove|-1');
+    if (c === 'down') act('pinmove|1');
+    if (c === 'rename') renameDlg(m);
     if (c === 'bmode') act('bmode|' + ({ a: 's', s: 'n', n: 'a' }[m.bmode] || 's'));
     if (c === 'forget') {
       if (!(m.saved > 0)) return;
@@ -469,6 +495,15 @@
     };
   }
 
+  function renameDlg(m) {
+    openDlg('rename', '<h3>Name in the list</h3><div class="pt dim">Original: ' + esc(tr(m.name)) + '. Leave empty for the original name.</div>' +
+      '<input id="it" class="txt" value="' + esc(m.alias || '') + '">' + btns('OK', 'Cancel'));
+    var it = $('it'); it.focus(); it.select();
+    function ok() { var v = it.value.trim(); closeDlg(false); act('rename|' + v); }
+    it.onkeydown = function (e) { if (e.key === 'Enter') ok(); };
+    $('box').onclick = function (e) { var b = e.target.dataset.b; if (b === 'ok') ok(); else if (b) closeDlg(false); };
+  }
+
   function inputDlg(i, text) {
     var o = state.page && state.page.opts[i];
     openDlg('input', '<h3>' + esc(tr(o ? o[2] : '')) + '</h3><input id="it" class="txt" value="' + esc(text) + '">' + btns('OK', 'Cancel'));
@@ -639,7 +674,7 @@
       else if (k === 'a') $('box').querySelector('[data-b=ok]').click();
       return;
     }
-    if (d === 'input') { if (k === 'a') $('box').querySelector('[data-b=ok]').click(); return; }
+    if (d === 'input' || d === 'rename') { if (k === 'a') $('box').querySelector('[data-b=ok]').click(); return; }
     if (d === 'key') return;  // the DLL catches the next button
     // msg, confirm, note: choose a button with left/right
     var bs = $('box').querySelectorAll('.btn');
@@ -712,6 +747,11 @@
     themes: function (list, cur) { theme.list = list || []; setTheme(theme.list.indexOf(cur) >= 0 ? cur : ''); drawProfiles(); },
     profiles: function (list, mods, n, start, smode) { prof.list = list; prof.mods = mods; prof.n = n; prof.start = start || ''; prof.smode = smode || 'q'; drawProfiles(); },
     startOffer: function (list) { startOffer(list); },
+    list: function (l) {
+      l.forEach(function (e) { var m = state.mods[e[0]]; if (m) { m.pin = e[1]; m.alias = e[2] || ''; } });
+      drawModbar(); drawMods();
+      var m = state.mods[state.cur]; if (m) $('title').textContent = shown(m);
+    },
     hidden: function (id, on) { var m = state.mods[id]; if (!m) return; m.hidden = on; if (id === state.cur) drawModbar(); drawMods(); },
     btnState: function (id, n, btn, mode) { var m = state.mods[id]; if (!m) return; var had = m.saved > 0; m.saved = n; m.btn = btn; m.bmode = mode; if (id === state.cur) drawModbar(); if (!had && n > 0) drawMods(); },
     runInfo: function (t, err) { runInfo(t, err); },

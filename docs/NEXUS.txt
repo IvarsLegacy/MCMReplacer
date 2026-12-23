@@ -26,6 +26,7 @@ Do not use the 1.7 beta on SE 1.5.97 or AE 1.6.x - use the main file there.
 [*][b]Profiles[/b] - save the settings of all mods into a profile, load it later or use it as start profile for every new game (loads in the background after character creation, without opening the menu). Missing mods are listed, never fatal. In new games only mods whose saved values differ from a fresh game are opened, so loading gets much faster from the second new game on.
 [*][b]Start buttons[/b] - some mods only run after you press their start button once. In a new game the menu finds these buttons and presses them for you (setting: Off / Ask / Auto). "Never ask" leaves a mod alone for good.
 [*][b]Looks[/b] - six looks to pick from under Profiles & Saving: Default, Nordic (close to Skyrim's own menus), Parchment, Frost, Ebony and Dwemer. Add your own as a .css file in Data\PrismaUI\views\MCMReplacer\themes (see the README).
+[*][b]Your own list[/b] - pin the mods you use most to the top and put them in your order, and give mods your own names ("Pin to top", ▲/▼ and "Rename" at the top of a mod's page). Search finds both the old and the new name. Kept for all saves.
 [*][b]Controller and keyboard[/b] - D-pad/stick, A select, B back, X default, Y profiles, LB/RB pages.
 [*][b]Safe[/b] - no plugin (ESP), nothing written into your saves, no MCM script replaced. If a mod's page hangs, only that mod is skipped.
 [/list]
@@ -61,12 +62,14 @@ Saved settings and profiles live in [i]Documents\My Games\Skyrim Special Edition
 [size=4][b]Known limits[/b][/size]
 [list]
 [*]Images that some mods show on their pages (SkyUI custom content) are not drawn.
+[*]MCM Helper menus whose entries a mod only fills in from its script at runtime (not in its config.json) cannot be shown.
 [*]The first new game with a profile is slower: the menu has to learn how every mod looks in a fresh game. From the second new game on only the mods with different values are opened.
 [*]Start buttons are only found on short pages, to avoid pressing normal options. Press any other start button once yourself; it is remembered for the next new game.
 [/list]
 
 [size=4][b]Changelog[/b][/size]
 [list]
+[*][b]1.0.2[/b] - your own list: pin mods to the top, change their order, rename them. [b]Fix:[/b] menu options of MCM Helper mods (e.g. Fair Exchange "Basket Display", TrueHUD) showed an empty list with only "Cancel" - their entries now show, and they are saved and restored like all others.
 [*][b]1.0.1[/b] - the mod list is sorted by the names you see (translated, without the spaces and signs some mods put in front). Before, mods with a translated name were listed first. Six looks to pick from (Profiles & Saving > Look), and your own as .css files. Works with Magelight UI as well as Prisma UI. Untested beta file for Skyrim 1.7.104.
 [*][b]1.0.0[/b] - first release.
 [/list]
@@ -88,6 +91,7 @@ The code of {{NAME}} ({{FOLDER}}.dll, the Papyrus script and the menu page) is r
 [*][b]schlangster and the SkyUI team[/b] - SkyUI (the MCM framework this menu reads)
 [*][b]The Prisma UI team[/b] - Prisma UI
 [*][b]Severause[/b] - Magelight UI (MIT)
+[*][b]Exit-9B[/b] - MCM Helper (its config.json menus are read)
 [*][b]CharmedBaryon, alandtse and contributors[/b] - CommonLibSSE-NG (GPL-3.0), alandtse's version for the Skyrim 1.7 build
 [*][b]meh321[/b] - Address Library for SKSE Plugins
 [/list]

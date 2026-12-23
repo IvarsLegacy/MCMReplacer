@@ -41,7 +41,10 @@ saves every setting you change and restores it after loading a save or in a new 
 - Pause menu > **Mod Configuration** opens this menu.
 - Hold **Shift** while choosing Mod Configuration to open SkyUI's original menu instead.
 - **Profiles & Saving** (top of the mod list): profiles, start profile, start buttons, "Restore now".
-- On a mod's page: "Restore on load", "Forget saved", "Hide from list".
+- On a mod's page: "Restore on load", "Forget saved", "Pin to top", "Rename", "Hide from list".
+- **Your own list:** "Pin to top" puts a mod at the top of the list; ▲/▼ change the order of the pinned mods.
+  "Rename" gives a mod your own name in the list (empty = its own name again); search finds both names.
+  Saved in `SKSE\MCMReplacer\pinned.txt` and `names.txt`, the same in every save.
 
 ## Prisma UI or Magelight UI
 
@@ -79,6 +82,8 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 ## Known limits
 
 - Images that some mods show on their pages (SkyUI custom content, e.g. a logo page) are not drawn.
+- MCM Helper menus whose entries a mod only fills in from its script at runtime (not in its config.json) stay
+  empty; the menu then opens no list.
 - The first new game with a profile is slower: the menu learns how every mod looks in a fresh game. From the
   second new game on only the mods with different values are opened.
 - Start buttons are found only on short pages (a start option with hardly anything else on the page),
@@ -87,6 +92,10 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 
 ## Changelog
 
+- 1.0.2: your own list order and names: pin mods to the top, change their order, rename them.
+  Menu and enum options of MCM Helper mods show their entries again (before: an empty list with only
+  "Cancel", e.g. Fair Exchange "Basket Display", TrueHUD). MCM Helper sends these entries straight to SkyUI's
+  Journal Menu, so they are now read from the mod's config.json. Saving and restoring works for them as well.
 - 1.0.1: the mod list is sorted by the names you see (translated, without the spaces and signs some mods put in front). Before, mods with a translated name were listed first.
   Six looks to pick from (Profiles & Saving > Look), and your own as .css files.
   Works with Magelight UI as well as Prisma UI (UIHost in MCMReplacer.ini).
@@ -95,7 +104,8 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 
 ## Credits
 
-- SKSE team, SkyUI team, Prisma UI, Severause (Magelight UI, MIT), CommonLibSSE-NG, Address Library.
+- SKSE team, SkyUI team, Prisma UI, Severause (Magelight UI, MIT), Exit-9B (MCM Helper, whose config.json
+  menus are read), CommonLibSSE-NG, Address Library.
 
 Author: {{AUTHOR}}
 
