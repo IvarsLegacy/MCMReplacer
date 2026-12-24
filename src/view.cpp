@@ -7,6 +7,7 @@
 #include "PrismaUI_API.h"
 #include "MagelightUI_API.h"
 
+#include <charconv>
 #include <fstream>
 #include "mcm.h"
 
@@ -138,17 +139,28 @@ namespace MCME::View
 		}
 
 		// Data\SKSE\Plugins\MCMReplacer.ini: UIHost = auto | prisma | magelight
-		std::string HostChoice()
+		// Data\SKSE\Plugins\MCMReplacer.ini: "key=value", spaces and case ignored
+		std::string IniValue(std::string_view key, std::string def)
 		{
 			std::ifstream f("Data/SKSE/Plugins/MCMReplacer.ini");
-			std::string   l, v = "auto";
+			std::string   l, v = std::move(def), want = std::string(key) + "=";
 			while (std::getline(f, l)) {
 				std::string k;
 				for (char ch : l)
 					if (!std::isspace(static_cast<unsigned char>(ch))) k += static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-				if (k.rfind("uihost=", 0) == 0) v = k.substr(7);
+				if (k.rfind(want, 0) == 0) v = k.substr(want.size());
 			}
 			return v;
+		}
+		std::string HostChoice() { return IniValue("uihost", "auto"); }
+
+		// Pixels per mouse wheel notch (24.12.: players found the hosts' default too slow). ScrollStep= in the INI.
+		int ScrollStep()
+		{
+			int v = 120;
+			const auto s = IniValue("scrollstep", "");
+			std::from_chars(s.data(), s.data() + s.size(), v);
+			return std::clamp(v, 20, 600);
 		}
 
 		bool InitMagelight()
@@ -190,6 +202,7 @@ namespace MCME::View
 			}
 			g_ml->RegisterJSListenerEx(g_mlView, "mcmAction", OnMlAction, nullptr);
 			g_ml->SetEscapeCapture(g_mlView, true);  // Escape goes to the page (closes a dialog first, then the menu)
+			if (g_ml->hostVersionNumber >= ML::PackVersion(0, 28, 0) && g_ml->SetScrollStep) g_ml->SetScrollStep(g_mlView, ScrollStep());
 			logger::info("MCM Replacer runs on Magelight UI {}", g_ml->hostVersion ? g_ml->hostVersion : "?");
 			return true;
 		}
@@ -339,7 +352,9 @@ namespace MCME::View
 			g_view = g_prisma->CreateView("MCMReplacer/index.html", OnDomReady);
 			g_prisma->Hide(g_view);
 			g_prisma->RegisterJSListener(g_view, "mcmAction", OnAction);
-			logger::info("MCM Replacer runs on Prisma UI");
+			const int was = g_prisma->GetScrollingPixelSize(g_view);
+			g_prisma->SetScrollingPixelSize(g_view, ScrollStep());
+			logger::info("MCM Replacer runs on Prisma UI (scroll step {} -> {} px)", was, ScrollStep());
 		} else if (host == "prisma" || !InitMagelight()) {
 			logger::error("{} - MCM Replacer has no view", host == "prisma" ? "UIHost=prisma, but Prisma UI is not installed" : "neither Prisma UI nor Magelight UI is installed");
 			return;

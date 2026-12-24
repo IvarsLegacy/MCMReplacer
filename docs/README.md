@@ -98,6 +98,8 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 - 1.0.6: Fix: key options could not be unbound. A click on "Cancel" or "Unmap key" in the key dialog was taken as the new key
   (left mouse button) - the left mouse button is never bound now, it only clicks the buttons. And like in SkyUI, the Wait key
   (T) or the controller's Back button over a key option unbinds it (only where the mod allows unbinding).
+  The mouse wheel scrolls faster (120 px per notch, ScrollStep in MCMReplacer.ini). Key options bound to a virtual key of
+  Beyond VirtualKey show "Virtual key" instead of a number.
 - 1.0.5: engine for the separate mod "MCM Replacer - SKSE Menu Framework Edition", which shows the MCMs inside SKSE
   Menu Framework (only a different look: the MCMs and their logic stay as they are). Key names Space, Caps Lock, Scroll Lock and the
   stick buttons are shown in English. Fix: info texts that write "\n" for a new line (e.g. A Matter of Time) showed

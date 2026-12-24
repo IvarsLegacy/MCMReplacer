@@ -108,6 +108,7 @@ namespace
 	{
 		const int c = static_cast<int>(std::lround(k));
 		if (c < 0) return "-";
+		if (c >= 100000 && c <= 9999999) return "Virtual key";  // Beyond VirtualKey's own codes (VK001 ...)
 		auto it = kKeys.find(c);
 		return it != kKeys.end() ? it->second : std::format("Key {}", c);
 	}

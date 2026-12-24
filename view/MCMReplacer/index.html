@@ -216,7 +216,7 @@
     259: 'Mouse 4', 260: 'Mouse 5', 264: 'Wheel Up', 265: 'Wheel Down',
     266: 'D-Pad Up', 267: 'D-Pad Down', 268: 'D-Pad Left', 269: 'D-Pad Right', 270: 'Start', 271: 'Back',
     272: 'Left Stick', 273: 'Right Stick', 274: 'LB', 275: 'RB', 276: 'A', 277: 'B', 278: 'X', 279: 'Y', 280: 'LT', 281: 'RT' };
-  function keyName(k) { k = Math.round(k); if (k < 0) return '—'; return KEYS[k] || ('Key ' + k); }
+  function keyName(k) { k = Math.round(k); if (k < 0) return '—'; if (k >= 100000 && k <= 9999999) return 'Virtual key'; return KEYS[k] || ('Key ' + k); }
   function hex(c) { c = Math.max(0, Math.round(c)) & 0xFFFFFF; return '#' + ('000000' + c.toString(16)).slice(-6); }
 
   // ---------- mod list ----------
