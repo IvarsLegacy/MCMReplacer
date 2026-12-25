@@ -56,6 +56,7 @@ The look comes from SKSE Menu Framework and its themes.
 
 - 1.0.3: Fix: when a mod reset its page later (after a short wait, a message box or from an event - ForcePageReset),
   the page was only redrawn at the next click. It is redrawn right away now. Needs MCM Replacer 1.0.8 (included).
+  Fix: accented texts saved in the old Windows encoding (e.g. French) are converted to proper UTF-8.
 - 1.0.2: Fix: on pages with two columns the values of the right column were not shown (they were drawn outside the
   window) - for example True Directional Movement's Target Lock key. Needs MCM Replacer 1.0.7 (included).
 - 1.0.1: Fix: key options could not be unbound. A click on "Cancel" or "Unbind" in the key dialog was taken as the new key

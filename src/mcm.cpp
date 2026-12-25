@@ -146,8 +146,56 @@ namespace MCME::MCM
 		Clock::time_point        g_menuWaitStart;
 
 		// ---------- helpers ----------
-		std::string Esc(std::string_view s)
+		// Papyrus strings are bytes: most are UTF-8, but a script compiled from an ANSI file carries Windows-1252
+		// ("C\xE9lestine"). One such byte made the whole script sent to the view invalid UTF-8: Magelight dropped it
+		// (empty mod list) and Prisma read all of it as Latin-1 ("CÃ©lestine" for the correct names, 26.12. French
+		// player). Valid UTF-8 stays as it is; every byte that is not part of a valid sequence is read as Windows-1252.
+		std::string ToUtf8(std::string_view s)
 		{
+			static constexpr char16_t k1252[32] = { 0x20AC, 0x81, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160,
+				0x2039, 0x0152, 0x8D, 0x017D, 0x8F, 0x90, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, 0x02DC, 0x2122, 0x0161,
+				0x203A, 0x0153, 0x9D, 0x017E, 0x0178 };
+			std::string o;
+			o.reserve(s.size() + 8);
+			for (size_t i = 0; i < s.size();) {
+				const auto c = static_cast<unsigned char>(s[i]);
+				if (c < 0x80) {
+					o += static_cast<char>(c);
+					++i;
+					continue;
+				}
+				const size_t n = c >= 0xC2 && c <= 0xDF ? 2 : c >= 0xE0 && c <= 0xEF ? 3 : c >= 0xF0 && c <= 0xF4 ? 4 : 0;
+				bool ok = n && i + n <= s.size();
+				for (size_t k = 1; ok && k < n; ++k) ok = (static_cast<unsigned char>(s[i + k]) & 0xC0) == 0x80;
+				if (ok && n == 3) {  // no overlong forms, no surrogates
+					const auto c1 = static_cast<unsigned char>(s[i + 1]);
+					ok = !(c == 0xE0 && c1 < 0xA0) && !(c == 0xED && c1 >= 0xA0);
+				} else if (ok && n == 4) {
+					const auto c1 = static_cast<unsigned char>(s[i + 1]);
+					ok = !(c == 0xF0 && c1 < 0x90) && !(c == 0xF4 && c1 >= 0x90);
+				}
+				if (ok) {
+					o.append(s.substr(i, n));
+					i += n;
+					continue;
+				}
+				const unsigned u = c < 0xA0 ? k1252[c - 0x80] : c;
+				if (u < 0x800) {
+					o += static_cast<char>(0xC0 | (u >> 6));
+					o += static_cast<char>(0x80 | (u & 0x3F));
+				} else {
+					o += static_cast<char>(0xE0 | (u >> 12));
+					o += static_cast<char>(0x80 | ((u >> 6) & 0x3F));
+					o += static_cast<char>(0x80 | (u & 0x3F));
+				}
+				++i;
+			}
+			return o;
+		}
+
+		std::string Esc(std::string_view raw)
+		{
+			const std::string s = ToUtf8(raw);
 			std::string o;
 			o.reserve(s.size() + 8);
 			for (unsigned char ch : s) {

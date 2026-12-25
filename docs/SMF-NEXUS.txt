@@ -38,7 +38,7 @@ GPL-3.0 (built with CommonLibSSE-NG). Source code: [url=https://github.com/Ivars
 
 [size=4][b]Changelog[/b][/size]
 [list]
-[*][b]1.0.3[/b] - [b]Fix:[/b] when a mod reset its page later (after a short wait, a message box or from an event - ForcePageReset), the page was only redrawn at the next click. It is redrawn right away now. Includes MCM Replacer 1.0.8.
+[*][b]1.0.3[/b] - [b]Fix:[/b] when a mod reset its page later (after a short wait, a message box or from an event - ForcePageReset), the page was only redrawn at the next click. It is redrawn right away now. Fix: accented texts saved in the old Windows encoding (e.g. French) could show as "?" - they are converted to proper UTF-8 now. Includes MCM Replacer 1.0.8.
 [*][b]1.0.2[/b] - [b]Fix:[/b] on pages with two columns the values of the right column were not shown (they were drawn outside the window) - for example True Directional Movement's Target Lock key. Includes MCM Replacer 1.0.7.
 [*][b]1.0.1[/b] - [b]Fix:[/b] key options could not be unbound. A click on "Cancel" or "Unbind" in the key dialog was taken as the new key (left mouse button) - the left mouse button is never bound now, it only clicks the buttons. And like in SkyUI, the Wait key (T) or the controller's Back button over a key option unbinds it (only where the mod allows unbinding). The key dialog has a Cancel button. Key options bound to a virtual key of Beyond VirtualKey show "Virtual key" instead of a number. Includes MCM Replacer 1.0.6. New: untested beta file for Skyrim 1.7.104.
 [*][b]1.0.0[/b] - first version.
