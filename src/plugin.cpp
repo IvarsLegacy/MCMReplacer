@@ -4,6 +4,7 @@
 #include "journal.h"
 #include "mcm.h"
 #include "view.h"
+#include "RisaMenuIntegrationAPI.h"
 
 namespace
 {
@@ -35,6 +36,48 @@ namespace
 		SKSE::GetTaskInterface()->AddTask([s] { MCME::MCM::TestAction(s); });
 	}
 
+	// Risa's All In One Menu (optional): a launcher button that opens this menu. MCM Replacer has no hotkey of its
+	// own (it opens from the pause menu), so SetHotkeyEnabled has nothing to switch.
+	bool RisaOpen(void*)
+	{
+		if (!MCME::View::Available() || MCME::View::Bridged()) return false;  // no Prisma/Magelight page, or the SKSE Menu Framework Edition draws it
+		auto ui = RE::UI::GetSingleton();
+		if (!RE::PlayerCharacter::GetSingleton() || !ui || ui->IsMenuOpen(RE::MainMenu::MENU_NAME) || ui->IsMenuOpen(RE::LoadingMenu::MENU_NAME)) return false;
+		Open(nullptr);
+		return true;
+	}
+	void RisaClose(void*)
+	{
+		SKSE::GetTaskInterface()->AddTask([] {
+			if (MCME::View::IsOpen()) MCME::MCM::Action("close");
+		});
+	}
+	bool RisaIsOpen(void*) { return MCME::View::IsOpen(); }
+	void RisaHotkey(void*, bool) {}
+
+	void RegisterWithRisa()
+	{
+		const HMODULE module = GetModuleHandleW(L"RisaAllInOneMenu.dll");
+		if (!module) return;
+		const auto getApi = reinterpret_cast<RisaMenuIntegrationAPI::GetInterfaceFn>(GetProcAddress(module, "RisaAllInOneMenu_GetIntegrationAPI"));
+		const auto* api = getApi ? getApi(RisaMenuIntegrationAPI::kInterfaceVersion) : nullptr;
+		if (!api || !api->RegisterMenu) {
+			logger::info("Risa's All In One Menu found, but no integration API");
+			return;
+		}
+		RisaMenuIntegrationAPI::MenuRegistrationV1 menu;
+		menu.menuId = "LencevioX.MCMReplacer";
+		menu.displayName = "Mod Configuration";
+		menu.iconCodepoint = 0xf1de;  // Font Awesome "sliders"
+		menu.nativeHotkeyLabel = "Pause menu";
+		menu.OpenMenu = RisaOpen;
+		menu.CloseMenu = RisaClose;
+		menu.IsMenuOpen = RisaIsOpen;
+		menu.SetHotkeyEnabled = RisaHotkey;
+		const auto r = api->RegisterMenu(&menu);
+		logger::info("Risa's All In One Menu: launcher button {}", r == RisaMenuIntegrationAPI::Registration_Success ? std::string("added") : std::format("failed ({})", static_cast<std::uint32_t>(r)));
+	}
+
 	bool RegisterFuncs(RE::BSScript::IVirtualMachine* vm)
 	{
 		vm->RegisterFunction("Open", "MCMReplacer", Open);
@@ -45,6 +88,9 @@ namespace
 	void OnMessage(SKSE::MessagingInterface::Message* m)
 	{
 		switch (m->type) {
+		case SKSE::MessagingInterface::kPostLoad:
+			RegisterWithRisa();
+			break;
 		case SKSE::MessagingInterface::kDataLoaded:
 			// the UI watcher is installed on the first Open() only, never while a game loads
 			MCME::View::Init();

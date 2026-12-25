@@ -445,11 +445,15 @@ namespace
 		const bool right = IsItemClicked(1);
 		if (o.type == kColor) {
 			const int c = static_cast<int>(o.num);
-			SameLine(x0 + w - GetFrameHeight());
+			SameLine();
+			SetCursorPosX(x0 + w - GetFrameHeight());
 			ColorButton("##c", ImVec4(((c >> 16) & 255) / 255.0f, ((c >> 8) & 255) / 255.0f, (c & 255) / 255.0f, 1.0f), 0, ImVec2(GetFrameHeight(), GetFrameHeight() * 0.8f));
 		} else if (!value.empty()) {
 			const float tw = CalcTextSize(value.c_str()).x;
-			SameLine(std::max(x0 + w - tw, x0 + CalcTextSize(text.c_str()).x + 12.0f));
+			// SameLine(x) would add the table column's offset again and push the right column's values out of
+			// the window; SetCursorPosX uses the same coordinates as GetCursorPosX
+			SameLine();
+			SetCursorPosX(std::max(x0 + w - tw - 10.0f, x0 + CalcTextSize(text.c_str()).x + 12.0f));
 			TextUnformatted(value.c_str());
 		}
 		if (dis) EndDisabled();
