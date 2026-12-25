@@ -1842,6 +1842,10 @@ namespace MCME::MCM
 		std::string j = "[";
 		for (size_t i = 0; i < list.size(); ++i) j += (i ? "," : "") + Q(list[i]);
 		View::Js(std::format("mcm.themes({}],{});", j, Q(cur)));
+		int           ts = 100;
+		std::ifstream t(Store::Dir() / "textsize.txt");
+		t >> ts;
+		View::Js(std::format("mcm.textsize({});", ts));
 	}
 
 	void SetTheme(const std::string& name)
@@ -2375,6 +2379,14 @@ namespace MCME::MCM
 		if (v == "startmode") {
 			Store::SetStartMode(p.size() > 1 && !p[1].empty() ? p[1][0] : 'q');
 			SendProfiles();
+			return;
+		}
+		if (v == "textsize") {
+			std::error_code ec;
+			std::filesystem::create_directories(Store::Dir(), ec);
+			std::ofstream f(Store::Dir() / "textsize.txt", std::ios::trunc);
+			f << (p.size() > 1 ? p[1] : std::string("100")) << "\n";
+			logger::info("text size: {}%", p.size() > 1 ? p[1] : "100");
 			return;
 		}
 		if (v == "theme") {

@@ -32,5 +32,5 @@
 #root { border: 3px double var(--line); }
 #box { border: 3px double var(--line); }
 #brand, #title, #box h3 { font-variant: small-caps; letter-spacing: 0.06em; }
-.opt.hdr, .ph { font-variant: small-caps; text-transform: none; font-size: 1.5vh; }
+.opt.hdr, .ph { font-variant: small-caps; text-transform: none; font-size: calc(1.5vh * var(--ts, 1)); }
 ::-webkit-scrollbar-thumb { background: rgba(70,45,20,0.4); }
