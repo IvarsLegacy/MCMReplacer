@@ -36,6 +36,7 @@ namespace MCME::View
 				if (focus) g_prisma->Focus(g_view, true);
 			} else if (g_ml) {
 				g_ml->ShowView(g_mlView, true);
+				g_ml->InvokeJS(g_mlView, "if (window.mcm) window.mcm.ml = true;");  // the page catches keys itself (key dialog, Esc, T)
 				if (focus) {
 					const auto r = g_ml->RequestUIMode(g_mlView, ML::kUIModeFlagPause);
 					if (r != ML::Result::Ok) logger::warn("Magelight UI refused the menu ({}): {}", static_cast<int>(r), g_ml->GetLastErrorMessage(g_mlMod));

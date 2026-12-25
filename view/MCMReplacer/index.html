@@ -165,6 +165,9 @@
   var T = { EMPTY: 0, HEADER: 1, TEXT: 2, TOGGLE: 3, SLIDER: 4, MENU: 5, COLOR: 6, KEYMAP: 7, INPUT: 8 };
   var F_DISABLED = 1, F_HIDDEN = 2, F_UNMAP = 4;
   var $ = function (id) { return document.getElementById(id); };
+  // Magelight UI gives the keyboard to the page. The DLL sets mcm.ml each time it shows the menu: some Magelight
+  // versions do not inject window.__MAGELIGHT__, and without it the key dialog took no key and Esc did nothing.
+  function isML() { return !!(window.__MAGELIGHT__ || (window.mcm && window.mcm.ml)); }
   function act(a) { if (window.mcmAction) window.mcmAction(a); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   // SkyUI translation keys ($KEY) are not translated yet (stage 2): show them readable
@@ -792,7 +795,7 @@
   })();
 
   document.addEventListener('keydown', function (e) {
-    if (state.dialog === 'key' && window.__MAGELIGHT__) {
+    if (state.dialog === 'key' && isML()) {
       e.preventDefault();
       if (e.code === 'Escape') { act('keycancel'); window.mcm.keyCanceled(); return; }
       var dx = DX[e.code];
@@ -801,8 +804,8 @@
     }
     // Prisma: the plugin sends Escape as mcm.nav('back'). Magelight hands Escape to the page; while a key is being
     // bound the plugin cancels that itself
-    if (e.key === 'Escape') { e.preventDefault(); if (window.__MAGELIGHT__ && state.dialog !== 'key') window.mcm.nav('back'); return; }
-    if (window.__MAGELIGHT__ && DX[e.code] && DX[e.code] === window.mcm.unmapKey && !(document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))) { unmapHere(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); if (isML() && state.dialog !== 'key') window.mcm.nav('back'); return; }
+    if (isML() && DX[e.code] && DX[e.code] === window.mcm.unmapKey && !(document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))) { unmapHere(); return; }
     if (e.key === 'f' && e.ctrlKey) { e.preventDefault(); $('search').focus(); $('search').select(); return; }
     var inField = document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'range';
     if (e.key === 'Enter' && state.dialog === 'slider') { var ok = $('box').querySelector('[data-b=ok]'); if (ok) ok.click(); return; }
