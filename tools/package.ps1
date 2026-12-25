@@ -22,6 +22,7 @@ Copy-Item "$proj\view\MCMReplacer\themes\*.css" "$stage\PrismaUI\views\MCMReplac
 Copy-Item $pex "$stage\Scripts\"
 Copy-Item "$proj\papyrus\MCMReplacer.psc" "$stage\Source\Scripts\"
 Copy-Item "$proj\docs\LICENSE.txt" "$stage\SKSE\Plugins\MCMReplacer-LICENSE.txt"
+Copy-Item "$proj\docs\LICENSE-Risa.txt" "$stage\SKSE\Plugins\MCMReplacer-LICENSE-RisaMenuIntegrationAPI.txt"
 Copy-Item "$proj\docs\MCMReplacer.ini" "$stage\SKSE\Plugins\"
 
 function Fill([string]$src, [string]$dst) {
@@ -47,6 +48,7 @@ if (Test-Path $smf) {
     Copy-Item $pex "$stage\Scripts\"
     Copy-Item "$proj\papyrus\MCMReplacer.psc" "$stage\Source\Scripts\"
     Copy-Item "$proj\docs\LICENSE.txt" "$stage\SKSE\Plugins\MCMReplacerSMF-LICENSE.txt"
+    Copy-Item "$proj\docs\LICENSE-Risa.txt" "$stage\SKSE\Plugins\MCMReplacer-LICENSE-RisaMenuIntegrationAPI.txt"
     Copy-Item "$proj\docs\MCMReplacer.ini" "$stage\SKSE\Plugins\"
     Copy-Item "$proj\docs\SMF-README.md" "$stage\SKSE\Plugins\MCMReplacerSMF-README.md"
     $szip = "$dist\MCM_Replacer_SKSE_Menu_Framework_Edition-$sver.zip"

@@ -49,10 +49,13 @@ The look comes from SKSE Menu Framework and its themes.
 
 - SKSE Menu Framework by Thiago099 (its public header `SKSEMenuFramework.h` is included to talk to it).
 - JSON for Modern C++ by Niels Lohmann (MIT).
+- Risa's All In One Menu by Risa: MCMReplacer.dll includes its integration header RisaMenuIntegrationAPI.h (MIT).
 - CommonLibSSE-NG. Licensed under GPL-3.0; source code: https://github.com/IvarsLegacy/MCMReplacer (folder smf).
 
 ## Changelog
 
+- 1.0.2: Fix: on pages with two columns the values of the right column were not shown (they were drawn outside the
+  window) - for example True Directional Movement's Target Lock key. Needs MCM Replacer 1.0.7 (included).
 - 1.0.1: Fix: key options could not be unbound. A click on "Cancel" or "Unbind" in the key dialog was taken as the new key
   (left mouse button) - the left mouse button is never bound now, it only clicks the buttons. And like in SkyUI, the Wait key
   (T) or the controller's Back button over a key option unbinds it (only where the mod allows unbinding). The key dialog has a Cancel button.

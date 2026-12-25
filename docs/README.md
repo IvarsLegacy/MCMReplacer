@@ -95,6 +95,8 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 
 ## Changelog
 
+- 1.0.7: Optional launcher button in Risa's All In One Menu (Nexus 183829): with Risa installed, its launcher gets a
+  "Mod Configuration" button (and a Risa hotkey if you set one) that opens this menu. Without Risa nothing changes.
 - 1.0.6: Fix: key options could not be unbound. A click on "Cancel" or "Unmap key" in the key dialog was taken as the new key
   (left mouse button) - the left mouse button is never bound now, it only clicks the buttons. And like in SkyUI, the Wait key
   (T) or the controller's Back button over a key option unbinds it (only where the mod allows unbinding).
@@ -123,7 +125,8 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 ## Credits
 
 - SKSE team, SkyUI team, Prisma UI, Severause (Magelight UI, MIT), Exit-9B (MCM Helper, whose config.json
-  menus are read), CommonLibSSE-NG, Address Library.
+  menus are read), Risa (Risa's All In One Menu, integration header RisaMenuIntegrationAPI.h, MIT),
+  CommonLibSSE-NG, Address Library.
 
 Author: {{AUTHOR}}
 
