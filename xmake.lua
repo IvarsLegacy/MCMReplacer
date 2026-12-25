@@ -3,7 +3,7 @@ set_xmakever('3.0.1')
 includes(os.getenv('COMMONLIB_PATH') or 'lib/commonlibsse-ng')
 
 set_project('MCMReplacer')
-set_version('1.0.7')
+set_version('1.0.8')
 
 set_languages('c++23')
 set_warnings('allextra')
@@ -27,7 +27,7 @@ target('MCMReplacer')
 
 -- MCM Replacer - SKSE Menu Framework Bridge: draws MCM Replacer's menu inside SKSE Menu Framework (own Nexus file)
 target('MCMReplacerSMF')
-    set_version('1.0.2')
+    set_version('1.0.3')
     add_deps('commonlibsse-ng')
     set_symbols('debug')
     add_rules('commonlibsse-ng.plugin', {

@@ -95,6 +95,8 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 
 ## Changelog
 
+- 1.0.8: Fix: when a mod reset its page later (after a short wait, a message box or from an event - ForcePageReset),
+  the page was only redrawn at the next click. It is redrawn right away now.
 - 1.0.7: Optional launcher button in Risa's All In One Menu (Nexus 183829): with Risa installed, its launcher gets a
   "Mod Configuration" button (and a Risa hotkey if you set one) that opens this menu. Without Risa nothing changes.
 - 1.0.6: Fix: key options could not be unbound. A click on "Cancel" or "Unmap key" in the key dialog was taken as the new key
