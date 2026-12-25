@@ -2203,7 +2203,17 @@ namespace MCME::MCM
 			return;
 		}
 		// changes outside a running call (e.g. after a Wait in the mod's script)
-		if (!g_running && g_jobs.empty() && (g_dirty || g_forceReset)) AfterJob();
+		if (!g_running && g_jobs.empty() && (g_dirty || g_forceReset)) {
+			AfterJob();
+			// ForcePageReset after a Wait, a message box or from an event queues a SetPage; nothing else starts it
+			// (only a finished job or the next click calls RunNext), so the page stayed as it was until the next click.
+			// Started as a task: we are inside the mod's UI.Invoke here.
+			if (!g_jobs.empty())
+				SKSE::GetTaskInterface()->AddTask([] {
+					std::scoped_lock l2(g_lock);
+					RunNext();
+				});
+		}
 	}
 
 	namespace
