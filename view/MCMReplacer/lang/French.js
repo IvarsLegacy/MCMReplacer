@@ -1,6 +1,7 @@
 // MCM Replacer - French translation by KolimaSky.
-// To use it: copy this lang.js into Data\PrismaUI\views\MCMReplacer (next to index.html).
+// Pick it in the menu: Profiles & Saving > Language. "name" is the text on that button.
 window.MCM_LANG = {
+  name: "Français",
   // Remplacements exacts (HTML & JS)
   exact: {
     "Mod Settings": "Paramètres des mods",
@@ -67,6 +68,7 @@ window.MCM_LANG = {
     "Not now": "Pas maintenant",
     "Never ask": "Ne jamais demander",
     "Virtual key": "Touche virtuelle",
+    "Language": "Langue",
     // added with 1.0.9 (start button question)
     "This mod seems to wait for its start button:": "Ce mod semble attendre son bouton de démarrage :",
     "These mods seem to wait for their start button:": "Ces mods semblent attendre leur bouton de démarrage :",

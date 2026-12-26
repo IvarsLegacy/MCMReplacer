@@ -159,8 +159,6 @@
   </div>
   <div id="dlg"><div id="box"></div></div>
 </div>
-<!-- optional translation: lang.js next to this file sets window.MCM_LANG (format: see README). Without it the menu is English. -->
-<script src="lang.js"></script>
 <script>
 (function () {
   'use strict';
@@ -172,10 +170,11 @@
   // versions do not inject window.__MAGELIGHT__, and without it the key dialog took no key and Esc did nothing.
   function isML() { return !!(window.__MAGELIGHT__ || (window.mcm && window.mcm.ml)); }
   function act(a) { if (window.mcmAction) window.mcmAction(a); }
-  // ---------- translation of this menu's own texts (lang.js; idea and French translation by KolimaSky) ----------
-  // window.MCM_LANG = { exact: { "English": "..." }, attrs: { "tooltip / placeholder": "..." }, patterns: [[/^regex$/, "... $1 ..."]] }
+  // ---------- translation of this menu's own texts (idea and French translation by KolimaSky) ----------
+  // lang/<Name>.js sets window.MCM_LANG = { exact: { "English": "..." }, attrs: { "tooltip / placeholder": "..." },
+  // patterns: [[/^regex$/, "... $1 ..."]] }. Profiles & Saving > Language switches between the files the DLL finds.
   // Only this menu's own words go through L(); mod names, pages and options stay as the mod sends them.
-  var LANG = window.MCM_LANG || null;
+  var LANG = null;
   function L(s) {
     if (!LANG) return s;
     var k = String(s).replace(/\u00a0/g, ' ');
@@ -185,16 +184,35 @@
     for (var i = 0; i < pt.length; i++) { try { if (pt[i][0].test(k)) return k.replace(pt[i][0], pt[i][1]); } catch (e) {} }
     return s;
   }
-  // the fixed texts in the HTML above: once at start
+  // the fixed texts in the HTML above: remember the English once, translate again on every switch
+  var fixed = [];
   (function () {
-    if (!LANG) return;
-    ['brand', 'busy', 'hint'].forEach(function (id) { $(id).textContent = L($(id).textContent); });
-    $('search').placeholder = L($('search').placeholder);
-    var t = document.querySelectorAll('[title]'); for (var i = 0; i < t.length; i++) t[i].title = L(t[i].title);
+    ['brand', 'busy', 'hint'].forEach(function (id) { var el = $(id); fixed.push([el, 'textContent', el.textContent]); });
+    fixed.push([$('search'), 'placeholder', $('search').placeholder]);
+    var t = document.querySelectorAll('[title]'); for (var i = 0; i < t.length; i++) fixed.push([t[i], 'title', t[i].title]);
     var c = document.querySelectorAll('#modbar .ctl'); for (var j = 0; j < c.length; j++) {
-      var tn = c[j].lastChild; if (tn && tn.nodeType === 3 && tn.nodeValue.trim()) tn.nodeValue = L(tn.nodeValue);
+      var tn = c[j].lastChild; if (tn && tn.nodeType === 3 && tn.nodeValue.trim()) fixed.push([tn, 'nodeValue', tn.nodeValue]);
     }
   })();
+  var lang = { list: [], cur: '', seq: 0 };
+  function setLang(n) {
+    lang.cur = n || '';
+    var seq = ++lang.seq, old = document.getElementById('langjs');
+    if (old) old.parentNode.removeChild(old);
+    function apply(d) {
+      if (seq !== lang.seq) return;
+      LANG = d || null;
+      fixed.forEach(function (f) { f[0][f[1]] = L(f[2]); });
+      redrawAll();
+    }
+    if (!lang.cur) { apply(null); return; }
+    window.MCM_LANG = undefined;
+    var sc = document.createElement('script');
+    sc.id = 'langjs'; sc.src = 'lang/' + encodeURIComponent(lang.cur) + '.js';
+    sc.onload = function () { apply(window.MCM_LANG); };
+    sc.onerror = function () { apply(null); };
+    document.head.appendChild(sc);
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   // SkyUI translation keys ($KEY) are not translated yet (stage 2): show them readable
   // SkyUI texts are HTML: <font color>, <b>, <i>, <u>, <br> are drawn (rich), every other tag is dropped.
@@ -433,6 +451,9 @@
       '<div class="srow">' + [['o', 'Off'], ['q', 'Ask'], ['a', 'Auto']].map(function (m) {
         return bt(prof.smode === m[0] ? ' pri' : '', 'data-p="smode" data-n="' + m[0] + '"', m[1]);
       }).join('') + bt('', 'data-p="scan"', 'Find start buttons now') + '</div>' +
+      ph('Language') + '<div class="srow">' + [['', 'English']].concat(lang.list).map(function (l) {
+        return '<div class="btn nav' + (lang.cur === l[0] ? ' pri' : '') + '" data-p="lang" data-n="' + esc(l[0]) + '">' + esc(l[1]) + '</div>';
+      }).join('') + '</div>' +
       ph('Look') + pt('Pick a look for this menu. More looks can be added as .css files in Data\\PrismaUI\\views\\MCMReplacer\\themes (see the README).') +
       '<div class="srow">' + ['Default'].concat(theme.list).map(function (n) {
         return '<div class="btn nav' + ((theme.cur || 'Default') === n ? ' pri' : '') + '" data-p="theme" data-n="' + esc(n) + '">' + esc(n === 'Default' ? L(n) : n) + '</div>';
@@ -467,6 +488,7 @@
     else if (p === 'smode') act('startmode|' + n);
     else if (p === 'scan') act('startscan');
     else if (p === 'textsize') { setTextSize(n); act('textsize|' + textSize); drawProfiles(); }
+    else if (p === 'lang') { setLang(n || ''); act('lang|' + (n || '')); }
     else if (p === 'theme') { setTheme(n === 'Default' ? '' : n); act('theme|' + (n === 'Default' ? '' : n)); drawProfiles(); }
     else if (p === 'del') confirmDlg(L('Delete profile "' + n + '"?'), L('Delete'), function () { act('profdel|' + n); });
   }
@@ -664,6 +686,14 @@
     $('box').onclick = function (e) { if (e.target.dataset.b) closeDlg(false); };
   }
 
+  // after a language switch: everything this menu wrote itself
+  function redrawAll() {
+    drawMods(); drawModbar();
+    if (state.cur === 'prof') { $('title').textContent = L('Profiles & Saving'); drawProfiles(); }
+    else if (state.page) drawPage();
+    else if (state.cur === -1 && state.mods.length) { $('title').textContent = L('Select a mod');
+      $('opts').innerHTML = '<div id="empty">' + esc(L('Pick a mod on the left. Profiles are under "Profiles & Saving" at the top.')) + '</div>'; }
+  }
   function closeAll() {
     if (state.dialog === 'msg') return;  // the mod waits for an answer
     closeDlg(true);
@@ -856,6 +886,7 @@
     saved: function (id, n) { var m = state.mods[id]; if (!m) return; var had = m.saved > 0; m.saved = n; if (id === state.cur) drawModbar(); if (!had && n > 0) drawMods(); },
     modState: function (id, n, excl) { var m = state.mods[id]; if (!m) return; m.saved = n; m.excl = excl; if (id === state.cur) drawModbar(); drawMods(); },
     textsize: function (v) { setTextSize(v); drawProfiles(); },
+    langs: function (list, cur) { lang.list = list || []; var c = lang.list.some(function (l) { return l[0] === cur; }) ? cur : ''; if (c !== lang.cur || (c && !LANG)) setLang(c); else drawProfiles(); },
     themes: function (list, cur) { theme.list = list || []; setTheme(theme.list.indexOf(cur) >= 0 ? cur : ''); drawProfiles(); },
     profiles: function (list, mods, n, start, smode) { prof.list = list; prof.mods = mods; prof.n = n; prof.start = start || ''; prof.smode = smode || 'q'; drawProfiles(); },
     startOffer: function (list) { startOffer(list); },

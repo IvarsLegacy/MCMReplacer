@@ -26,7 +26,7 @@ Do not use the 1.7 beta on SE 1.5.97 or AE 1.6.x - use the main file there.
 [*][b]Profiles[/b] - save the settings of all mods into a profile, load it later or use it as start profile for every new game (loads in the background after character creation, without opening the menu). Missing mods are listed, never fatal. In new games only mods whose saved values differ from a fresh game are opened, so loading gets much faster from the second new game on.
 [*][b]Start buttons[/b] - some mods only run after you press their start button once. In a new game the menu finds these buttons and presses them for you (setting: Off / Ask / Auto). "Never ask" leaves a mod alone for good.
 [*][b]Looks[/b] - six looks to pick from under Profiles & Saving: Default, Nordic (close to Skyrim's own menus), Parchment, Frost, Ebony and Dwemer. Add your own as a .css file in Data\PrismaUI\views\MCMReplacer\themes (see the README).
-[*][b]Translations[/b] - the menu's own texts can be translated with one lang.js file. French (by KolimaSky) is included: copy PrismaUI\views\MCMReplacer\translations\French\lang.js one folder up, next to index.html. Mod names and MCM pages are not touched - they come from the mods themselves. Your own language: copy the French file and replace the texts (see the README).
+[*][b]Languages[/b] - switch the menu's own texts under Profiles & Saving > Language. English and French (by KolimaSky) are included. Mod names and MCM pages are not touched - they come from the mods themselves. Add your own language as one small file in Data\PrismaUI\views\MCMReplacer\lang (copy French.js and replace the texts, see the README).
 [*][b]Your own list[/b] - pin the mods you use most to the top and put them in your order, and give mods your own names ("Pin to top", ▲/▼ and "Rename" at the top of a mod's page). Search finds both the old and the new name. Kept for all saves.
 [*][b]Mod Organizer 2 names[/b] (optional) - set ModNames = mo2 in Data\SKSE\Plugins\MCMReplacer.ini and the list shows each mod under its MO2 folder name. New in 1.0.3 and not yet tested under MO2 - please report how it works.
 [*][b]Controller and keyboard[/b] - D-pad/stick, A select, B back, X default, Y profiles, LB/RB pages.
@@ -71,7 +71,7 @@ Saved settings and profiles live in [i]Documents\My Games\Skyrim Special Edition
 
 [size=4][b]Changelog[/b][/size]
 [list]
-[*][b]1.0.9[/b] - New: the menu can be translated with a single lang.js file (see Features > Translations). French translation by KolimaSky included.
+[*][b]1.0.9[/b] - New: language switch under Profiles & Saving > Language; a language is one small file in the lang folder (see Features > Languages). French translation by KolimaSky included.
 [*][b]1.0.8[/b] - [b]Fix:[/b] when a mod reset its page later (after a short wait, a message box or from an event - ForcePageReset), the page was only redrawn at the next click. It is redrawn right away now. New: text size for the whole menu (Profiles & Saving > Text size, 90 to 150 %). [b]Fix:[/b] a mod name with accents saved in the old Windows encoding (e.g. French) broke the mod list: with Magelight UI it stayed empty, with Prisma UI accented names showed wrong ("CÃ©lestine"). All texts are converted to proper UTF-8 now. [b]Fix (Magelight UI):[/b] in the key dialog no keyboard key was taken and Esc did nothing - only mouse buttons could be bound. Some Magelight versions do not tell the menu that it runs on Magelight; the DLL tells it now. [b]Fix:[/b] a mod with very many pages (e.g. Completionist with its patch categories) filled the whole window with page tabs, so its options could not be reached. The tab row now scrolls and keeps the current page in view.
 [*][b]1.0.7[/b] - Optional launcher button in [url=https://www.nexusmods.com/skyrimspecialedition/mods/183829]Risa's All In One Menu[/url]: with Risa installed, its launcher gets a "Mod Configuration" button (and a Risa hotkey if you set one) that opens this menu. Without Risa nothing changes.
 [*][b]1.0.6[/b] - [b]Fix:[/b] key options could not be unbound. A click on "Cancel" or "Unmap key" in the key dialog was taken as the new key (left mouse button) - the left mouse button is never bound now, it only clicks the buttons. And like in SkyUI, the Wait key (T) or the controller's Back button over a key option unbinds it (only where the mod allows unbinding). Mouse wheel scrolls faster (120 px per notch, ScrollStep in MCMReplacer.ini). Key options bound to a virtual key of Beyond VirtualKey show "Virtual key" instead of a number.
@@ -100,7 +100,7 @@ The code of {{NAME}} ({{FOLDER}}.dll, the Papyrus script and the menu page) is r
 [*][b]schlangster and the SkyUI team[/b] - SkyUI (the MCM framework this menu reads)
 [*][b]The Prisma UI team[/b] - Prisma UI
 [*][b]Severause[/b] - Magelight UI (MIT)
-[*][b]KolimaSky[/b] - the lang.js idea and the French translation
+[*][b]KolimaSky[/b] - the translation idea and the French translation
 [*][b]Exit-9B[/b] - MCM Helper (its config.json menus are read)
 [*][b]Risa[/b] - Risa's All In One Menu, its integration header RisaMenuIntegrationAPI.h (MIT)
 [*][b]CharmedBaryon, alandtse and contributors[/b] - CommonLibSSE-NG (GPL-3.0), alandtse's version for the Skyrim 1.7 build

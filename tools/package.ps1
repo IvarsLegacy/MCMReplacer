@@ -19,8 +19,9 @@ Copy-Item $dll "$stage\SKSE\Plugins\"
 Copy-Item "$proj\view\MCMReplacer\index.html" "$stage\PrismaUI\views\MCMReplacer\"
 New-Item -ItemType Directory -Force "$stage\PrismaUI\views\MCMReplacer\themes" | Out-Null
 Copy-Item "$proj\view\MCMReplacer\themes\*.css" "$stage\PrismaUI\views\MCMReplacer\themes\"
-# translations: not active by themselves; the player copies one lang.js next to index.html
-Copy-Item "$proj\view\translations" "$stage\PrismaUI\views\MCMReplacer\translations" -Recurse
+# languages: Profiles & Saving > Language lists every lang\*.js
+New-Item -ItemType Directory -Force "$stage\PrismaUI\views\MCMReplacer\lang" | Out-Null
+Copy-Item "$proj\view\MCMReplacer\lang\*.js" "$stage\PrismaUI\views\MCMReplacer\lang\"
 Copy-Item $pex "$stage\Scripts\"
 Copy-Item "$proj\papyrus\MCMReplacer.psc" "$stage\Source\Scripts\"
 Copy-Item "$proj\docs\LICENSE.txt" "$stage\SKSE\Plugins\MCMReplacer-LICENSE.txt"

@@ -1881,6 +1881,36 @@ namespace MCME::MCM
 		g_helperMenus[{ config, id }] = std::move(options);
 	}
 
+	// ---------- language: lang/*.js next to the view (each sets window.MCM_LANG), the choice in lang.txt ----------
+	// The button shows the file's  name: "..."  (e.g. "Français"), else the file name; file names stay plain ASCII
+	// because zip tools mangle other characters.
+	void SendLangs()
+	{
+		std::vector<std::pair<std::string, std::string>> list;  // file stem, shown name
+		std::error_code                                  ec;
+		for (auto& e : std::filesystem::directory_iterator("Data/PrismaUI/views/MCMReplacer/lang", ec)) {
+			if (!e.is_regular_file() || e.path().extension() != L".js") continue;
+			auto stem = SKSE::stl::utf16_to_utf8(e.path().stem().wstring());
+			if (!stem || stem->empty()) continue;
+			std::string   shown = *stem, head(2048, '\0');
+			std::ifstream lf(e.path(), std::ios::binary);
+			lf.read(head.data(), head.size());
+			head.resize(static_cast<size_t>(lf.gcount()));
+			if (auto k = head.find("name:"); k != std::string::npos) {
+				auto q1 = head.find('"', k), q2 = q1 == std::string::npos ? q1 : head.find('"', q1 + 1);
+				if (q2 != std::string::npos && q2 - q1 > 1 && q2 - q1 < 40 && head.find('\n', k) > q2) shown = head.substr(q1 + 1, q2 - q1 - 1);
+			}
+			list.emplace_back(*stem, shown);
+		}
+		std::sort(list.begin(), list.end(), [](const auto& a, const auto& b) { return _stricmp(a.second.c_str(), b.second.c_str()) < 0; });
+		std::string   cur;
+		std::ifstream f(Store::Dir() / "lang.txt");
+		if (std::getline(f, cur) && !cur.empty() && cur.back() == '\r') cur.pop_back();
+		std::string j = "[";
+		for (size_t i = 0; i < list.size(); ++i) j += (i ? ",[" : "[") + Q(list[i].first) + "," + Q(list[i].second) + "]";
+		View::Js(std::format("mcm.langs({}],{});", j, Q(cur)));
+	}
+
 	void SendThemes()
 	{
 		std::string   cur;
@@ -1894,6 +1924,7 @@ namespace MCME::MCM
 		std::ifstream t(Store::Dir() / "textsize.txt");
 		t >> ts;
 		View::Js(std::format("mcm.textsize({});", ts));
+		SendLangs();
 	}
 
 	void SetTheme(const std::string& name)
@@ -2439,6 +2470,14 @@ namespace MCME::MCM
 		}
 		if (v == "theme") {
 			SetTheme(p.size() > 1 ? p[1] : std::string());
+			return;
+		}
+		if (v == "lang") {
+			std::error_code ec;
+			std::filesystem::create_directories(Store::Dir(), ec);
+			std::ofstream f(Store::Dir() / "lang.txt", std::ios::trunc);
+			f << (p.size() > 1 ? p[1] : std::string()) << "\n";
+			logger::info("language: {}", p.size() > 1 && !p[1].empty() ? p[1] : "English");
 			return;
 		}
 		if (v == "startscan") {
