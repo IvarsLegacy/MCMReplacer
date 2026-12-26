@@ -159,6 +159,8 @@
   </div>
   <div id="dlg"><div id="box"></div></div>
 </div>
+<!-- optional translation: lang.js next to this file sets window.MCM_LANG (format: see README). Without it the menu is English. -->
+<script src="lang.js"></script>
 <script>
 (function () {
   'use strict';
@@ -170,6 +172,29 @@
   // versions do not inject window.__MAGELIGHT__, and without it the key dialog took no key and Esc did nothing.
   function isML() { return !!(window.__MAGELIGHT__ || (window.mcm && window.mcm.ml)); }
   function act(a) { if (window.mcmAction) window.mcmAction(a); }
+  // ---------- translation of this menu's own texts (lang.js; idea and French translation by KolimaSky) ----------
+  // window.MCM_LANG = { exact: { "English": "..." }, attrs: { "tooltip / placeholder": "..." }, patterns: [[/^regex$/, "... $1 ..."]] }
+  // Only this menu's own words go through L(); mod names, pages and options stay as the mod sends them.
+  var LANG = window.MCM_LANG || null;
+  function L(s) {
+    if (!LANG) return s;
+    var k = String(s).replace(/\u00a0/g, ' ');
+    if (LANG.exact && Object.prototype.hasOwnProperty.call(LANG.exact, k)) return LANG.exact[k];
+    if (LANG.attrs && Object.prototype.hasOwnProperty.call(LANG.attrs, k)) return LANG.attrs[k];
+    var pt = LANG.patterns || [];
+    for (var i = 0; i < pt.length; i++) { try { if (pt[i][0].test(k)) return k.replace(pt[i][0], pt[i][1]); } catch (e) {} }
+    return s;
+  }
+  // the fixed texts in the HTML above: once at start
+  (function () {
+    if (!LANG) return;
+    ['brand', 'busy', 'hint'].forEach(function (id) { $(id).textContent = L($(id).textContent); });
+    $('search').placeholder = L($('search').placeholder);
+    var t = document.querySelectorAll('[title]'); for (var i = 0; i < t.length; i++) t[i].title = L(t[i].title);
+    var c = document.querySelectorAll('#modbar .ctl'); for (var j = 0; j < c.length; j++) {
+      var tn = c[j].lastChild; if (tn && tn.nodeType === 3 && tn.nodeValue.trim()) tn.nodeValue = L(tn.nodeValue);
+    }
+  })();
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   // SkyUI translation keys ($KEY) are not translated yet (stage 2): show them readable
   // SkyUI texts are HTML: <font color>, <b>, <i>, <u>, <br> are drawn (rich), every other tag is dropped.
@@ -221,7 +246,7 @@
     259: 'Mouse 4', 260: 'Mouse 5', 264: 'Wheel Up', 265: 'Wheel Down',
     266: 'D-Pad Up', 267: 'D-Pad Down', 268: 'D-Pad Left', 269: 'D-Pad Right', 270: 'Start', 271: 'Back',
     272: 'Left Stick', 273: 'Right Stick', 274: 'LB', 275: 'RB', 276: 'A', 277: 'B', 278: 'X', 279: 'Y', 280: 'LT', 281: 'RT' };
-  function keyName(k) { k = Math.round(k); if (k < 0) return '—'; if (k >= 100000 && k <= 9999999) return 'Virtual key'; return KEYS[k] || ('Key ' + k); }
+  function keyName(k) { k = Math.round(k); if (k < 0) return '—'; if (k >= 100000 && k <= 9999999) return L('Virtual key'); return KEYS[k] || L('Key ' + k); }
   function hex(c) { c = Math.max(0, Math.round(c)) & 0xFFFFFF; return '#' + ('000000' + c.toString(16)).slice(-6); }
 
   // ---------- mod list ----------
@@ -240,7 +265,7 @@
   }
   function drawMods() {
     var f = state.filter.toLowerCase(), h = '', n = 0;
-    if (!f) h += '<div class="mod prof' + (state.cur === 'prof' ? ' cur' : '') + '" data-id="prof">★ Profiles &amp; Saving</div>';
+    if (!f) h += '<div class="mod prof' + (state.cur === 'prof' ? ' cur' : '') + '" data-id="prof">' + esc(L('★ Profiles & Saving')) + '</div>';
     var nh = 0, list = ordered(), lastPin = -1;
     list.forEach(function (m, k) { if (m.pin >= 0) lastPin = k; });
     list.forEach(function (m, k) {
@@ -250,12 +275,12 @@
       n++;
       h += '<div class="mod' + (m.id === state.cur ? ' cur' : '') + (k === lastPin && !f ? ' lastpin' : '') + '" data-id="' + m.id + '"' + (m.hidden ? ' style="opacity:0.5"' : '') +
         (m.alias ? ' title="' + esc(tr(m.name)) + '"' : '') + '>' + (m.pin >= 0 ? '<span class="pin">▲</span>' : '') + esc(shown(m)) +
-        (m.helper ? '<span class="tag">MCM Helper</span>' : '') + (m.saved > 0 ? '<span class="dot" title="saved settings">●</span>' : '') + '</div>';
+        (m.helper ? '<span class="tag">MCM Helper</span>' : '') + (m.saved > 0 ? '<span class="dot" title="' + esc(L('saved settings')) + '">●</span>' : '') + '</div>';
     });
-    if (nh) h += '<div class="mod dim" data-id="hid">' + (state.showHidden ? 'Hide hidden mods' : 'Show ' + nh + ' hidden') + '</div>';
-    $('mods').innerHTML = h || '<div id="empty">No match</div>';
+    if (nh) h += '<div class="mod dim" data-id="hid">' + esc(L(state.showHidden ? 'Hide hidden mods' : 'Show ' + nh + ' hidden')) + '</div>';
+    $('mods').innerHTML = h || '<div id="empty">' + esc(L('No match')) + '</div>';
     if (nav.zone === 'mods') refocus();
-    $('count').textContent = state.mods.length + ' mods' + (f ? ', ' + n + ' found' : '');
+    $('count').textContent = L(state.mods.length + ' mods' + (f ? ', ' + n + ' found' : ''));
   }
   $('mods').addEventListener('click', function (e) {
     var el = e.target.closest('.mod'); if (!el) return;
@@ -321,7 +346,7 @@
         '</span><span class="v">' + valueHtml(o) + '</span></div>';
     });
     var scroll = $('opts').scrollTop;
-    $('opts').innerHTML = oh || '<div id="empty">' + (p.pageIdx < 0 && (p.pages || []).length ? 'Pick a page above.' : 'No options on this page.') + '</div>';
+    $('opts').innerHTML = oh || '<div id="empty">' + esc(L(p.pageIdx < 0 && (p.pages || []).length ? 'Pick a page above.' : 'No options on this page.')) + '</div>';
     if (!p.resetCursor) $('opts').scrollTop = scroll; else $('opts').scrollTop = 0;
     if (nav.zone === 'opts') {
       if (p.resetCursor || nav.i < 0 || !actionable(nav.i)) nav.i = firstOpt();
@@ -334,16 +359,16 @@
     var m = typeof state.cur === 'number' ? state.mods[state.cur] : null;
     $('modbar').classList.toggle('on', !!m);
     if (!m) return;
-    $('saved').textContent = m.saved > 0 ? m.saved + ' setting' + (m.saved === 1 ? '' : 's') + ' saved' : 'Nothing saved yet';
+    $('saved').textContent = L(m.saved > 0 ? m.saved + ' setting' + (m.saved === 1 ? '' : 's') + ' saved' : 'Nothing saved yet');
     $('exclchk').classList.toggle('on', !m.excl);
-    $('hidectl').textContent = m.hidden ? 'Show in list again' : 'Hide from list';
-    $('pinctl').textContent = m.pin >= 0 ? 'Unpin' : 'Pin to top';
+    $('hidectl').textContent = L(m.hidden ? 'Show in list again' : 'Hide from list');
+    $('pinctl').textContent = L(m.pin >= 0 ? 'Unpin' : 'Pin to top');
     var np = state.mods.filter(function (x) { return x.pin >= 0; }).length;
     $('upctl').style.display = m.pin > 0 ? '' : 'none';
     $('downctl').style.display = m.pin >= 0 && m.pin < np - 1 ? '' : 'none';
     var BM = { a: 'press automatically', s: 'start myself', n: 'never press' };
     $('bmode').style.display = m.btn > 0 ? '' : 'none';
-    $('bmode').textContent = 'Buttons (' + (m.btn || 0) + '): ' + (BM[m.bmode] || BM.a);
+    $('bmode').textContent = L('Buttons (' + (m.btn || 0) + '): ' + (BM[m.bmode] || BM.a));
   }
   $('modbar').addEventListener('click', function (e) {
     var c = e.target.closest('.ctl'); if (!c) return;
@@ -360,7 +385,7 @@
     if (c === 'bmode') act('bmode|' + ({ a: 's', s: 'n', n: 'a' }[m.bmode] || 's'));
     if (c === 'forget') {
       if (!(m.saved > 0)) return;
-      confirmDlg('Forget the saved settings of "' + tr(m.name) + '"?\nThey will no longer be restored on load. The current values in the game stay as they are.', 'Forget', function () { act('forget'); });
+      confirmDlg(L('Forget the saved settings of "' + tr(m.name) + '"?\nThey will no longer be restored on load. The current values in the game stay as they are.'), L('Forget'), function () { act('forget'); });
     }
   }
 
@@ -386,7 +411,7 @@
   function defaultName() { var d = new Date(); return 'Profile ' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + '-' + pad2(d.getMinutes()); }
   function showProfiles() {
     state.cur = 'prof'; state.page = null;
-    $('title').textContent = 'Profiles & Saving';
+    $('title').textContent = L('Profiles & Saving');
     $('pages').innerHTML = ''; $('pages').style.display = 'none'; $('info').textContent = '';
     $('modbar').classList.remove('on');
     busy(false); drawMods(); drawProfiles(); act('proflist');
@@ -394,33 +419,36 @@
   function drawProfiles() {
     if (state.cur !== 'prof') return;
     var keep = $('pname') ? $('pname').value : defaultName();
-    var h = '<div class="pp"><div class="ph">Automatic</div><div class="pt">Every setting you change here is saved right away and restored automatically after loading a save or in a new game. ' +
-      'Saved: ' + prof.n + ' settings in ' + prof.mods + ' mods. To leave out a single mod, untick "Restore on load" at the top of its page.</div>' +
-      '<div class="btn nav" data-p="restore">Restore now</div>' +
-      '<div class="ph">Start profile for new games</div><div class="pt">Loaded automatically in the background in a new game once character creation is done, without opening the menu. ' +
-      'The automatically saved settings are applied on top. Current: ' + (prof.start ? '"' + esc(prof.start) + '"' : 'none') + '.</div>' +
-      (prof.start ? '<div class="btn nav" data-p="nostart">No start profile</div>' : '') +
-      '<div class="ph">Start buttons</div><div class="pt">Some mods only run after you press their start button once (e.g. Bathing in Skyrim). In a new game the menu looks for such buttons ' +
-      'once character creation is done. Off: do nothing. Ask: show the list and ask once. Auto: press them right away. A button you press yourself is always remembered and pressed again in the next new game.</div>' +
+    function ph(t) { return '<div class="ph">' + esc(L(t)) + '</div>'; }
+    function pt(t) { return '<div class="pt">' + esc(L(t)) + '</div>'; }
+    function bt(cls, attrs, t) { return '<div class="btn nav' + cls + '" ' + attrs + '>' + esc(L(t)) + '</div>'; }
+    var h = '<div class="pp">' + ph('Automatic') + pt('Every setting you change here is saved right away and restored automatically after loading a save or in a new game. ' +
+      'Saved: ' + prof.n + ' settings in ' + prof.mods + ' mods. To leave out a single mod, untick "Restore on load" at the top of its page.') +
+      bt('', 'data-p="restore"', 'Restore now') +
+      ph('Start profile for new games') + pt('Loaded automatically in the background in a new game once character creation is done, without opening the menu. ' +
+      'The automatically saved settings are applied on top. Current: ' + (prof.start ? '"' + prof.start + '"' : 'none') + '.') +
+      (prof.start ? bt('', 'data-p="nostart"', 'No start profile') : '') +
+      ph('Start buttons') + pt('Some mods only run after you press their start button once (e.g. Bathing in Skyrim). In a new game the menu looks for such buttons ' +
+      'once character creation is done. Off: do nothing. Ask: show the list and ask once. Auto: press them right away. A button you press yourself is always remembered and pressed again in the next new game.') +
       '<div class="srow">' + [['o', 'Off'], ['q', 'Ask'], ['a', 'Auto']].map(function (m) {
-        return '<div class="btn nav' + (prof.smode === m[0] ? ' pri' : '') + '" data-p="smode" data-n="' + m[0] + '">' + m[1] + '</div>';
-      }).join('') + '<div class="btn nav" data-p="scan">Find start buttons now</div></div>' +
-      '<div class="ph">Look</div><div class="pt">Pick a look for this menu. More looks can be added as .css files in Data\\PrismaUI\\views\\MCMReplacer\\themes (see the README).</div>' +
+        return bt(prof.smode === m[0] ? ' pri' : '', 'data-p="smode" data-n="' + m[0] + '"', m[1]);
+      }).join('') + bt('', 'data-p="scan"', 'Find start buttons now') + '</div>' +
+      ph('Look') + pt('Pick a look for this menu. More looks can be added as .css files in Data\\PrismaUI\\views\\MCMReplacer\\themes (see the README).') +
       '<div class="srow">' + ['Default'].concat(theme.list).map(function (n) {
-        return '<div class="btn nav' + ((theme.cur || 'Default') === n ? ' pri' : '') + '" data-p="theme" data-n="' + esc(n) + '">' + esc(n) + '</div>';
+        return '<div class="btn nav' + ((theme.cur || 'Default') === n ? ' pri' : '') + '" data-p="theme" data-n="' + esc(n) + '">' + esc(n === 'Default' ? L(n) : n) + '</div>';
       }).join('') + '</div>' +
-      '<div class="ph">Text size</div><div class="pt">Makes all text in this menu smaller or larger.</div>' +
+      ph('Text size') + pt('Makes all text in this menu smaller or larger.') +
       '<div class="srow">' + [[90, 'Small'], [100, 'Normal'], [115, 'Large'], [130, 'Larger'], [150, 'Largest']].map(function (m) {
-        return '<div class="btn nav' + (textSize === m[0] ? ' pri' : '') + '" data-p="textsize" data-n="' + m[0] + '">' + m[1] + '</div>';
+        return bt(textSize === m[0] ? ' pri' : '', 'data-p="textsize" data-n="' + m[0] + '"', m[1]);
       }).join('') + '</div>' +
-      '<div class="ph">SkyUI\'s own menu</div><div class="pt">Hold Shift while you choose Mod Configuration in the pause menu to open SkyUI\'s original menu instead of this one.</div>' +
-      '<div class="ph">Save profile</div><div class="pt">Saves every setting of every mod into a profile. This takes a few minutes; you can close the menu and keep playing meanwhile.</div>' +
-      '<div class="srow"><input id="pname" class="txt" style="flex:1" value="' + esc(keep) + '"><div class="btn pri nav" data-p="save">Save all to profile</div></div>' +
-      '<div class="ph">Load profile</div>';
-    if (!prof.list.length) h += '<div class="pt">No profiles yet.</div>';
+      ph('SkyUI\'s own menu') + pt('Hold Shift while you choose Mod Configuration in the pause menu to open SkyUI\'s original menu instead of this one.') +
+      ph('Save profile') + pt('Saves every setting of every mod into a profile. This takes a few minutes; you can close the menu and keep playing meanwhile.') +
+      '<div class="srow"><input id="pname" class="txt" style="flex:1" value="' + esc(keep) + '">' + bt(' pri', 'data-p="save"', 'Save all to profile') + '</div>' +
+      ph('Load profile');
+    if (!prof.list.length) h += pt('No profiles yet.');
     prof.list.forEach(function (n) {
-      h += '<div class="prow"><span class="pn">' + esc(n) + (n === prof.start ? ' <span class="hl">(start profile)</span>' : '') + '</span><div class="btn nav" data-p="load" data-n="' + esc(n) + '">Load</div>' +
-        (n === prof.start ? '' : '<div class="btn nav" data-p="start" data-n="' + esc(n) + '">Use as start profile</div>') + '<div class="btn nav" data-p="del" data-n="' + esc(n) + '">Delete</div></div>';
+      h += '<div class="prow"><span class="pn">' + esc(n) + (n === prof.start ? ' <span class="hl">' + esc(L('(start profile)')) + '</span>' : '') + '</span>' + bt('', 'data-p="load" data-n="' + esc(n) + '"', 'Load') +
+        (n === prof.start ? '' : bt('', 'data-p="start" data-n="' + esc(n) + '"', 'Use as start profile')) + bt('', 'data-p="del" data-n="' + esc(n) + '"', 'Delete') + '</div>';
     });
     $('opts').classList.add('panel');
     $('opts').innerHTML = h + '</div>';
@@ -433,14 +461,14 @@
   function profAct(p, n) {
     if (p === 'restore') act('restorenow');
     else if (p === 'save') { var v = ($('pname').value || '').trim(); if (!v) v = defaultName(); act('profsave|' + v); }
-    else if (p === 'load') confirmDlg('Load profile "' + n + '"?\nAll mods are set to the values from the profile. Menus that no longer exist are listed afterwards.', 'Load', function () { act('profload|' + n); });
+    else if (p === 'load') confirmDlg(L('Load profile "' + n + '"?\nAll mods are set to the values from the profile. Menus that no longer exist are listed afterwards.'), L('Load'), function () { act('profload|' + n); });
     else if (p === 'start') act('profstart|' + n);
     else if (p === 'nostart') act('profstart|');
     else if (p === 'smode') act('startmode|' + n);
     else if (p === 'scan') act('startscan');
     else if (p === 'textsize') { setTextSize(n); act('textsize|' + textSize); drawProfiles(); }
     else if (p === 'theme') { setTheme(n === 'Default' ? '' : n); act('theme|' + (n === 'Default' ? '' : n)); drawProfiles(); }
-    else if (p === 'del') confirmDlg('Delete profile "' + n + '"?', 'Delete', function () { act('profdel|' + n); });
+    else if (p === 'del') confirmDlg(L('Delete profile "' + n + '"?'), L('Delete'), function () { act('profdel|' + n); });
   }
 
   function runInfo(t, err) {
@@ -514,7 +542,7 @@
     if (!(step > 0)) step = 1;
     openDlg('slider', '<h3>' + esc(tr(o ? o[2] : '')) + '</h3><div class="srow"><input id="sr" type="range" min="' + min + '" max="' + max + '" step="' + step +
       '" value="' + start + '"><input id="sn" class="num" value="' + start + '"><span id="sv" class="sval"></span></div>' +
-      '<div class="btns"><div class="btn" data-b="def">Default (' + esc(fmt(f, def)) + ')</div><div class="btn" data-b="cancel">Cancel</div><div class="btn pri" data-b="ok">OK</div></div>');
+      '<div class="btns"><div class="btn" data-b="def">' + esc(L('Default (' + fmt(f, def) + ')')) + '</div><div class="btn" data-b="cancel">' + esc(L('Cancel')) + '</div><div class="btn pri" data-b="ok">' + esc(L('OK')) + '</div></div>');
     var sr = $('sr'), sn = $('sn');
     function show(v) { $('sv').textContent = fmt(f, v); }
     function clamp(v) { v = parseFloat(v); if (isNaN(v)) v = start; v = Math.min(max, Math.max(min, v)); return Math.round((v - min) / step) * step + min; }
@@ -531,9 +559,9 @@
 
   function menuDlg(i, list, start, def) {
     var o = state.page && state.page.opts[i], h = '<h3>' + esc(tr(o ? o[2] : '')) + '</h3><div class="mlist">';
-    list.forEach(function (s, k) { h += '<div class="mi' + (k === start ? ' cur' : '') + '" data-k="' + k + '">' + rich(s) + (k === def ? ' <span class="def">(default)</span>' : '') + '</div>'; });
-    h += '</div>' + btns('Cancel');
-    openDlg('menu', h.replace('class="btn pri" data-b="ok">Cancel', 'class="btn" data-b="cancel">Cancel'));
+    list.forEach(function (s, k) { h += '<div class="mi' + (k === start ? ' cur' : '') + '" data-k="' + k + '">' + rich(s) + (k === def ? ' <span class="def">' + esc(L('(default)')) + '</span>' : '') + '</div>'; });
+    h += '</div><div class="btns"><div class="btn" data-b="cancel">' + esc(L('Cancel')) + '</div></div>';
+    openDlg('menu', h);
     var cur = $('box').querySelector('.mi.cur'); if (cur) cur.scrollIntoView({ block: 'center' });
     $('box').onclick = function (e) {
       var mi = e.target.closest('.mi');
@@ -543,8 +571,8 @@
   }
 
   function renameDlg(m) {
-    openDlg('rename', '<h3>Name in the list</h3><div class="pt dim">Original: ' + esc(tr(m.name)) + '. Leave empty for the original name.</div>' +
-      '<input id="it" class="txt" value="' + esc(m.alias || '') + '">' + btns('OK', 'Cancel'));
+    openDlg('rename', '<h3>' + esc(L('Name in the list')) + '</h3><div class="pt dim">' + esc(L('Original: ' + tr(m.name) + '. Leave empty for the original name.')) + '</div>' +
+      '<input id="it" class="txt" value="' + esc(m.alias || '') + '">' + btns(L('OK'), L('Cancel')));
     var it = $('it'); it.focus(); it.select();
     function ok() { var v = it.value.trim(); closeDlg(false); act('rename|' + v); }
     it.onkeydown = function (e) { if (e.key === 'Enter') ok(); };
@@ -553,7 +581,7 @@
 
   function inputDlg(i, text) {
     var o = state.page && state.page.opts[i];
-    openDlg('input', '<h3>' + esc(tr(o ? o[2] : '')) + '</h3><input id="it" class="txt" value="' + esc(text) + '">' + btns('OK', 'Cancel'));
+    openDlg('input', '<h3>' + esc(tr(o ? o[2] : '')) + '</h3><input id="it" class="txt" value="' + esc(text) + '">' + btns(L('OK'), L('Cancel')));
     var it = $('it'); it.focus(); it.select();
     function ok() { var v = it.value; closeDlg(false); act('inputok|' + i + '|' + v); }
     it.onkeydown = function (e) { if (e.key === 'Enter') ok(); };
@@ -566,7 +594,7 @@
     var o = state.page && state.page.opts[i], h = '<h3>' + esc(tr(o ? o[2] : '')) + '</h3><div class="pal">';
     PAL.forEach(function (c) { h += '<div data-c="' + c + '" style="background:' + c + '"></div>'; });
     h += '</div><div class="srow"><span class="sw" id="cs" style="width:3vh;height:3vh"></span><input id="ch" class="num" style="width:8vw;text-align:left" value="' + hex(start) + '">' +
-      (def >= 0 ? '<div class="btn" data-b="def">Default</div>' : '') + '</div>' + btns('OK', 'Cancel');
+      (def >= 0 ? '<div class="btn" data-b="def">' + esc(L('Default')) + '</div>' : '') + '</div>' + btns(L('OK'), L('Cancel'));
     openDlg('color', h);
     var ch = $('ch');
     function show() { $('cs').style.background = /^#?[0-9a-f]{6}$/i.test(ch.value) ? (ch.value[0] === '#' ? ch.value : '#' + ch.value) : 'transparent'; }
@@ -589,8 +617,8 @@
   function unmapHere() { if (!state.dialog && state.page) unmapAt(nav.zone === 'opts' && nav.i >= 0 ? nav.i : state.hl); }
 
   function keyDialog(i, o) {
-    openDlg('key', '<h3>' + esc(tr(o[2])) + '</h3><div class="msg">Press a new key …\nEsc cancels.</div>' +
-      '<div class="btns">' + ((o[1] & F_UNMAP) ? '<div class="btn" data-b="unmap">Unmap key</div>' : '') + '<div class="btn" data-b="cancel">Cancel</div></div>');
+    openDlg('key', '<h3>' + esc(tr(o[2])) + '</h3><div class="msg">' + esc(L('Press a new key …\nEsc cancels.')) + '</div>' +
+      '<div class="btns">' + ((o[1] & F_UNMAP) ? '<div class="btn" data-b="unmap">' + esc(L('Unmap key')) + '</div>' : '') + '<div class="btn" data-b="cancel">' + esc(L('Cancel')) + '</div></div>');
     act('key|' + i);
     $('box').onclick = function (e) {
       var b = e.target.dataset.b; if (!b) return;
@@ -600,7 +628,7 @@
   }
 
   function messageDlg(msg, ok, cancel) {
-    openDlg('msg', '<div class="msg">' + rich(msg) + '</div>' + btns(tr(ok) || 'OK', cancel ? tr(cancel) : ''));
+    openDlg('msg', '<div class="msg">' + rich(msg) + '</div>' + btns(tr(ok) || L('OK'), cancel ? tr(cancel) : ''));
     dlgPick = cancel ? 1 : 0; markBtn();
     $('box').onclick = function (e) {
       var b = e.target.dataset.b; if (!b) return;
@@ -610,7 +638,7 @@
   }
 
   function confirmDlg(text, okLabel, fn) {
-    openDlg('confirm', '<div class="msg">' + esc(text) + '</div>' + btns(okLabel, 'Cancel'));
+    openDlg('confirm', '<div class="msg">' + esc(text) + '</div>' + btns(okLabel, L('Cancel')));
     dlgPick = 1;
     markBtn();
     $('box').onclick = function (e) { var b = e.target.dataset.b; if (!b) return; closeDlg(false); if (b === 'ok') fn(); };
@@ -618,11 +646,12 @@
   // mods that wait for their start button: one question for all of them
   function startOffer(list) {
     if (state.dialog) { setTimeout(function () { startOffer(list); }, 1000); return; }
-    var t = (list.length === 1 ? 'This mod seems to wait for its start button:' : 'These mods seem to wait for their start button:') + '\n' +
+    var one = list.length === 1;
+    var t = L(one ? 'This mod seems to wait for its start button:' : 'These mods seem to wait for their start button:') + '\n' +
       list.map(function (x) { return '  - ' + x[0] + '  (' + x[1] + (x[2] ? ': ' + x[2] : '') + ')'; }).join('\n') +
-      '\n\nPress ' + (list.length === 1 ? 'it' : 'them') + ' now? (Profiles & Saving > Start buttons: Off / Ask / Auto)';
-    openDlg('confirm', '<div class="msg">' + esc(t) + '\n"Never ask": you start ' + (list.length === 1 ? 'it' : 'them') + ' yourself when you want.</div>' +
-      btns('Start all', 'Not now').replace('<div class="btns">', '<div class="btns"><div class="btn" data-b="never">Never ask</div>'));
+      '\n\n' + L(one ? 'Press it now? (Profiles & Saving > Start buttons: Off / Ask / Auto)' : 'Press them now? (Profiles & Saving > Start buttons: Off / Ask / Auto)');
+    openDlg('confirm', '<div class="msg">' + esc(t) + '\n' + esc(L(one ? '"Never ask": you start it yourself when you want.' : '"Never ask": you start them yourself when you want.')) + '</div>' +
+      btns(L('Start all'), L('Not now')).replace('<div class="btns">', '<div class="btns"><div class="btn" data-b="never">' + esc(L('Never ask')) + '</div>'));
     dlgPick = 2;
     markBtn();
     $('box').onclick = function (e) {
@@ -631,7 +660,7 @@
     };
   }
   function noteDlg(text) {
-    openDlg('note', '<div class="msg">' + esc(text) + '</div>' + btns('OK'));
+    openDlg('note', '<div class="msg">' + esc(text) + '</div>' + btns(L('OK')));
     $('box').onclick = function (e) { if (e.target.dataset.b) closeDlg(false); };
   }
 
@@ -821,9 +850,9 @@
   // ---------- called from the DLL ----------
   window.mcm = {
     open: function () { $('root').classList.add('open'); closeDlg(false); drawMods(); nav.zone = 'mods'; nav.i = 0; refocus(); },
-    mods: function (list) { state.mods = list; state.cur = -1; state.page = null; $('title').textContent = 'Select a mod';
+    mods: function (list) { state.mods = list; state.cur = -1; state.page = null; $('title').textContent = L('Select a mod');
       $('opts').classList.remove('panel'); $('modbar').classList.remove('on');
-      $('pages').innerHTML = ''; $('opts').innerHTML = '<div id="empty">Pick a mod on the left. Profiles are under "Profiles &amp; Saving" at the top.</div>'; $('info').textContent = ''; drawMods(); },
+      $('pages').innerHTML = ''; $('opts').innerHTML = '<div id="empty">' + esc(L('Pick a mod on the left. Profiles are under "Profiles & Saving" at the top.')) + '</div>'; $('info').textContent = ''; drawMods(); },
     saved: function (id, n) { var m = state.mods[id]; if (!m) return; var had = m.saved > 0; m.saved = n; if (id === state.cur) drawModbar(); if (!had && n > 0) drawMods(); },
     modState: function (id, n, excl) { var m = state.mods[id]; if (!m) return; m.saved = n; m.excl = excl; if (id === state.cur) drawModbar(); drawMods(); },
     textsize: function (v) { setTextSize(v); drawProfiles(); },

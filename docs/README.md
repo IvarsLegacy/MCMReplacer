@@ -66,6 +66,17 @@ name and change the colours. Most of a look is the list of variables at the top 
 ...); the full list with the default values is at the top of `index.html`. A look made as its own small mod with
 your mod manager stays when you update MCM Replacer.
 
+## Translations
+
+The menu's own texts (buttons, the Profiles & Saving page, dialogs) can be translated with one file: put a `lang.js`
+next to `index.html` in `Data\PrismaUI\views\MCMReplacer`. Without it the menu is English. Mod names and the MCM pages
+themselves are never changed by it - they come from the mods and their own translation files.
+
+- French (by KolimaSky) comes with the mod: copy `translations\French\lang.js` one folder up, next to `index.html`.
+- Your own language: copy the French file and replace the French texts. `exact` holds whole texts, `attrs` tooltips and
+  the search field, `patterns` texts with numbers or names in them. A text missing from the file stays English.
+  Made as its own small mod with your mod manager, a translation stays when you update MCM Replacer.
+
 ## Install / uninstall
 
 Install with your mod manager. You can add or remove it at any time, also during a playthrough.
@@ -95,6 +106,8 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 
 ## Changelog
 
+- 1.0.9: New: the menu can be translated with a single lang.js file (see Translations). French translation by
+  KolimaSky included.
 - 1.0.8: Fix: when a mod reset its page later (after a short wait, a message box or from an event - ForcePageReset),
   the page was only redrawn at the next click. It is redrawn right away now.
   New: text size for the whole menu (Profiles & Saving > Text size, 90 to 150 %).
@@ -136,6 +149,7 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 - SKSE team, SkyUI team, Prisma UI, Severause (Magelight UI, MIT), Exit-9B (MCM Helper, whose config.json
   menus are read), Risa (Risa's All In One Menu, integration header RisaMenuIntegrationAPI.h, MIT),
   CommonLibSSE-NG, Address Library.
+- KolimaSky: the lang.js idea and the French translation.
 
 Author: {{AUTHOR}}
 
