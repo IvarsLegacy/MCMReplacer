@@ -57,6 +57,9 @@ if (Test-Path $smf) {
     Copy-Item "$proj\docs\LICENSE-Risa.txt" "$stage\SKSE\Plugins\MCMReplacer-LICENSE-RisaMenuIntegrationAPI.txt"
     Copy-Item "$proj\docs\MCMReplacer.ini" "$stage\SKSE\Plugins\"
     Copy-Item "$proj\docs\SMF-README.md" "$stage\SKSE\Plugins\MCMReplacerSMF-README.md"
+    # German for the menu (used only when Polyglot is installed; the same file as the main edition)
+    New-Item -ItemType Directory -Force "$stage\SKSE\Plugins\Polyglot\MCMReplacer" | Out-Null
+    Copy-Item "$proj\data\SKSE\Plugins\Polyglot\MCMReplacer\GERMAN.txt" "$stage\SKSE\Plugins\Polyglot\MCMReplacer\"
     $szip = "$dist\MCM_Replacer_SKSE_Menu_Framework_Edition-$sver.zip"
     Compress-Archive -Path "$stage\*" -DestinationPath $szip
     Remove-Item $stage -Recurse -Force

@@ -2,6 +2,7 @@
 // MCM Replacer does the work (talks to the MCM scripts, saves and restores settings); this plugin only draws.
 // It gets the same messages MCM Replacer sends its own page ("mcm.page({...});") and sends the same actions ("sel|3").
 #include "SKSEMenuFramework.h"
+#include "../src/PolyglotAPI.h"
 
 #include <nlohmann/json.hpp>
 
@@ -49,6 +50,24 @@ namespace
 	{
 		std::scoped_lock l(g_inLock);
 		g_in.emplace_back(js ? js : "");
+	}
+
+	// ---------- own texts: Polyglot (optional), same language row and file as MCM Replacer ("MCMReplacer") ----------
+	Polyglot::IV1* g_pg = nullptr;
+	const char*    T(const char* en)
+	{
+		if (!g_pg) return en;
+		auto r = g_pg->Translate("MCMReplacer", en);
+		return r && *r ? r : en;
+	}
+	template <class... A>
+	std::string TF(const char* en, A&&... a)
+	{
+		try {
+			return std::vformat(T(en), std::make_format_args(a...));
+		} catch (...) {
+			return std::vformat(en, std::make_format_args(a...));
+		}
 	}
 
 	// ---------- text ----------
@@ -108,9 +127,9 @@ namespace
 	{
 		const int c = static_cast<int>(std::lround(k));
 		if (c < 0) return "-";
-		if (c >= 100000 && c <= 9999999) return "Virtual key";  // Beyond VirtualKey's own codes (VK001 ...)
+		if (c >= 100000 && c <= 9999999) return T("Virtual key");  // Beyond VirtualKey's own codes (VK001 ...)
 		auto it = kKeys.find(c);
-		return it != kKeys.end() ? it->second : std::format("Key {}", c);
+		return it != kKeys.end() ? it->second : TF("Key {0}", c);
 	}
 
 	// ---------- state (render thread only) ----------
@@ -302,12 +321,13 @@ namespace
 			if (args.size() > 5 && args[5].is_array())  // MCM Replacer 1.0.9 or newer
 				for (auto& g : args[5]) g_prof.gone.emplace_back(g[0].get<std::string>(), g[1].get<bool>());
 		} else if (name == "startOffer") {
-			std::string t = args[0].size() == 1 ? "This mod seems to wait for its start button:\n" : "These mods seem to wait for their start button:\n";
+			std::string t = std::string(args[0].size() == 1 ? T("This mod seems to wait for its start button:") : T("These mods seem to wait for their start button:")) + "\n";
 			for (auto& x : args[0]) {
 				auto v = Tr(x[2].get<std::string>());
 				t += "  - " + Tr(x[0].get<std::string>()) + "  (" + Tr(x[1].get<std::string>()) + (v.empty() ? "" : ": " + v) + ")\n";
 			}
-			t += "\nPress them now? \"Never ask\": you start them yourself when you want.";
+			t += "\n";
+			t += T("Press them now? \"Never ask\": you start them yourself when you want.");
 			g_dlg = {};
 			g_dlg.kind = Dialog::kOffer;
 			g_dlg.msg = t;
@@ -515,11 +535,11 @@ namespace
 				if (SliderFloat("##v", &g_dlg.val, g_dlg.min, g_dlg.max, f.c_str()))
 					g_dlg.val = std::clamp(std::round((g_dlg.val - g_dlg.min) / g_dlg.step) * g_dlg.step + g_dlg.min, g_dlg.min, g_dlg.max);
 				TextDisabled("%s", Fmt(g_dlg.fmt, g_dlg.val).c_str());
-				if (Button(std::format("Default ({})", Fmt(g_dlg.fmt, g_dlg.def)).c_str())) g_dlg.val = g_dlg.def;
+				if (Button(TF("Default ({0})", Fmt(g_dlg.fmt, g_dlg.def)).c_str())) g_dlg.val = g_dlg.def;
 				SameLine();
-				if (Button("Cancel")) done("cancel");
+				if (Button(T("Cancel"))) done("cancel");
 				SameLine();
-				if (Button("OK")) done(std::format("sliderok|{}|{}", i, g_dlg.val));
+				if (Button(T("OK"))) done(std::format("sliderok|{}|{}", i, g_dlg.val));
 				break;
 			}
 		case Dialog::kMenu:
@@ -533,7 +553,7 @@ namespace
 				}
 				PopID();
 			}
-			if (g_dlg.kind != Dialog::kNone && Button("Cancel")) done("cancel");
+			if (g_dlg.kind != Dialog::kNone && Button(T("Cancel"))) done("cancel");
 			break;
 		case Dialog::kInput:
 			SetNextItemWidth(-1);
@@ -542,23 +562,23 @@ namespace
 				done(std::format("inputok|{}|{}", i, g_dlg.buf));
 				break;
 			}
-			if (Button("Cancel")) done("cancel");
+			if (Button(T("Cancel"))) done("cancel");
 			SameLine();
-			if (Button("OK")) done(std::format("inputok|{}|{}", i, g_dlg.buf));
+			if (Button(T("OK"))) done(std::format("inputok|{}|{}", i, g_dlg.buf));
 			break;
 		case Dialog::kColor:
 			ColorPicker3("##c", g_dlg.col, ImGuiColorEditFlags_NoAlpha);
-			if (Button("Cancel")) done("cancel");
+			if (Button(T("Cancel"))) done("cancel");
 			SameLine();
-			if (Button("OK")) {
+			if (Button(T("OK"))) {
 				auto ch = [](float v) { return std::clamp(static_cast<int>(std::lround(v * 255.0f)), 0, 255); };
 				done(std::format("colorok|{}|{}", i, (ch(g_dlg.col[0]) << 16) | (ch(g_dlg.col[1]) << 8) | ch(g_dlg.col[2])));
 			}
 			break;
 		case Dialog::kKey:
 			{
-				TextUnformatted("Press a new key ...");
-				TextDisabled("Esc or the controller's Back button cancels.");
+				TextUnformatted(T("Press a new key ..."));
+				TextDisabled("%s", T("Esc or the controller's Back button cancels."));
 				const int got = g_keyGot.exchange(-2);
 				if (got >= 0) {
 					done(std::format("keyset|{}", got));
@@ -568,14 +588,14 @@ namespace
 					done("keycancel");
 					break;
 				}
-				if (g_dlg.sel && Button("Unbind")) {
+				if (g_dlg.sel && Button(T("Unbind"))) {
 					g_keyWait = 0;
 					Act("keycancel");
 					done(std::format("unmap|{}", i));
 					break;
 				}
 				if (g_dlg.sel) SameLine();
-				if (Button("Cancel")) {
+				if (Button(T("Cancel"))) {
 					g_keyWait = 0;
 					done("keycancel");
 					break;
@@ -591,11 +611,11 @@ namespace
 				}
 				SameLine();
 			}
-			if (Button(g_dlg.ok.empty() ? "OK" : g_dlg.ok.c_str())) done("msg|1");
+			if (Button(g_dlg.ok.empty() ? T("OK") : g_dlg.ok.c_str())) done("msg|1");
 			break;
 		case Dialog::kConfirm:
 			TextWrapped("%s", g_dlg.msg.c_str());
-			if (Button("Cancel")) {
+			if (Button(T("Cancel"))) {
 				done("");
 				break;
 			}
@@ -603,33 +623,33 @@ namespace
 			if (Button(g_dlg.ok.c_str())) done(g_dlg.action);
 			break;
 		case Dialog::kRename:
-			TextUnformatted("Own name for this mod in the list (empty = its own name):");
+			TextUnformatted(T("Own name for this mod in the list (empty = its own name):"));
 			SetNextItemWidth(-1);
 			if (IsWindowAppearing()) SetKeyboardFocusHere();
 			if (InputText("##n", g_dlg.buf, sizeof(g_dlg.buf), ImGuiInputTextFlags_EnterReturnsTrue)) {
 				done(std::string("rename|") + g_dlg.buf);
 				break;
 			}
-			if (Button("Cancel")) {
+			if (Button(T("Cancel"))) {
 				done("");
 				break;
 			}
 			SameLine();
-			if (Button("OK")) done(std::string("rename|") + g_dlg.buf);
+			if (Button(T("OK"))) done(std::string("rename|") + g_dlg.buf);
 			break;
 		case Dialog::kOffer:
 			TextWrapped("%s", g_dlg.msg.c_str());
-			if (Button("Never ask")) {
+			if (Button(T("Never ask"))) {
 				done("startoffer|2");
 				break;
 			}
 			SameLine();
-			if (Button("Not now")) {
+			if (Button(T("Not now"))) {
 				done("startoffer|0");
 				break;
 			}
 			SameLine();
-			if (Button("Start all")) done("startoffer|1");
+			if (Button(T("Start all"))) done("startoffer|1");
 			break;
 		default: break;
 		}
@@ -639,10 +659,10 @@ namespace
 	void DrawMods()
 	{
 		SetNextItemWidth(-1);
-		InputTextWithHint("##search", "Search mods ...", g_search, sizeof(g_search));
+		InputTextWithHint("##search", T("Search mods ..."), g_search, sizeof(g_search));
 		std::string q = g_search;
 		std::transform(q.begin(), q.end(), q.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-		if (Selectable("Profiles & Saving", g_cur == kProf) && g_cur != kProf) {
+		if (Selectable(T("Profiles & Saving"), g_cur == kProf) && g_cur != kProf) {
 			g_cur = kProf;
 			g_dlg = {};
 			g_info.clear();
@@ -674,7 +694,7 @@ namespace
 			if (Selectable(label.c_str(), m->id == g_cur) && m->id != g_cur) SelectMod(m->id, true);
 			PopID();
 		}
-		if (nHidden && Selectable(g_showHidden ? "Hide hidden mods" : std::format("Show {} hidden", nHidden).c_str())) g_showHidden = !g_showHidden;
+		if (nHidden && Selectable(g_showHidden ? T("Hide hidden mods") : TF("Show {0} hidden", nHidden).c_str())) g_showHidden = !g_showHidden;
 		EndChild();
 	}
 
@@ -688,39 +708,39 @@ namespace
 			g_dlg.action = std::move(action);
 		};
 		BeginChild("##prof", ImVec2(0, 0));
-		SeparatorText("Automatic");
-		TextWrapped("Every setting you change here is saved right away and restored automatically after loading a save or in a new game. "
-					"Saved: %d settings in %d mods. To leave out a single mod, untick \"Restore on load\" at the top of its page.", g_prof.n, g_prof.mods);
-		if (Button("Restore now")) Act("restorenow");
-		SeparatorText("Start profile for new games");
-		TextWrapped("Loaded automatically in the background in a new game once character creation is done. The automatically saved settings are "
-					"applied on top. Current: %s.", g_prof.start.empty() ? "none" : ("\"" + g_prof.start + "\"").c_str());
-		if (!g_prof.start.empty() && Button("No start profile")) Act("profstart|");
+		SeparatorText(T("Automatic"));
+		TextWrapped(T("Every setting you change here is saved right away and restored automatically after loading a save or in a new game. "
+					"Saved: %d settings in %d mods. To leave out a single mod, untick \"Restore on load\" at the top of its page."), g_prof.n, g_prof.mods);
+		if (Button(T("Restore now"))) Act("restorenow");
+		SeparatorText(T("Start profile for new games"));
+		TextWrapped(T("Loaded automatically in the background in a new game once character creation is done. The automatically saved settings are "
+					"applied on top. Current: %s."), g_prof.start.empty() ? T("none") : ("\"" + g_prof.start + "\"").c_str());
+		if (!g_prof.start.empty() && Button(T("No start profile"))) Act("profstart|");
 		if (!g_prof.gone.empty()) {
-			SeparatorText("Removed mods");
-			TextWrapped("These mods are no longer installed, but settings of them are still saved, so loading a save reports them as not found. "
-						"Forget removes their saved settings%s. If you install the mod again later, set it up again.",
-				g_prof.start.empty() ? "" : " (and their part of the start profile)");
+			SeparatorText(T("Removed mods"));
+			TextWrapped(T("These mods are no longer installed, but settings of them are still saved, so loading a save reports them as not found. "
+						"Forget removes their saved settings%s. If you install the mod again later, set it up again."),
+				g_prof.start.empty() ? "" : (std::string(" ") + T("(and their part of the start profile)")).c_str());
 			for (size_t k = 0; k < g_prof.gone.size(); ++k) {
 				const auto n = Tr(g_prof.gone[k].first);
 				PushID(1000 + static_cast<int>(k));
 				TextUnformatted(n.c_str());
 				SameLine();
-				if (SmallButton("Forget")) confirm("Forget the saved settings of \"" + n + "\"?\nThis cannot be undone.", "Forget", std::format("forgetgone|{}", k));
+				if (SmallButton(T("Forget"))) confirm(TF("Forget the saved settings of \"{0}\"?\nThis cannot be undone.", n), T("Forget"), std::format("forgetgone|{}", k));
 				PopID();
 			}
 		}
-		SeparatorText("Start buttons");
-		TextWrapped("Some mods only run after you press their start button once (e.g. Bathing in Skyrim). In a new game the menu looks for such buttons "
-					"once character creation is done. Off: do nothing. Ask: show the list and ask once. Auto: press them right away.");
+		SeparatorText(T("Start buttons"));
+		TextWrapped("%s", T("Some mods only run after you press their start button once (e.g. Bathing in Skyrim). In a new game the menu looks for such buttons "
+					"once character creation is done. Off: do nothing. Ask: show the list and ask once. Auto: press them right away."));
 		static const std::pair<char, const char*> modes[] = { { 'o', "Off" }, { 'q', "Ask" }, { 'a', "Auto" } };
 		for (auto& [c, label] : modes) {
-			if (RadioButton(label, g_prof.smode == c)) Act(std::format("startmode|{}", c));
+			if (RadioButton(T(label), g_prof.smode == c)) Act(std::format("startmode|{}", c));
 			SameLine();
 		}
-		if (Button("Find start buttons now")) Act("startscan");
-		SeparatorText("Save profile");
-		TextWrapped("Saves every setting of every mod into a profile. This takes a few minutes; you can close the menu and keep playing meanwhile.");
+		if (Button(T("Find start buttons now"))) Act("startscan");
+		SeparatorText(T("Save profile"));
+		TextWrapped("%s", T("Saves every setting of every mod into a profile. This takes a few minutes; you can close the menu and keep playing meanwhile."));
 		if (!g_prof.name[0]) {
 			const auto t = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
 			std::tm    tm{};
@@ -730,22 +750,22 @@ namespace
 		SetNextItemWidth(GetContentRegionAvail().x * 0.6f);
 		InputText("##pname", g_prof.name, sizeof(g_prof.name));
 		SameLine();
-		if (Button("Save all to profile")) Act(std::string("profsave|") + g_prof.name);
-		SeparatorText("Load profile");
-		if (g_prof.list.empty()) TextDisabled("No profiles yet.");
+		if (Button(T("Save all to profile"))) Act(std::string("profsave|") + g_prof.name);
+		SeparatorText(T("Load profile"));
+		if (g_prof.list.empty()) TextDisabled("%s", T("No profiles yet."));
 		for (size_t k = 0; k < g_prof.list.size(); ++k) {
 			const auto& n = g_prof.list[k];
 			PushID(static_cast<int>(k));
-			TextUnformatted((n + (n == g_prof.start ? "  (start profile)" : "")).c_str());
+			TextUnformatted((n + (n == g_prof.start ? std::string("  ") + T("(start profile)") : std::string())).c_str());
 			SameLine();
-			if (SmallButton("Load"))
-				confirm("Load profile \"" + n + "\"?\nAll mods are set to the values from the profile. Menus that no longer exist are listed afterwards.", "Load", "profload|" + n);
+			if (SmallButton(T("Load")))
+				confirm(TF("Load profile \"{0}\"?\nAll mods are set to the values from the profile. Menus that no longer exist are listed afterwards.", n), T("Load"), "profload|" + n);
 			if (n != g_prof.start) {
 				SameLine();
-				if (SmallButton("Use as start profile")) Act("profstart|" + n);
+				if (SmallButton(T("Use as start profile"))) Act("profstart|" + n);
 			}
 			SameLine();
-			if (SmallButton("Delete")) confirm("Delete profile \"" + n + "\"?", "Delete", "profdel|" + n);
+			if (SmallButton(T("Delete"))) confirm(TF("Delete profile \"{0}\"?", n), T("Delete"), "profdel|" + n);
 			PopID();
 		}
 		EndChild();
@@ -759,40 +779,40 @@ namespace
 		}
 		auto m = FindMod(g_cur);
 		if (!m) {
-			TextDisabled("Pick a mod on the left.");
+			TextDisabled("%s", T("Pick a mod on the left."));
 			return;
 		}
 		TextUnformatted((g_title.empty() || g_title == Tr(m->name) ? m->shown : g_title).c_str());
-		TextDisabled("%s", m->saved > 0 ? std::format("{} setting{} saved", m->saved, m->saved == 1 ? "" : "s").c_str() : "Nothing saved yet");
+		TextDisabled("%s", m->saved > 0 ? (m->saved == 1 ? TF("{0} setting saved", m->saved) : TF("{0} settings saved", m->saved)).c_str() : T("Nothing saved yet"));
 		SameLine();
 		bool restore = !m->excl;
-		if (Checkbox("Restore on load", &restore)) Act(std::format("excl|{}", restore ? 0 : 1));
+		if (Checkbox(T("Restore on load"), &restore)) Act(std::format("excl|{}", restore ? 0 : 1));
 		SameLine();
-		if (SmallButton("Forget saved")) Act("forget");
+		if (SmallButton(T("Forget saved"))) Act("forget");
 		SameLine();
-		if (SmallButton(m->pin >= 0 ? "Unpin" : "Pin to top")) Act(std::format("pin|{}", m->pin >= 0 ? 0 : 1));
+		if (SmallButton(m->pin >= 0 ? T("Unpin") : T("Pin to top"))) Act(std::format("pin|{}", m->pin >= 0 ? 0 : 1));
 		int nPinned = 0;
 		for (auto& x : g_mods) nPinned += x.pin >= 0;
 		if (m->pin > 0) {
 			SameLine();
-			if (SmallButton("Up")) Act("pinmove|-1");
+			if (SmallButton(T("Up"))) Act("pinmove|-1");
 		}
 		if (m->pin >= 0 && m->pin < nPinned - 1) {
 			SameLine();
-			if (SmallButton("Down")) Act("pinmove|1");
+			if (SmallButton(T("Down"))) Act("pinmove|1");
 		}
 		SameLine();
-		if (SmallButton("Rename")) {
+		if (SmallButton(T("Rename"))) {
 			g_dlg = {};
 			g_dlg.kind = Dialog::kRename;
 			strncpy_s(g_dlg.buf, m->alias.c_str(), _TRUNCATE);
 		}
 		SameLine();
-		if (SmallButton(m->hidden ? "Show in list again" : "Hide from list")) Act(std::format("hide|{}", m->hidden ? 0 : 1));
+		if (SmallButton(m->hidden ? T("Show in list again") : T("Hide from list"))) Act(std::format("hide|{}", m->hidden ? 0 : 1));
 		if (m->btn > 0) {
 			SameLine();
-			const char* bm = m->bmode == 's' ? "start myself" : m->bmode == 'n' ? "never press" : "press automatically";
-			if (SmallButton(std::format("Buttons ({}): {}", m->btn, bm).c_str())) Act(std::format("bmode|{}", m->bmode == 'a' ? 's' : m->bmode == 's' ? 'n' : 'a'));
+			const auto bm = m->bmode == 's' ? TF("Buttons ({0}): start myself", m->btn) : m->bmode == 'n' ? TF("Buttons ({0}): never press", m->btn) : TF("Buttons ({0}): press automatically", m->btn);
+			if (SmallButton(bm.c_str())) Act(std::format("bmode|{}", m->bmode == 'a' ? 's' : m->bmode == 's' ? 'n' : 'a'));
 		}
 		if (!g_pages.empty()) {
 			float x = 0;
@@ -817,9 +837,9 @@ namespace
 		const float infoH = GetTextLineHeightWithSpacing() * 3.0f;
 		BeginChild("##opts", ImVec2(0, -infoH));
 		if (!g_hasPage || g_busy)
-			TextDisabled("Loading ...");
+			TextDisabled("%s", T("Loading ..."));
 		else if (g_opts.empty())
-			TextDisabled(g_pageIdx < 0 && !g_pages.empty() ? "Pick a page above." : "No options on this page.");
+			TextDisabled("%s", g_pageIdx < 0 && !g_pages.empty() ? T("Pick a page above.") : T("No options on this page."));
 		else if (BeginTable("##grid", 2, ImGuiTableFlags_SizingStretchSame)) {
 			// SkyUI layout: option i is in row i / 2, column i % 2
 			for (int r = 0; r * 2 < static_cast<int>(g_opts.size()); ++r) {
@@ -839,7 +859,7 @@ namespace
 	void __stdcall Render()
 	{
 		if (!g_api.ok()) {
-			TextWrapped("This page needs MCM Replacer 1.0.5 or newer. MCM Replacer was not found, or it is too old.");
+			TextWrapped("%s", T("This page needs MCM Replacer 1.0.5 or newer. MCM Replacer was not found, or it is too old."));
 			return;
 		}
 		if (!g_opened) {
@@ -873,6 +893,11 @@ namespace
 
 	void OnSkseMessage(SKSE::MessagingInterface::Message* m)
 	{
+		if (m->type == SKSE::MessagingInterface::kPostLoad) {
+			g_pg = Polyglot::Get();  // optional: texts in the language picked for MCM Replacer (F1 > Polyglot)
+			logger::info("Polyglot: {}", g_pg ? "found" : "not installed (English)");
+			return;
+		}
 		if (m->type != SKSE::MessagingInterface::kDataLoaded) return;
 		FindApi();
 		logger::info("MCM Replacer interface: {}", g_api.ok() ? std::format("version {}", g_api.version()) : std::string("not found (MCM Replacer missing or older than 1.0.5)"));
@@ -881,7 +906,7 @@ namespace
 			return;
 		}
 		SKSEMenuFramework::SetSection("MCM Replacer");
-		SKSEMenuFramework::AddSectionItem("Mod settings", Render);
+		SKSEMenuFramework::AddSectionItem(T("Mod settings"), Render);  // fixed until the next start
 		SKSEMenuFramework::AddEvent(OnMenuEvent, 0.0f);
 		g_input = SKSEMenuFramework::AddInputEvent(OnInput);
 		logger::info("registered with SKSE Menu Framework");

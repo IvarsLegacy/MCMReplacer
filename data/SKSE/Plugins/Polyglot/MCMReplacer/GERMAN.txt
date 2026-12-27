@@ -99,3 +99,23 @@ Not now	Nicht jetzt
 Never ask	Nie fragen
 Select a mod	Wähle eine Mod
 Pick a mod on the left. Profiles are under "Profiles & Saving" at the top.	Wähle links eine Mod. Profile findest du oben unter „Profile & Speichern“.
+# SKSE Menu Framework Edition (MCMReplacerSMF.dll)
+Press them now? "Never ask": you start them yourself when you want.	Jetzt drücken? „Nie fragen“: Du startest sie selbst, wenn du willst.
+Press a new key ...	Drücke eine neue Taste ...
+Esc or the controller's Back button cancels.	Esc oder die Zurück-Taste des Controllers bricht ab.
+Unbind	Taste löschen
+Own name for this mod in the list (empty = its own name):	Eigener Name für diese Mod in der Liste (leer = ihr eigener Name):
+Search mods ...	Mods suchen ...
+Every setting you change here is saved right away and restored automatically after loading a save or in a new game. Saved: %d settings in %d mods. To leave out a single mod, untick "Restore on load" at the top of its page.	Jede Einstellung, die du hier änderst, wird sofort gespeichert und nach dem Laden eines Spielstands oder in einem neuen Spiel automatisch wiederhergestellt. Gespeichert: %d Einstellungen in %d Mods. Um eine einzelne Mod auszulassen, entferne oben auf ihrer Seite den Haken bei „Beim Laden wiederherstellen“.
+Loaded automatically in the background in a new game once character creation is done. The automatically saved settings are applied on top. Current: %s.	Wird in einem neuen Spiel nach der Charaktererstellung automatisch im Hintergrund geladen. Die automatisch gespeicherten Einstellungen kommen obendrauf. Aktuell: %s.
+none	keines
+These mods are no longer installed, but settings of them are still saved, so loading a save reports them as not found. Forget removes their saved settings%s. If you install the mod again later, set it up again.	Diese Mods sind nicht mehr installiert, ihre Einstellungen sind aber noch gespeichert. Deshalb meldet das Laden eines Spielstands sie als nicht gefunden. „Vergessen“ entfernt ihre gespeicherten Einstellungen%s. Installierst du die Mod später wieder, richte sie neu ein.
+(and their part of the start profile)	(und ihren Teil im Startprofil)
+Some mods only run after you press their start button once (e.g. Bathing in Skyrim). In a new game the menu looks for such buttons once character creation is done. Off: do nothing. Ask: show the list and ask once. Auto: press them right away.	Manche Mods laufen erst, nachdem du einmal ihre Start-Schaltfläche gedrückt hast (z. B. Bathing in Skyrim). In einem neuen Spiel sucht das Menü nach der Charaktererstellung nach solchen Schaltflächen. Aus: nichts tun. Fragen: die Liste zeigen und einmal fragen. Auto: sofort drücken.
+Pick a mod on the left.	Wähle links eine Mod.
+{0} setting saved	{0} Einstellung gespeichert
+Up	Hoch
+Down	Runter
+Loading ...	Wird geladen ...
+This page needs MCM Replacer 1.0.5 or newer. MCM Replacer was not found, or it is too old.	Diese Seite braucht MCM Replacer 1.0.5 oder neuer. MCM Replacer wurde nicht gefunden oder ist zu alt.
+Mod settings	Mod-Einstellungen

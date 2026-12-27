@@ -25,7 +25,8 @@ mod - there is no extra menu window. The pause menu's "Mod Configuration" stays 
 - Skyrim SE 1.5.97 or AE 1.6.x (main file, one file for both). For Skyrim 1.7.104 there is an untested beta file;
   it needs a version of SKSE Menu Framework that runs on 1.7.
 
-Prisma UI or Magelight UI is not needed.
+Prisma UI or Magelight UI is not needed. Optional: Polyglot - In-Game Translation Framework. With it, this menu shows
+the language picked for MCM Replacer in F1 > Polyglot (German included, switched live).
 
 ## With MCM Replacer
 
@@ -54,6 +55,8 @@ The look comes from SKSE Menu Framework and its themes.
 
 ## Changelog
 
+- 1.0.5: New: languages through Polyglot (optional): this menu follows the language picked for MCM Replacer in
+  F1 > Polyglot, German included. Without Polyglot nothing changes. Includes MCM Replacer 1.1.0.
 - 1.0.4: New: Profiles & Saving > Removed mods. Mods you uninstalled that still have saved settings are listed there
   with a Forget button; before, every load reported them as not found and they could not be cleared in the menu.
   Needs MCM Replacer 1.0.9 (included).
