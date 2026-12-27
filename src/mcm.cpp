@@ -1991,8 +1991,26 @@ namespace MCME::MCM
 				if (!v.empty() && v.back() == '\r') v.pop_back();
 				o << (v.empty() ? std::string(SharedLanguage::kEnglish) : SharedLanguage::Normalize(v)) << "\n";
 			}
-			std::filesystem::remove(old, ec);
-			logger::info("language: lang.txt moved to {}", SharedLanguage::SettingPath().string());
+			// lang.txt stays: with the shared system switched off it holds this menu's own choice again
+			logger::info("language: lang.txt taken over into {}", SharedLanguage::SettingPath().string());
+		}
+
+		// this menu's own choice while the shared system is OFF (MCMReplacer\lang.txt, as before 1.1.0; empty = English)
+		std::string OwnChoice()
+		{
+			std::string   v;
+			std::ifstream f(Store::Dir() / "lang.txt");
+			std::getline(f, v);
+			if (!v.empty() && v.back() == '\r') v.pop_back();
+			return v.empty() ? std::string(SharedLanguage::kEnglish) : SharedLanguage::Normalize(v);
+		}
+
+		void WriteFile(const std::filesystem::path& p, const std::string& v)
+		{
+			std::error_code ec;
+			std::filesystem::create_directories(p.parent_path(), ec);
+			std::ofstream f(p, std::ios::trunc);
+			f << v << "\n";
 		}
 
 		std::string GameLanguage()
@@ -2056,10 +2074,12 @@ namespace MCME::MCM
 	{
 		const auto list = Lang::List();
 		const auto setting = SharedLanguage::ReadSetting();
-		const auto eff = Lang::Effective(setting, list);
+		const bool off = setting == SharedLanguage::kOff;
+		const auto own = off ? Lang::OwnChoice() : setting;  // OFF: this menu alone, as before 1.1.0
+		const auto eff = Lang::Effective(own, list);
 		std::string j = "[";
 		for (size_t i = 0; i < list.size(); ++i) j += (i ? ",[" : "[") + Q(list[i].code) + "," + Q(list[i].shown) + "]";
-		View::Js(std::format("mcm.langs({}],{});", j, Q(setting)));
+		View::Js(std::format("mcm.langs({}],{},{});", j, Q(own), off ? "false" : "true"));
 		auto it = std::find_if(list.begin(), list.end(), [&](const Lang::Entry& e) { return e.code == eff; });
 		if (it == list.end() || (it->js.empty() && it->data.empty())) View::Js("mcm.useLang('','','');");
 		else if (!it->js.empty()) View::Js(std::format("mcm.useLang({},{},'');", Q(it->code), Q(it->js)));
@@ -2680,13 +2700,28 @@ namespace MCME::MCM
 		}
 		if (v == "lang") {  // AUTO, ENGLISH or a code
 			const auto setting = SharedLanguage::Normalize(p.size() > 1 ? p[1] : std::string());
-			{
-				std::error_code ec;
-				std::filesystem::create_directories(SharedLanguage::SettingPath().parent_path(), ec);
-				std::ofstream f(SharedLanguage::SettingPath(), std::ios::trunc);
-				f << setting << "\n";
+			if (SharedLanguage::ReadSetting() == SharedLanguage::kOff) {  // shared system off: only this menu
+				Lang::WriteFile(Store::Dir() / "lang.txt", setting == SharedLanguage::kEnglish ? std::string() : setting);
+				logger::info("language (this menu only): {}", setting);
+				SendLangs();
+				return;
 			}
+			Lang::WriteFile(SharedLanguage::SettingPath(), setting);
 			logger::info("language: {}", setting);
+			SendLangs();
+			Lang::Broadcast(setting, true);
+			return;
+		}
+		if (v == "langshared") {  // 1 = one language for all mods, 0 = off: every mod as before 1.1.0 (English + its own files)
+			const auto cur = SharedLanguage::ReadSetting();
+			std::string setting;
+			if (n(1)) setting = cur == SharedLanguage::kOff ? Lang::OwnChoice() : cur;
+			else {
+				if (cur != SharedLanguage::kOff) Lang::WriteFile(Store::Dir() / "lang.txt", cur == SharedLanguage::kEnglish ? std::string() : cur);
+				setting = SharedLanguage::kOff;
+			}
+			Lang::WriteFile(SharedLanguage::SettingPath(), setting);
+			logger::info("language: shared system {} ({})", n(1) ? "on" : "off", setting);
 			SendLangs();
 			Lang::Broadcast(setting, true);
 			return;

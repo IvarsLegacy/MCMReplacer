@@ -5,9 +5,11 @@
 //
 //   Setting file : <My Games>\Skyrim Special Edition\SKSE\Language.txt  (SKSE::log::log_directory())
 //                  one word: AUTO (default, also when missing), ENGLISH, GERMAN, FRENCH, ...  (case ignored)
+//                  or OFF: the player switched the shared system off - behave exactly as without it (your own
+//                  language choice, English as the default, external translation files as before)
 //                  only MCM Replacer writes it; readable at SKSEPluginLoad already
 //   Change event : SKSE messaging from plugin "MCMReplacer", type SharedLanguage::kMessageType ('LANG'),
-//                  data = the setting as a null-terminated UTF-8 string ("AUTO", "ENGLISH", "GERMAN", ...),
+//                  data = the setting as a null-terminated UTF-8 string ("AUTO", "ENGLISH", "OFF", "GERMAN", ...),
 //                  always on the main thread. Sent on a change, once at kDataLoaded, after every load / new game.
 //   Papyrus      : ModEvent "MCMR_LanguageChanged", strArg = the setting (on a change only)
 //
@@ -28,6 +30,7 @@ namespace SharedLanguage
 	inline constexpr const char*   kModEvent = "MCMR_LanguageChanged";
 	inline constexpr const char*   kAuto = "AUTO";
 	inline constexpr const char*   kEnglish = "ENGLISH";
+	inline constexpr const char*   kOff = "OFF";  // shared system switched off: ignore the setting, work as before
 
 	// upper case, spaces and a UTF-8 BOM trimmed; empty -> AUTO
 	inline std::string Normalize(std::string s)
@@ -48,7 +51,7 @@ namespace SharedLanguage
 		return d ? *d / "Language.txt" : std::filesystem::path("Language.txt");
 	}
 
-	// "AUTO" (also when the file is missing), "ENGLISH" or a language like "GERMAN"
+	// "AUTO" (also when the file is missing), "ENGLISH", "OFF" or a language like "GERMAN"
 	inline std::string ReadSetting()
 	{
 		std::ifstream f(SettingPath(), std::ios::binary);
