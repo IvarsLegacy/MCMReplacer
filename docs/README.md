@@ -78,14 +78,13 @@ name, e.g. `German.js`), set `name` to the text for its button (e.g. "Deutsch") 
 holds whole texts, `attrs` tooltips and the search field, `patterns` texts with numbers or names in them. A text missing
 from the file stays English. Made as its own small mod with your mod manager, a language stays when you update MCM Replacer.
 
-One language for several mods: the choice under Profiles & Saving > Language is shared. It is kept in
-`Documents\My Games\Skyrim Special Edition\SKSE\Language.txt` (AUTO, ENGLISH or a code like FRENCH), and mods that
-support it (e.g. Heartbound, Legende) switch at the same moment, without a restart. Automatic = the game's language.
-The buttons list every language that any of these mods has a file for (`Data\SKSE\Plugins\<Mod>\Translations\<LANG>.json`
-or `.txt`). This menu also reads `lang\<LANG>.json` / `.txt` (English -> translation, whole texts only). SkyUI's own MCM
-texts ($ keys) and voice files change only after a restart. For mod authors: the format, the setting and the SKSE message
-are described in `SharedLanguage.h` in the source (MIT, free to copy). `tools\check_translations.py` in the source checks
-that a translation keeps every placeholder.
+One language for several mods: with the free Polyglot translation framework installed (optional, its own mod), the
+Language page gets an "All mods" row. It switches this menu and every other mod that uses Polyglot (e.g. Heartbound,
+Legende) at the same moment, without a restart. F1 > Polyglot shows the same choice, there also for each mod on its
+own. German for this menu comes as a Polyglot file (`Data\SKSE\Plugins\Polyglot\MCMReplacer\GERMAN.txt`) and is used
+only when Polyglot is installed. A file of your own in the lang folder always wins over the Polyglot file. Without
+Polyglot everything works as in 1.0.9: the choice is kept in `MCMReplacer\lang.txt` and changes only this menu.
+`tools\check_translations.py` in the source checks that a translation keeps every placeholder.
 
 ## Install / uninstall
 
@@ -116,8 +115,9 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 
 ## Changelog
 
-- 1.1.0: New: one language for several mods - the Language choice is shared (Language.txt) and mods that support it
-  (Heartbound, Legende) switch with it at once; Automatic follows the game's language. Translations as .json/.txt too.
+- 1.1.0: New: works with the Polyglot translation framework (optional) - an "All mods" row on the Language page
+  switches this menu and every mod that uses Polyglot (Heartbound, Legende) at once, without a restart. New: German
+  (used with Polyglot). Without Polyglot nothing changes.
 - 1.0.9: New: language switch under Profiles & Saving > Language; a language is one small file in the lang folder.
   New: Profiles & Saving > Removed mods: uninstalled mods that still have saved settings, with a Forget button
   (see Translations). French translation by KolimaSky included.
