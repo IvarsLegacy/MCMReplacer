@@ -1891,7 +1891,7 @@ namespace MCME::MCM
 
 	// ---------- language: own files (lang\*.js, lang\<LANG>.json/.txt) and the In-Game Translation Framework ----------
 	// The choice lives in MCMReplacer\lang.txt (as in 1.0.9: empty = English). With the framework installed and on, it
-	// is the framework's setting for "MCMReplacer" too, so F1 > Translation Framework and this menu show the same.
+	// is the framework's setting for "MCMReplacer" too, so F1 > In-Game Translation Framework and this menu show the same.
 	// Order per spec: own/external file (lang\*) -> framework file -> English.
 	namespace Lang
 	{
@@ -2061,7 +2061,7 @@ namespace MCME::MCM
 			std::string l = g_tf->GetLanguage(kMod);
 			if (l != "ENGLISH" && l != "OFF" && (choice == "AUTO" || l == choice)) fwCode = l;
 		}
-		if (g_tf)  // F1 > Translation Framework tells why its choice does not show here
+		if (g_tf)  // F1 > In-Game Translation Framework tells why its choice does not show here
 			g_tf->SetExternalNote(kMod, use ? std::format("own file lang\\{} has priority", use->js.empty() ? use->data.filename().string() : use->js + ".js").c_str() : nullptr);
 		std::string j = "[";
 		for (size_t i = 0; i < list.size(); ++i) j += (i ? ",[" : "[") + Q(list[i].code) + "," + Q(list[i].shown) + "]";
@@ -2713,7 +2713,7 @@ namespace MCME::MCM
 			const auto code = Lang::Norm(p.size() > 1 ? p[1] : std::string());
 			Lang::WriteChoice(code);
 			logger::info("language: {}", code);
-			if (Lang::FwOn()) Lang::g_tf->SetLanguage(Lang::kMod, code.c_str());  // keeps F1 > Translation Framework in step
+			if (Lang::FwOn()) Lang::g_tf->SetLanguage(Lang::kMod, code.c_str());  // keeps F1 > In-Game Translation Framework in step
 			SendLangs();  // also when the framework's language did not change (own lang\*.js only)
 			return;
 		}

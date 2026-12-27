@@ -462,7 +462,7 @@
       '<div class="srow">' + [['AUTO', L('Automatic')], ['ENGLISH', 'English']].concat(lang.list).map(function (l) {
         return '<div class="btn nav' + (lang.setting === l[0] ? ' pri' : '') + '" data-p="lang" data-n="' + esc(l[0]) + '">' + esc(l[1]) + '</div>';
       }).join('') + '</div>' +
-      (lang.all ? pt('All mods that use the In-Game Translation Framework (F1 > Translation Framework, there also each mod on its own). ' +
+      (lang.all ? pt('All mods that use the In-Game Translation Framework (F1 > In-Game Translation Framework, there also each mod on its own). ' +
         'A translation a mod brings itself always wins. SkyUI MCM texts ($ keys) and plugin texts change only after a restart.') +
       '<div class="srow">' + [['AUTO', L('Automatic')], ['ENGLISH', 'English']].concat(lang.all.list).map(function (l) {
         return '<div class="btn nav' + (lang.all.setting === l[0] ? ' pri' : '') + '" data-p="langall" data-n="' + esc(l[0]) + '">' + esc(l[1]) + '</div>';
