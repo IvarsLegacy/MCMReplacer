@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 // MCM Replacer: drives the mods' own SKI_ConfigBase scripts (OpenConfig, SetPage, SelectOption, ...) from the
 // Prisma UI view. The scripts keep talking to "UI.*" for the SkyUI journal; hook.cpp watches those calls while the
 // view is open, so option updates, dialog data and message boxes end up here.
@@ -38,5 +38,6 @@ namespace MCME
 		void StartDump(const std::string& profile);
 		void StartProfileLoad(const std::string& profile);
 		void SendProfiles();
+		void LanguageInit(bool firstTime);      // kDataLoaded (true) / after a load or new game: tell the other plugins the language
 	}
 }

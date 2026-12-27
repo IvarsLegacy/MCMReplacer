@@ -96,12 +96,17 @@ namespace
 			MCME::View::Init();
 			MCME::Journal::Init();
 			MCME::MCM::InitEvents();
+			MCME::MCM::LanguageInit(true);
+			break;
+		case SKSE::MessagingInterface::kPostLoadGame:
+			MCME::MCM::LanguageInit(false);
 			break;
 		case SKSE::MessagingInterface::kPreLoadGame:
 		case SKSE::MessagingInterface::kNewGame:
 			if (MCME::View::IsOpen()) MCME::View::Hide();
 			// drops every queued call; restore (saved game) or start profile (new game) runs after SKICP_configManagerReady
 			MCME::MCM::OnGameLoading(m->type == SKSE::MessagingInterface::kNewGame);
+			if (m->type == SKSE::MessagingInterface::kNewGame) MCME::MCM::LanguageInit(false);
 			break;
 		default:
 			break;

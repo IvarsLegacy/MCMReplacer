@@ -194,8 +194,9 @@
       var tn = c[j].lastChild; if (tn && tn.nodeType === 3 && tn.nodeValue.trim()) fixed.push([tn, 'nodeValue', tn.nodeValue]);
     }
   })();
-  var lang = { list: [], cur: '', seq: 0 };
-  function setLang(n) {
+  // lang.setting: AUTO, ENGLISH or a code (the one setting all mods share); lang.cur: the language this page shows
+  var lang = { list: [], setting: 'AUTO', cur: '', seq: 0 };
+  function setLang(n, js, json) {
     lang.cur = n || '';
     var seq = ++lang.seq, old = document.getElementById('langjs');
     if (old) old.parentNode.removeChild(old);
@@ -206,9 +207,10 @@
       redrawAll();
     }
     if (!lang.cur) { apply(null); return; }
+    if (!js) { var t = null; try { t = JSON.parse(json || '{}'); } catch (e) {} apply(t ? { exact: t } : null); return; }
     window.MCM_LANG = undefined;
     var sc = document.createElement('script');
-    sc.id = 'langjs'; sc.src = 'lang/' + encodeURIComponent(lang.cur) + '.js';
+    sc.id = 'langjs'; sc.src = 'lang/' + encodeURIComponent(js) + '.js';
     sc.onload = function () { apply(window.MCM_LANG); };
     sc.onerror = function () { apply(null); };
     document.head.appendChild(sc);
@@ -456,8 +458,10 @@
       '<div class="srow">' + [['o', 'Off'], ['q', 'Ask'], ['a', 'Auto']].map(function (m) {
         return bt(prof.smode === m[0] ? ' pri' : '', 'data-p="smode" data-n="' + m[0] + '"', m[1]);
       }).join('') + bt('', 'data-p="scan"', 'Find start buttons now') + '</div>' +
-      ph('Language') + '<div class="srow">' + [['', 'English']].concat(lang.list).map(function (l) {
-        return '<div class="btn nav' + (lang.cur === l[0] ? ' pri' : '') + '" data-p="lang" data-n="' + esc(l[0]) + '">' + esc(l[1]) + '</div>';
+      ph('Language') + pt('One setting for this menu and every mod that supports it (e.g. Heartbound, Legende): they switch right away. ' +
+        'MCM texts from SkyUI ($ keys) and voice files change only after a restart. Automatic: the game\'s language.') +
+      '<div class="srow">' + [['AUTO', L('Automatic')], ['ENGLISH', 'English']].concat(lang.list).map(function (l) {
+        return '<div class="btn nav' + (lang.setting === l[0] ? ' pri' : '') + '" data-p="lang" data-n="' + esc(l[0]) + '">' + esc(l[1]) + '</div>';
       }).join('') + '</div>' +
       ph('Look') + pt('Pick a look for this menu. More looks can be added as .css files in Data\\PrismaUI\\views\\MCMReplacer\\themes (see the README).') +
       '<div class="srow">' + ['Default'].concat(theme.list).map(function (n) {
@@ -493,7 +497,7 @@
     else if (p === 'smode') act('startmode|' + n);
     else if (p === 'scan') act('startscan');
     else if (p === 'textsize') { setTextSize(n); act('textsize|' + textSize); drawProfiles(); }
-    else if (p === 'lang') { setLang(n || ''); act('lang|' + (n || '')); }
+    else if (p === 'lang') { lang.setting = n || 'AUTO'; drawProfiles(); act('lang|' + lang.setting); }
     else if (p === 'theme') { setTheme(n === 'Default' ? '' : n); act('theme|' + (n === 'Default' ? '' : n)); drawProfiles(); }
     else if (p === 'forgetgone') { var g = (prof.gone || [])[n]; if (g) confirmDlg(L('Forget the saved settings of "' + tr(g[0]) + '"?\nThis cannot be undone.'), L('Forget'), function () { act('forgetgone|' + n); }); }
     else if (p === 'del') confirmDlg(L('Delete profile "' + n + '"?'), L('Delete'), function () { act('profdel|' + n); });
@@ -892,7 +896,8 @@
     saved: function (id, n) { var m = state.mods[id]; if (!m) return; var had = m.saved > 0; m.saved = n; if (id === state.cur) drawModbar(); if (!had && n > 0) drawMods(); },
     modState: function (id, n, excl) { var m = state.mods[id]; if (!m) return; m.saved = n; m.excl = excl; if (id === state.cur) drawModbar(); drawMods(); },
     textsize: function (v) { setTextSize(v); drawProfiles(); },
-    langs: function (list, cur) { lang.list = list || []; var c = lang.list.some(function (l) { return l[0] === cur; }) ? cur : ''; if (c !== lang.cur || (c && !LANG)) setLang(c); else drawProfiles(); },
+    langs: function (list, setting) { lang.list = list || []; lang.setting = setting || 'AUTO'; drawProfiles(); },
+    useLang: function (code, js, json) { setLang(code, js, json); },
     themes: function (list, cur) { theme.list = list || []; setTheme(theme.list.indexOf(cur) >= 0 ? cur : ''); drawProfiles(); },
     profiles: function (list, mods, n, start, smode, gone) { prof.list = list; prof.mods = mods; prof.n = n; prof.start = start || ''; prof.smode = smode || 'q'; prof.gone = gone || []; drawProfiles(); },
     startOffer: function (list) { startOffer(list); },

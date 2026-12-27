@@ -6,6 +6,8 @@
 #include "store.h"
 #include "view.h"
 #include "hook.h"
+#include "SharedLanguage.h"
+#include <sstream>
 
 namespace MCME::MCM
 {
@@ -1887,34 +1889,186 @@ namespace MCME::MCM
 		g_helperMenus[{ config, id }] = std::move(options);
 	}
 
-	// ---------- language: lang/*.js next to the view (each sets window.MCM_LANG), the choice in lang.txt ----------
-	// The button shows the file's  name: "..."  (e.g. "Français"), else the file name; file names stay plain ASCII
-	// because zip tools mangle other characters.
+	// ---------- language: one setting for every mod (SharedLanguage.h, Skyrim-Slot\Gemeinsame-Uebersetzung.md) ----------
+	// The setting (AUTO, ENGLISH or a code like FRENCH) is <SKSE log dir>\Language.txt; MCM Replacer writes it and tells the
+	// other plugins by SKSE message 'LANG' (and ModEvent MCMR_LanguageChanged). This page's own texts: lang\<Name>.js
+	// (exact/attrs/patterns; French.js = FRENCH) or lang\<CODE>.json / .txt (English -> translation, exact texts only).
+	// The buttons list every language any mod has a file for in Data\SKSE\Plugins\*\Translations\.
+	namespace Lang
+	{
+		constexpr const char* kViewDir = "Data/PrismaUI/views/MCMReplacer/lang";
+
+		std::string Upper(std::string s)
+		{
+			std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+			return s;
+		}
+
+		// "_name" of a .json (  "_name": "Français"  ) or .txt (  _name<TAB>Français  ), "" if none
+		std::string ShownName(const std::filesystem::path& f, bool js)
+		{
+			std::string   head(4096, '\0');
+			std::ifstream in(f, std::ios::binary);
+			in.read(head.data(), head.size());
+			head.resize(static_cast<size_t>(in.gcount()));
+			if (head.size() >= 2 && static_cast<unsigned char>(head[0]) == 0xFF && static_cast<unsigned char>(head[1]) == 0xFE) {  // UTF-16 .txt
+				std::wstring w(reinterpret_cast<const wchar_t*>(head.data() + 2), (head.size() - 2) / 2);
+				head = SKSE::stl::utf16_to_utf8(w).value_or("");
+			}
+			const char* key = js ? "name:" : "_name";
+			auto        k = head.find(key);
+			if (k == std::string::npos) return {};
+			const auto eol = head.find('\n', k);
+			auto       line = head.substr(k + std::strlen(key), eol == std::string::npos ? std::string::npos : eol - k - std::strlen(key));
+			if (auto t = line.find('\t'); !js && t != std::string::npos && line.find('"') == std::string::npos) {
+				line = line.substr(t + 1);
+				while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+				return line.size() < 40 ? line : std::string();
+			}
+			auto q1 = line.find('"');
+			if (js || line.find(':') != std::string::npos) {
+				if (!js) q1 = line.find('"', line.find(':'));
+				auto q2 = q1 == std::string::npos ? q1 : line.find('"', q1 + 1);
+				if (q2 != std::string::npos && q2 - q1 > 1 && q2 - q1 < 40) return line.substr(q1 + 1, q2 - q1 - 1);
+			}
+			return {};
+		}
+
+		struct Entry
+		{
+			std::string code, shown;
+			std::string js;   // own lang\<js>.js
+			std::filesystem::path data;  // own lang\<CODE>.json / .txt
+		};
+
+		std::vector<Entry> List()
+		{
+			std::map<std::string, Entry> m;
+			auto add = [&](const std::filesystem::path& f, bool own) {
+				const auto ext = Upper(SKSE::stl::utf16_to_utf8(f.extension().wstring()).value_or(""));
+				if (ext != ".JS" && ext != ".JSON" && ext != ".TXT") return;
+				const auto stem = SKSE::stl::utf16_to_utf8(f.stem().wstring()).value_or("");
+				const auto code = Upper(stem);
+				if (code.empty() || code == "ENGLISH" || code == "LANGUAGE" || (ext == ".JS" && !own)) return;
+				auto& e = m[code];
+				e.code = code;
+				if (own && ext == ".JS") e.js = stem;
+				else if (own && (e.data.empty() || ext == ".TXT")) e.data = f;  // .txt wins over .json
+				if (e.shown.empty()) e.shown = ShownName(f, ext == ".JS");
+			};
+			std::error_code ec;
+			for (auto& e : std::filesystem::directory_iterator(kViewDir, ec))
+				if (e.is_regular_file()) add(e.path(), true);
+			for (auto& d : std::filesystem::directory_iterator("Data/SKSE/Plugins", ec)) {
+				if (!d.is_directory()) continue;
+				std::error_code ec2;
+				for (auto& e : std::filesystem::directory_iterator(d.path() / "Translations", ec2))
+					if (e.is_regular_file()) add(e.path(), false);
+			}
+			std::vector<Entry> v;
+			for (auto& [k, e] : m) {
+				if (e.shown.empty()) e.shown = e.code.substr(0, 1) + [&] { auto t = e.code.substr(1); std::transform(t.begin(), t.end(), t.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); }); return t; }();
+				v.push_back(std::move(e));
+			}
+			std::sort(v.begin(), v.end(), [](const Entry& a, const Entry& b) { return _stricmp(a.shown.c_str(), b.shown.c_str()) < 0; });
+			return v;
+		}
+
+		// the old MCMReplacer\lang.txt ("French") becomes Language.txt ("FRENCH") once
+		void Migrate()
+		{
+			std::error_code ec;
+			const auto      old = Store::Dir() / "lang.txt";
+			if (!std::filesystem::exists(old, ec)) return;
+			std::string   v;
+			{
+				std::ifstream f(old);
+				std::getline(f, v);
+			}
+			if (!std::filesystem::exists(SharedLanguage::SettingPath(), ec)) {
+				std::ofstream o(SharedLanguage::SettingPath(), std::ios::trunc);
+				o << (v.empty() || v == "\r" ? std::string(SharedLanguage::kAuto) : SharedLanguage::Normalize(v)) << "\n";
+			}
+			std::filesystem::remove(old, ec);
+			logger::info("language: lang.txt moved to {}", SharedLanguage::SettingPath().string());
+		}
+
+		std::string GameLanguage()
+		{
+			if (auto ini = RE::INISettingCollection::GetSingleton())
+				if (auto st = ini->GetSetting("sLanguage:General"); st && st->GetType() == RE::Setting::Type::kString && st->GetString())
+					return SharedLanguage::Normalize(st->GetString());
+			return SharedLanguage::kEnglish;
+		}
+
+		// the language this page shows: a fixed setting, else (AUTO) the game's language if this page has a file for it
+		std::string Effective(const std::string& setting, const std::vector<Entry>& list)
+		{
+			auto has = [&](const std::string& c) { return std::any_of(list.begin(), list.end(), [&](const Entry& e) { return e.code == c && (!e.js.empty() || !e.data.empty()); }); };
+			if (setting != SharedLanguage::kAuto) return setting;
+			const auto g = GameLanguage();
+			return has(g) ? g : std::string(SharedLanguage::kEnglish);
+		}
+
+		// .json as it is; .txt (English<TAB>translation, UTF-8 or UTF-16 with BOM, \n = line break) as a JSON object
+		std::string TableJson(const std::filesystem::path& f)
+		{
+			std::ifstream in(f, std::ios::binary);
+			std::string   raw((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+			if (raw.size() >= 2 && static_cast<unsigned char>(raw[0]) == 0xFF && static_cast<unsigned char>(raw[1]) == 0xFE) {
+				std::wstring w(reinterpret_cast<const wchar_t*>(raw.data() + 2), (raw.size() - 2) / 2);
+				raw = SKSE::stl::utf16_to_utf8(w).value_or("");
+			} else if (raw.size() >= 3 && static_cast<unsigned char>(raw[0]) == 0xEF && static_cast<unsigned char>(raw[1]) == 0xBB && static_cast<unsigned char>(raw[2]) == 0xBF)
+				raw.erase(0, 3);
+			if (Upper(SKSE::stl::utf16_to_utf8(f.extension().wstring()).value_or("")) == ".JSON") return raw;
+			auto unesc = [](std::string t) {
+				for (size_t k; (k = t.find("\\n")) != std::string::npos;) t.replace(k, 2, "\n");
+				return t;
+			};
+			std::string j = "{", line;
+			std::istringstream ss(raw);
+			bool first = true;
+			while (std::getline(ss, line)) {
+				if (!line.empty() && line.back() == '\r') line.pop_back();
+				const auto t = line.find('\t');
+				if (line.empty() || line[0] == '#' || t == std::string::npos) continue;
+				j += (first ? "" : ",") + Q(unesc(line.substr(0, t))) + ":" + Q(unesc(line.substr(t + 1)));
+				first = false;
+			}
+			return j + "}";
+		}
+
+		void Broadcast(const std::string& setting, bool modEvent)
+		{
+			std::string data = setting;
+			SKSE::GetMessagingInterface()->Dispatch(SharedLanguage::kMessageType, data.data(), static_cast<std::uint32_t>(data.size() + 1), nullptr);
+			if (modEvent) {
+				SKSE::ModCallbackEvent ev{ RE::BSFixedString(SharedLanguage::kModEvent), RE::BSFixedString(setting.c_str()), 0.0f, nullptr };
+				SKSE::GetModCallbackEventSource()->SendEvent(&ev);
+			}
+			logger::info("language: told the other plugins '{}'", setting);
+		}
+	}
+
 	void SendLangs()
 	{
-		std::vector<std::pair<std::string, std::string>> list;  // file stem, shown name
-		std::error_code                                  ec;
-		for (auto& e : std::filesystem::directory_iterator("Data/PrismaUI/views/MCMReplacer/lang", ec)) {
-			if (!e.is_regular_file() || e.path().extension() != L".js") continue;
-			auto stem = SKSE::stl::utf16_to_utf8(e.path().stem().wstring());
-			if (!stem || stem->empty()) continue;
-			std::string   shown = *stem, head(2048, '\0');
-			std::ifstream lf(e.path(), std::ios::binary);
-			lf.read(head.data(), head.size());
-			head.resize(static_cast<size_t>(lf.gcount()));
-			if (auto k = head.find("name:"); k != std::string::npos) {
-				auto q1 = head.find('"', k), q2 = q1 == std::string::npos ? q1 : head.find('"', q1 + 1);
-				if (q2 != std::string::npos && q2 - q1 > 1 && q2 - q1 < 40 && head.find('\n', k) > q2) shown = head.substr(q1 + 1, q2 - q1 - 1);
-			}
-			list.emplace_back(*stem, shown);
-		}
-		std::sort(list.begin(), list.end(), [](const auto& a, const auto& b) { return _stricmp(a.second.c_str(), b.second.c_str()) < 0; });
-		std::string   cur;
-		std::ifstream f(Store::Dir() / "lang.txt");
-		if (std::getline(f, cur) && !cur.empty() && cur.back() == '\r') cur.pop_back();
+		const auto list = Lang::List();
+		const auto setting = SharedLanguage::ReadSetting();
+		const auto eff = Lang::Effective(setting, list);
 		std::string j = "[";
-		for (size_t i = 0; i < list.size(); ++i) j += (i ? ",[" : "[") + Q(list[i].first) + "," + Q(list[i].second) + "]";
-		View::Js(std::format("mcm.langs({}],{});", j, Q(cur)));
+		for (size_t i = 0; i < list.size(); ++i) j += (i ? ",[" : "[") + Q(list[i].code) + "," + Q(list[i].shown) + "]";
+		View::Js(std::format("mcm.langs({}],{});", j, Q(setting)));
+		auto it = std::find_if(list.begin(), list.end(), [&](const Lang::Entry& e) { return e.code == eff; });
+		if (it == list.end() || (it->js.empty() && it->data.empty())) View::Js("mcm.useLang('','','');");
+		else if (!it->js.empty()) View::Js(std::format("mcm.useLang({},{},'');", Q(it->code), Q(it->js)));
+		else View::Js(std::format("mcm.useLang({},'',{});", Q(it->code), Q(Lang::TableJson(it->data))));
+	}
+
+	// kDataLoaded / after a load or new game: move an old lang.txt, tell the other plugins the setting
+	void LanguageInit(bool firstTime)
+	{
+		if (firstTime) Lang::Migrate();
+		Lang::Broadcast(SharedLanguage::ReadSetting(), false);
 	}
 
 	void SendThemes()
@@ -2522,12 +2676,17 @@ namespace MCME::MCM
 			SetTheme(p.size() > 1 ? p[1] : std::string());
 			return;
 		}
-		if (v == "lang") {
-			std::error_code ec;
-			std::filesystem::create_directories(Store::Dir(), ec);
-			std::ofstream f(Store::Dir() / "lang.txt", std::ios::trunc);
-			f << (p.size() > 1 ? p[1] : std::string()) << "\n";
-			logger::info("language: {}", p.size() > 1 && !p[1].empty() ? p[1] : "English");
+		if (v == "lang") {  // AUTO, ENGLISH or a code
+			const auto setting = SharedLanguage::Normalize(p.size() > 1 ? p[1] : std::string());
+			{
+				std::error_code ec;
+				std::filesystem::create_directories(SharedLanguage::SettingPath().parent_path(), ec);
+				std::ofstream f(SharedLanguage::SettingPath(), std::ios::trunc);
+				f << setting << "\n";
+			}
+			logger::info("language: {}", setting);
+			SendLangs();
+			Lang::Broadcast(setting, true);
 			return;
 		}
 		if (v == "startscan") {
