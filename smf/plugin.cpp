@@ -53,12 +53,28 @@ namespace
 	}
 
 	// ---------- own texts: Polyglot (optional), same language row and file as MCM Replacer ("MCMReplacer") ----------
+	// The SKSE Menu Framework font has no typographic quotes (U+201A, U+2018/2019, U+201C/201D/201E): they show as "?".
+	// Replaced by plain quotes (the GERMAN.txt is shared with the Prisma UI page, which shows them fine).
+	void PlainQuotes(std::string& s)
+	{
+		for (size_t p = 0; (p = s.find("\xE2\x80", p)) != std::string::npos;) {
+			const unsigned char k = p + 2 < s.size() ? static_cast<unsigned char>(s[p + 2]) : 0;
+			if (k == 0x9C || k == 0x9D || k == 0x9E) s.replace(p, 3, "\"");
+			else if (k == 0x98 || k == 0x99 || k == 0x9A) s.replace(p, 3, "'");
+			else p += 3;
+		}
+	}
 	Polyglot::IV1* g_pg = nullptr;
 	const char*    T(const char* en)
 	{
 		if (!g_pg) return en;
 		auto r = g_pg->Translate("MCMReplacer", en);
-		return r && *r ? r : en;
+		if (!r || !*r) return en;
+		if (!std::strstr(r, "\xE2\x80")) return r;
+		static std::unordered_map<std::string, std::string> cache;  // node-based: c_str() stays valid
+		auto [it, added] = cache.try_emplace(r, r);
+		if (added) PlainQuotes(it->second);
+		return it->second.c_str();
 	}
 	template <class... A>
 	std::string TF(const char* en, A&&... a)
@@ -91,6 +107,7 @@ namespace
 				for (size_t p; (p = o.find(a)) != std::string::npos;) o.replace(p, std::strlen(a), b);
 			s = o;
 		}
+		PlainQuotes(s);
 		return s;
 	}
 	std::string Tr(const std::string& raw)  // like the page's tr(): no tags, "$Some_Key" -> "Some Key"
