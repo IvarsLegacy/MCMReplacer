@@ -6,7 +6,7 @@
 #include "store.h"
 #include "view.h"
 #include "hook.h"
-#include "SharedLanguage.h"
+#include "TranslationFrameworkAPI.h"
 #include <sstream>
 
 namespace MCME::MCM
@@ -1889,20 +1889,28 @@ namespace MCME::MCM
 		g_helperMenus[{ config, id }] = std::move(options);
 	}
 
-	// ---------- language: one setting for every mod (SharedLanguage.h, Skyrim-Slot\Gemeinsame-Uebersetzung.md) ----------
-	// The setting (AUTO, ENGLISH or a code like FRENCH) is <SKSE log dir>\Language.txt; MCM Replacer writes it and tells the
-	// other plugins by SKSE message 'LANG' (and ModEvent MCMR_LanguageChanged). This page's own texts: lang\<Name>.js
-	// (exact/attrs/patterns; French.js = FRENCH) or lang\<CODE>.json / .txt (English -> translation, exact texts only).
-	// The buttons list every language any mod has a file for in Data\SKSE\Plugins\*\Translations\.
+	// ---------- language: own files (lang\*.js, lang\<LANG>.json/.txt) and the In-Game Translation Framework ----------
+	// The choice lives in MCMReplacer\lang.txt (as in 1.0.9: empty = English). With the framework installed and on, it
+	// is the framework's setting for "MCMReplacer" too, so F1 > Translation Framework and this menu show the same.
+	// Order per spec: own/external file (lang\*) -> framework file -> English.
 	namespace Lang
 	{
 		constexpr const char* kViewDir = "Data/PrismaUI/views/MCMReplacer/lang";
+		constexpr const char* kMod = "MCMReplacer";
+		TranslationFramework::IV1* g_tf = nullptr;
 
 		std::string Upper(std::string s)
 		{
 			std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
 			return s;
 		}
+		std::string Norm(std::string s)  // upper case, trimmed; "" -> ENGLISH (1.0.9: empty lang.txt = English)
+		{
+			while (!s.empty() && (s.back() == '\r' || s.back() == ' ' || s.back() == '\n')) s.pop_back();
+			s = Upper(s);
+			return s.empty() ? std::string("ENGLISH") : s;
+		}
+		bool FwOn() { return g_tf && g_tf->IsEnabled(); }
 
 		// "_name" of a .json (  "_name": "Français"  ) or .txt (  _name<TAB>Français  ), "" if none
 		std::string ShownName(const std::filesystem::path& f, bool js)
@@ -1937,97 +1945,77 @@ namespace MCME::MCM
 		struct Entry
 		{
 			std::string code, shown;
-			std::string js;   // own lang\<js>.js
+			std::string js;              // own lang\<js>.js
 			std::filesystem::path data;  // own lang\<CODE>.json / .txt
+			bool fw = false;             // the framework has a file for it
 		};
+
+		std::string Pretty(const std::string& code)
+		{
+			auto t = code.substr(1);
+			std::transform(t.begin(), t.end(), t.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+			return code.substr(0, 1) + t;
+		}
 
 		std::vector<Entry> List()
 		{
 			std::map<std::string, Entry> m;
-			auto add = [&](const std::filesystem::path& f, bool own) {
-				const auto ext = Upper(SKSE::stl::utf16_to_utf8(f.extension().wstring()).value_or(""));
-				if (ext != ".JS" && ext != ".JSON" && ext != ".TXT") return;
-				const auto stem = SKSE::stl::utf16_to_utf8(f.stem().wstring()).value_or("");
+			std::error_code              ec;
+			for (auto& f : std::filesystem::directory_iterator(kViewDir, ec)) {
+				if (!f.is_regular_file()) continue;
+				const auto ext = Upper(SKSE::stl::utf16_to_utf8(f.path().extension().wstring()).value_or(""));
+				if (ext != ".JS" && ext != ".JSON" && ext != ".TXT") continue;
+				const auto stem = SKSE::stl::utf16_to_utf8(f.path().stem().wstring()).value_or("");
 				const auto code = Upper(stem);
-				if (code.empty() || code == "ENGLISH" || code == "LANGUAGE" || (ext == ".JS" && !own)) return;
+				if (code.empty() || code == "ENGLISH" || code == "AUTO") continue;
 				auto& e = m[code];
 				e.code = code;
-				if (own && ext == ".JS") e.js = stem;
-				else if (own && (e.data.empty() || ext == ".TXT")) e.data = f;  // .txt wins over .json
-				if (e.shown.empty()) e.shown = ShownName(f, ext == ".JS");
-			};
-			std::error_code ec;
-			for (auto& e : std::filesystem::directory_iterator(kViewDir, ec))
-				if (e.is_regular_file()) add(e.path(), true);
-			for (auto& d : std::filesystem::directory_iterator("Data/SKSE/Plugins", ec)) {
-				if (!d.is_directory()) continue;
-				std::error_code ec2;
-				for (auto& e : std::filesystem::directory_iterator(d.path() / "Translations", ec2))
-					if (e.is_regular_file()) add(e.path(), false);
+				if (ext == ".JS") e.js = stem;
+				else if (e.data.empty() || ext == ".TXT") e.data = f.path();  // .txt wins over .json
+				if (e.shown.empty()) e.shown = ShownName(f.path(), ext == ".JS");
 			}
+			if (g_tf)
+				g_tf->GetAvailable(kMod, [](const char* code, const char* name, void* u) {
+					auto& e = (*static_cast<std::map<std::string, Entry>*>(u))[code];
+					e.code = code;
+					e.fw = true;
+					if (e.shown.empty()) e.shown = name;
+				}, &m);
 			std::vector<Entry> v;
 			for (auto& [k, e] : m) {
-				if (e.shown.empty()) e.shown = e.code.substr(0, 1) + [&] { auto t = e.code.substr(1); std::transform(t.begin(), t.end(), t.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); }); return t; }();
+				if (e.shown.empty()) e.shown = Pretty(e.code);
 				v.push_back(std::move(e));
 			}
 			std::sort(v.begin(), v.end(), [](const Entry& a, const Entry& b) { return _stricmp(a.shown.c_str(), b.shown.c_str()) < 0; });
 			return v;
 		}
 
-		// the old MCMReplacer\lang.txt ("French") becomes Language.txt ("FRENCH") once
-		void Migrate()
-		{
-			std::error_code ec;
-			const auto      old = Store::Dir() / "lang.txt";
-			if (!std::filesystem::exists(old, ec)) return;
-			std::string   v;
-			{
-				std::ifstream f(old);
-				std::getline(f, v);
-			}
-			if (!std::filesystem::exists(SharedLanguage::SettingPath(), ec)) {
-				std::ofstream o(SharedLanguage::SettingPath(), std::ios::trunc);
-				// an empty lang.txt means the player pressed English: keep English (AUTO could switch to the game's language)
-				if (!v.empty() && v.back() == '\r') v.pop_back();
-				o << (v.empty() ? std::string(SharedLanguage::kEnglish) : SharedLanguage::Normalize(v)) << "\n";
-			}
-			// lang.txt stays: with the shared system switched off it holds this menu's own choice again
-			logger::info("language: lang.txt taken over into {}", SharedLanguage::SettingPath().string());
-		}
-
-		// this menu's own choice while the shared system is OFF (MCMReplacer\lang.txt, as before 1.1.0; empty = English)
-		std::string OwnChoice()
+		std::string Choice()  // AUTO, ENGLISH or a code
 		{
 			std::string   v;
 			std::ifstream f(Store::Dir() / "lang.txt");
 			std::getline(f, v);
-			if (!v.empty() && v.back() == '\r') v.pop_back();
-			return v.empty() ? std::string(SharedLanguage::kEnglish) : SharedLanguage::Normalize(v);
+			return Norm(v);
 		}
-
-		void WriteFile(const std::filesystem::path& p, const std::string& v)
+		bool HasChoice()
 		{
 			std::error_code ec;
-			std::filesystem::create_directories(p.parent_path(), ec);
-			std::ofstream f(p, std::ios::trunc);
-			f << v << "\n";
+			return std::filesystem::exists(Store::Dir() / "lang.txt", ec);
+		}
+		void WriteChoice(const std::string& code)
+		{
+			std::error_code ec;
+			std::filesystem::create_directories(Store::Dir(), ec);
+			std::ofstream f(Store::Dir() / "lang.txt", std::ios::trunc);
+			f << (code == "ENGLISH" ? std::string() : code) << "\n";  // empty = English, readable by 1.0.9
 		}
 
 		std::string GameLanguage()
 		{
 			if (auto ini = RE::INISettingCollection::GetSingleton())
 				if (auto st = ini->GetSetting("sLanguage:General"); st && st->GetType() == RE::Setting::Type::kString && st->GetString())
-					return SharedLanguage::Normalize(st->GetString());
-			return SharedLanguage::kEnglish;
-		}
-
-		// the language this page shows: a fixed setting, else (AUTO) the game's language if this page has a file for it
-		std::string Effective(const std::string& setting, const std::vector<Entry>& list)
-		{
-			auto has = [&](const std::string& c) { return std::any_of(list.begin(), list.end(), [&](const Entry& e) { return e.code == c && (!e.js.empty() || !e.data.empty()); }); };
-			if (setting != SharedLanguage::kAuto) return setting;
-			const auto g = GameLanguage();
-			return has(g) ? g : std::string(SharedLanguage::kEnglish);
+					return Norm(st->GetString());
+			return "ENGLISH";
 		}
 
 		// .json as it is; .txt (English<TAB>translation, UTF-8 or UTF-16 with BOM, \n = line break) as a JSON object
@@ -2057,40 +2045,63 @@ namespace MCME::MCM
 			}
 			return j + "}";
 		}
-
-		void Broadcast(const std::string& setting, bool modEvent)
-		{
-			std::string data = setting;
-			SKSE::GetMessagingInterface()->Dispatch(SharedLanguage::kMessageType, data.data(), static_cast<std::uint32_t>(data.size() + 1), nullptr);
-			if (modEvent) {
-				SKSE::ModCallbackEvent ev{ RE::BSFixedString(SharedLanguage::kModEvent), RE::BSFixedString(setting.c_str()), 0.0f, nullptr };
-				SKSE::GetModCallbackEventSource()->SendEvent(&ev);
-			}
-			logger::info("language: told the other plugins '{}'", setting);
-		}
 	}
 
 	void SendLangs()
 	{
-		const auto list = Lang::List();
-		const auto setting = SharedLanguage::ReadSetting();
-		const bool off = setting == SharedLanguage::kOff;
-		const auto own = off ? Lang::OwnChoice() : setting;  // OFF: this menu alone, as before 1.1.0
-		const auto eff = Lang::Effective(own, list);
+		using namespace Lang;
+		const auto list = List();
+		const auto choice = Choice();
+		auto own = [&](const std::string& c) { auto it = std::find_if(list.begin(), list.end(), [&](const Entry& e) { return e.code == c; }); return it != list.end() && (!it->js.empty() || !it->data.empty()) ? &*it : nullptr; };
+		const Entry* use = nullptr;  // own/external file
+		std::string  fwCode;         // else the framework's table
+		const auto   want = choice == "AUTO" ? GameLanguage() : choice;
+		if (want != "ENGLISH") use = own(want);
+		if (!use && FwOn()) {
+			std::string l = g_tf->GetLanguage(kMod);
+			if (l != "ENGLISH" && l != "OFF" && (choice == "AUTO" || l == choice)) fwCode = l;
+		}
+		if (g_tf)  // F1 > Translation Framework tells why its choice does not show here
+			g_tf->SetExternalNote(kMod, use ? std::format("own file lang\\{} has priority", use->js.empty() ? use->data.filename().string() : use->js + ".js").c_str() : nullptr);
 		std::string j = "[";
 		for (size_t i = 0; i < list.size(); ++i) j += (i ? ",[" : "[") + Q(list[i].code) + "," + Q(list[i].shown) + "]";
-		View::Js(std::format("mcm.langs({}],{},{});", j, Q(own), off ? "false" : "true"));
-		auto it = std::find_if(list.begin(), list.end(), [&](const Lang::Entry& e) { return e.code == eff; });
-		if (it == list.end() || (it->js.empty() && it->data.empty())) View::Js("mcm.useLang('','','');");
-		else if (!it->js.empty()) View::Js(std::format("mcm.useLang({},{},'');", Q(it->code), Q(it->js)));
-		else View::Js(std::format("mcm.useLang({},'',{});", Q(it->code), Q(Lang::TableJson(it->data))));
+		std::string all = "null";  // "All mods" row: only with the framework on
+		if (FwOn()) {
+			std::string a = "[";
+			g_tf->GetAvailable(nullptr, [](const char* code, const char* name, void* u) {
+				auto& s = *static_cast<std::string*>(u);
+				s += (s.size() > 1 ? ",[" : "[") + Q(code) + "," + Q(name) + "]";
+			}, &a);
+			all = std::format("{{list:{}],setting:{}}}", a, Q(g_tf->GetSetting(nullptr)));
+		}
+		View::Js(std::format("mcm.langs({}],{},{});", j, Q(choice), all));
+		if (use && !use->js.empty()) View::Js(std::format("mcm.useLang({},{},'');", Q(use->code), Q(use->js)));
+		else if (use) View::Js(std::format("mcm.useLang({},'',{});", Q(use->code), Q(TableJson(use->data))));
+		else if (!fwCode.empty()) View::Js(std::format("mcm.useLang({},'',{});", Q(fwCode), Q(g_tf->GetTableJson(kMod))));
+		else View::Js("mcm.useLang('','','');");
 	}
 
-	// kDataLoaded / after a load or new game: move an old lang.txt, tell the other plugins the setting
-	void LanguageInit(bool firstTime)
+	// main thread: once after Register, then on every change made in the framework's menu (or "All mods")
+	void OnFrameworkLanguage(const char*, const char* language, void*)
 	{
-		if (firstTime) Lang::Migrate();
-		Lang::Broadcast(SharedLanguage::ReadSetting(), false);
+		if (std::string(language) != "OFF" && Lang::g_tf) Lang::WriteChoice(Lang::Norm(Lang::g_tf->GetSetting(Lang::kMod)));
+		logger::info("language (framework): {}, choice {}", language, Lang::Choice());
+		SendLangs();
+	}
+
+	// kPostLoad: find the In-Game Translation Framework (soft dependency) and register this menu
+	void LanguageInit()
+	{
+		Lang::g_tf = TranslationFramework::Get();
+		if (!Lang::g_tf) {
+			logger::info("language: In-Game Translation Framework not installed, own choice only ({})", Lang::Choice());
+			return;
+		}
+		// an existing choice (1.0.9) wins once over the framework's default
+		if (Lang::HasChoice() && Lang::g_tf->IsEnabled() && Lang::Norm(Lang::g_tf->GetSetting(Lang::kMod)) != Lang::Choice())
+			Lang::g_tf->SetLanguage(Lang::kMod, Lang::Choice().c_str());
+		Lang::g_tf->Register(Lang::kMod, "MCM Replacer", nullptr, OnFrameworkLanguage, nullptr);
+		logger::info("language: registered with the In-Game Translation Framework");
 	}
 
 	void SendThemes()
@@ -2698,32 +2709,17 @@ namespace MCME::MCM
 			SetTheme(p.size() > 1 ? p[1] : std::string());
 			return;
 		}
-		if (v == "lang") {  // AUTO, ENGLISH or a code
-			const auto setting = SharedLanguage::Normalize(p.size() > 1 ? p[1] : std::string());
-			if (SharedLanguage::ReadSetting() == SharedLanguage::kOff) {  // shared system off: only this menu
-				Lang::WriteFile(Store::Dir() / "lang.txt", setting == SharedLanguage::kEnglish ? std::string() : setting);
-				logger::info("language (this menu only): {}", setting);
-				SendLangs();
-				return;
-			}
-			Lang::WriteFile(SharedLanguage::SettingPath(), setting);
-			logger::info("language: {}", setting);
-			SendLangs();
-			Lang::Broadcast(setting, true);
+		if (v == "lang") {  // this menu: AUTO, ENGLISH or a code
+			const auto code = Lang::Norm(p.size() > 1 ? p[1] : std::string());
+			Lang::WriteChoice(code);
+			logger::info("language: {}", code);
+			if (Lang::FwOn()) Lang::g_tf->SetLanguage(Lang::kMod, code.c_str());  // keeps F1 > Translation Framework in step
+			SendLangs();  // also when the framework's language did not change (own lang\*.js only)
 			return;
 		}
-		if (v == "langshared") {  // 1 = one language for all mods, 0 = off: every mod as before 1.1.0 (English + its own files)
-			const auto cur = SharedLanguage::ReadSetting();
-			std::string setting;
-			if (n(1)) setting = cur == SharedLanguage::kOff ? Lang::OwnChoice() : cur;
-			else {
-				if (cur != SharedLanguage::kOff) Lang::WriteFile(Store::Dir() / "lang.txt", cur == SharedLanguage::kEnglish ? std::string() : cur);
-				setting = SharedLanguage::kOff;
-			}
-			Lang::WriteFile(SharedLanguage::SettingPath(), setting);
-			logger::info("language: shared system {} ({})", n(1) ? "on" : "off", setting);
+		if (v == "langall") {  // every mod that uses the In-Game Translation Framework
+			if (Lang::FwOn()) Lang::g_tf->SetLanguage(nullptr, Lang::Norm(p.size() > 1 ? p[1] : std::string()).c_str());
 			SendLangs();
-			Lang::Broadcast(setting, true);
 			return;
 		}
 		if (v == "startscan") {

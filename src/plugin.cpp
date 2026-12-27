@@ -1,4 +1,4 @@
-// MCM Replacer: fast settings menu for all SkyUI MCMs, drawn with Prisma UI.
+﻿// MCM Replacer: fast settings menu for all SkyUI MCMs, drawn with Prisma UI.
 // Open: Papyrus MCMReplacer.Open() or pause menu > Mod Configuration. Log: My Games\...\SKSE\MCMReplacer.log
 #include "hook.h"
 #include "journal.h"
@@ -90,23 +90,19 @@ namespace
 		switch (m->type) {
 		case SKSE::MessagingInterface::kPostLoad:
 			RegisterWithRisa();
+			MCME::MCM::LanguageInit();
 			break;
 		case SKSE::MessagingInterface::kDataLoaded:
 			// the UI watcher is installed on the first Open() only, never while a game loads
 			MCME::View::Init();
 			MCME::Journal::Init();
 			MCME::MCM::InitEvents();
-			MCME::MCM::LanguageInit(true);
-			break;
-		case SKSE::MessagingInterface::kPostLoadGame:
-			MCME::MCM::LanguageInit(false);
 			break;
 		case SKSE::MessagingInterface::kPreLoadGame:
 		case SKSE::MessagingInterface::kNewGame:
 			if (MCME::View::IsOpen()) MCME::View::Hide();
 			// drops every queued call; restore (saved game) or start profile (new game) runs after SKICP_configManagerReady
 			MCME::MCM::OnGameLoading(m->type == SKSE::MessagingInterface::kNewGame);
-			if (m->type == SKSE::MessagingInterface::kNewGame) MCME::MCM::LanguageInit(false);
 			break;
 		default:
 			break;

@@ -194,8 +194,8 @@
       var tn = c[j].lastChild; if (tn && tn.nodeType === 3 && tn.nodeValue.trim()) fixed.push([tn, 'nodeValue', tn.nodeValue]);
     }
   })();
-  // lang.setting: AUTO, ENGLISH or a code (the one setting all mods share); lang.cur: the language this page shows
-  var lang = { list: [], setting: 'AUTO', shared: true, cur: '', seq: 0 };
+  // lang.setting: AUTO, ENGLISH or a code (this menu); lang.all: the framework's 'All mods' row or null; lang.cur: the language shown
+  var lang = { list: [], setting: 'AUTO', all: null, cur: '', seq: 0 };
   function setLang(n, js, json) {
     lang.cur = n || '';
     var seq = ++lang.seq, old = document.getElementById('langjs');
@@ -458,13 +458,15 @@
       '<div class="srow">' + [['o', 'Off'], ['q', 'Ask'], ['a', 'Auto']].map(function (m) {
         return bt(prof.smode === m[0] ? ' pri' : '', 'data-p="smode" data-n="' + m[0] + '"', m[1]);
       }).join('') + bt('', 'data-p="scan"', 'Find start buttons now') + '</div>' +
-      ph('Language') + pt(lang.shared ? 'One setting for this menu and every mod that supports it (e.g. Heartbound, Legende): they switch right away. ' +
-        'MCM texts from SkyUI ($ keys) and voice files change only after a restart. Automatic: the game\'s language. Translations a mod already had keep working.'
-        : 'Shared language is off: the choice below is for this menu only, and every other mod works as before (English, or its own translation files).') +
-      '<div class="srow">' + bt(lang.shared ? ' pri' : '', 'data-p="langshared" data-n="1"', 'Shared with other mods') + bt(lang.shared ? '' : ' pri', 'data-p="langshared" data-n="0"', 'This menu only') + '</div>' +
+      ph('Language') + pt('The language of this menu. Automatic: the game\'s language.') +
       '<div class="srow">' + [['AUTO', L('Automatic')], ['ENGLISH', 'English']].concat(lang.list).map(function (l) {
         return '<div class="btn nav' + (lang.setting === l[0] ? ' pri' : '') + '" data-p="lang" data-n="' + esc(l[0]) + '">' + esc(l[1]) + '</div>';
       }).join('') + '</div>' +
+      (lang.all ? pt('All mods that use the In-Game Translation Framework (F1 > Translation Framework, there also each mod on its own). ' +
+        'A translation a mod brings itself always wins. SkyUI MCM texts ($ keys) and plugin texts change only after a restart.') +
+      '<div class="srow">' + [['AUTO', L('Automatic')], ['ENGLISH', 'English']].concat(lang.all.list).map(function (l) {
+        return '<div class="btn nav' + (lang.all.setting === l[0] ? ' pri' : '') + '" data-p="langall" data-n="' + esc(l[0]) + '">' + esc(l[1]) + '</div>';
+      }).join('') + '</div>' : '') +
       ph('Look') + pt('Pick a look for this menu. More looks can be added as .css files in Data\\PrismaUI\\views\\MCMReplacer\\themes (see the README).') +
       '<div class="srow">' + ['Default'].concat(theme.list).map(function (n) {
         return '<div class="btn nav' + ((theme.cur || 'Default') === n ? ' pri' : '') + '" data-p="theme" data-n="' + esc(n) + '">' + esc(n === 'Default' ? L(n) : n) + '</div>';
@@ -500,7 +502,7 @@
     else if (p === 'scan') act('startscan');
     else if (p === 'textsize') { setTextSize(n); act('textsize|' + textSize); drawProfiles(); }
     else if (p === 'lang') { lang.setting = n || 'AUTO'; drawProfiles(); act('lang|' + lang.setting); }
-    else if (p === 'langshared') { lang.shared = n === '1'; drawProfiles(); act('langshared|' + n); }
+    else if (p === 'langall') { if (lang.all) lang.all.setting = n; drawProfiles(); act('langall|' + n); }
     else if (p === 'theme') { setTheme(n === 'Default' ? '' : n); act('theme|' + (n === 'Default' ? '' : n)); drawProfiles(); }
     else if (p === 'forgetgone') { var g = (prof.gone || [])[n]; if (g) confirmDlg(L('Forget the saved settings of "' + tr(g[0]) + '"?\nThis cannot be undone.'), L('Forget'), function () { act('forgetgone|' + n); }); }
     else if (p === 'del') confirmDlg(L('Delete profile "' + n + '"?'), L('Delete'), function () { act('profdel|' + n); });
@@ -899,7 +901,7 @@
     saved: function (id, n) { var m = state.mods[id]; if (!m) return; var had = m.saved > 0; m.saved = n; if (id === state.cur) drawModbar(); if (!had && n > 0) drawMods(); },
     modState: function (id, n, excl) { var m = state.mods[id]; if (!m) return; m.saved = n; m.excl = excl; if (id === state.cur) drawModbar(); drawMods(); },
     textsize: function (v) { setTextSize(v); drawProfiles(); },
-    langs: function (list, setting, shared) { lang.list = list || []; lang.setting = setting || 'AUTO'; lang.shared = shared !== false; drawProfiles(); },
+    langs: function (list, setting, all) { lang.list = list || []; lang.setting = setting || 'AUTO'; lang.all = all || null; drawProfiles(); },
     useLang: function (code, js, json) { setLang(code, js, json); },
     themes: function (list, cur) { theme.list = list || []; setTheme(theme.list.indexOf(cur) >= 0 ? cur : ''); drawProfiles(); },
     profiles: function (list, mods, n, start, smode, gone) { prof.list = list; prof.mods = mods; prof.n = n; prof.start = start || ''; prof.smode = smode || 'q'; prof.gone = gone || []; drawProfiles(); },

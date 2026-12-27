@@ -38,6 +38,6 @@ namespace MCME
 		void StartDump(const std::string& profile);
 		void StartProfileLoad(const std::string& profile);
 		void SendProfiles();
-		void LanguageInit(bool firstTime);      // kDataLoaded (true) / after a load or new game: tell the other plugins the language
+		void LanguageInit();                    // kPostLoad: register with the In-Game Translation Framework (if installed)
 	}
 }
