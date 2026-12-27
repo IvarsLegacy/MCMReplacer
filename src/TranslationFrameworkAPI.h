@@ -23,7 +23,7 @@ namespace TranslationFramework
 	inline constexpr std::uint32_t kRequest = 0x54465251;  // 'TFRQ': message to kPluginName, data = Request*
 	inline constexpr std::uint32_t kVersion = 1;
 
-	// language for this mod changed (also once right after Register, and on OFF / back on)
+	// language or setting for this mod changed (also once right after Register, and on OFF / back on)
 	using LanguageCallback = void (*)(const char* mod, const char* language, void* user);
 	// one available language: code ("GERMAN") and the name in that language ("Deutsch", from the file's _name)
 	using EnumCallback = void (*)(const char* code, const char* displayName, void* user);
