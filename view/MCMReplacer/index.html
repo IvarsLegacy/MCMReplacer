@@ -446,6 +446,11 @@
       ph('Start profile for new games') + pt('Loaded automatically in the background in a new game once character creation is done, without opening the menu. ' +
       'The automatically saved settings are applied on top. Current: ' + (prof.start ? '"' + prof.start + '"' : 'none') + '.') +
       (prof.start ? bt('', 'data-p="nostart"', 'No start profile') : '') +
+      ((prof.gone || []).length ? ph('Removed mods') + pt('These mods are no longer installed, but settings of them are still saved, so loading a save reports them as not found. ' +
+        'Forget removes their saved settings' + (prof.start ? ' (and their part of the start profile)' : '') + '. If you install the mod again later, set it up again.') +
+        prof.gone.map(function (g, k) {
+          return '<div class="prow"><span class="pn">' + esc(tr(g[0])) + '</span>' + bt('', 'data-p="forgetgone" data-n="' + k + '"', 'Forget') + '</div>';
+        }).join('') : '') +
       ph('Start buttons') + pt('Some mods only run after you press their start button once (e.g. Bathing in Skyrim). In a new game the menu looks for such buttons ' +
       'once character creation is done. Off: do nothing. Ask: show the list and ask once. Auto: press them right away. A button you press yourself is always remembered and pressed again in the next new game.') +
       '<div class="srow">' + [['o', 'Off'], ['q', 'Ask'], ['a', 'Auto']].map(function (m) {
@@ -490,6 +495,7 @@
     else if (p === 'textsize') { setTextSize(n); act('textsize|' + textSize); drawProfiles(); }
     else if (p === 'lang') { setLang(n || ''); act('lang|' + (n || '')); }
     else if (p === 'theme') { setTheme(n === 'Default' ? '' : n); act('theme|' + (n === 'Default' ? '' : n)); drawProfiles(); }
+    else if (p === 'forgetgone') { var g = (prof.gone || [])[n]; if (g) confirmDlg(L('Forget the saved settings of "' + tr(g[0]) + '"?\nThis cannot be undone.'), L('Forget'), function () { act('forgetgone|' + n); }); }
     else if (p === 'del') confirmDlg(L('Delete profile "' + n + '"?'), L('Delete'), function () { act('profdel|' + n); });
   }
 
@@ -888,7 +894,7 @@
     textsize: function (v) { setTextSize(v); drawProfiles(); },
     langs: function (list, cur) { lang.list = list || []; var c = lang.list.some(function (l) { return l[0] === cur; }) ? cur : ''; if (c !== lang.cur || (c && !LANG)) setLang(c); else drawProfiles(); },
     themes: function (list, cur) { theme.list = list || []; setTheme(theme.list.indexOf(cur) >= 0 ? cur : ''); drawProfiles(); },
-    profiles: function (list, mods, n, start, smode) { prof.list = list; prof.mods = mods; prof.n = n; prof.start = start || ''; prof.smode = smode || 'q'; drawProfiles(); },
+    profiles: function (list, mods, n, start, smode, gone) { prof.list = list; prof.mods = mods; prof.n = n; prof.start = start || ''; prof.smode = smode || 'q'; prof.gone = gone || []; drawProfiles(); },
     startOffer: function (list) { startOffer(list); },
     list: function (l) {
       l.forEach(function (e) { var m = state.mods[e[0]]; if (m) { m.pin = e[1]; m.alias = e[2] || ''; } });

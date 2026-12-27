@@ -97,6 +97,12 @@ namespace MCME::MCM
 		};
 
 		std::recursive_mutex     g_lock;
+		struct Gone
+		{
+			std::string script, name;
+			bool        start = false;  // also in the start profile
+		};
+		std::vector<Gone> g_gone;  // removed mods with saved settings, as last sent to the profiles page
 		std::atomic_bool         g_active{ false };
 		std::atomic_bool         g_bgRun{ false };   // a restore/profile run is going (also with the menu never opened)
 		std::vector<Config>      g_configs;
@@ -1945,7 +1951,47 @@ namespace MCME::MCM
 		auto autoSet = Store::AutoCopy();
 		size_t n = 0;
 		for (auto& m : autoSet) n += m.entries.size();
-		View::Js(std::format("mcm.profiles({},{},{},{},\"{}\");", j, autoSet.size(), n, Q(Store::StartProfile()), Store::StartMode()));
+		// mods with saved settings (automatic or in the start profile) that are no longer installed: they can't be
+		// picked in the list any more, so their "Forget saved" is offered here; otherwise every load says "Not found"
+		std::scoped_lock l(g_lock);
+		g_gone.clear();
+		if (!g_configs.empty()) {  // only after a scan: before it every mod would look removed
+			auto add = [](const Store::Mod& m, bool start) {
+				if (FindConfig(g_configs, m.script, m.name)) return;
+				for (auto& x : g_gone)
+					if (x.script == m.script && x.name == m.name) {
+						x.start = x.start || start;
+						return;
+					}
+				g_gone.push_back({ m.script, m.name, start });
+			};
+			for (auto& m : autoSet) add(m, false);
+			Store::Set startSet;
+			if (const auto sp = Store::StartProfile(); !sp.empty() && Store::Load(Store::ProfilePath(sp), startSet))
+				for (auto& m : startSet) add(m, true);
+		}
+		std::string gone = "[";
+		for (size_t i = 0; i < g_gone.size(); ++i) gone += std::format("{}[{},{}]", i ? "," : "", QT(g_gone[i].name), g_gone[i].start ? "true" : "false");
+		gone += "]";
+		View::Js(std::format("mcm.profiles({},{},{},{},\"{}\",{});", j, autoSet.size(), n, Q(Store::StartProfile()), Store::StartMode(), gone));
+	}
+
+	// "Forget" for a removed mod: drop its saved settings and its part of the start profile
+	void ForgetGone(int i)
+	{
+		std::scoped_lock l(g_lock);
+		if (i < 0 || i >= static_cast<int>(g_gone.size())) return;
+		const auto g = g_gone[i];
+		Store::Forget(g.script, g.name);
+		if (const auto sp = Store::StartProfile(); g.start && !sp.empty()) {
+			Store::Set set;
+			if (Store::Load(Store::ProfilePath(sp), set)) {
+				std::erase_if(set, [&](const Store::Mod& m) { return m.script == g.script && m.name == g.name; });
+				if (!Store::Save(Store::ProfilePath(sp), set)) logger::error("could not write start profile {}", sp);
+			}
+		}
+		logger::info("forgot removed mod {} ({})", g.name, g.script);
+		SendProfiles();
 	}
 
 	void StartDump(const std::string& name)
@@ -2427,6 +2473,10 @@ namespace MCME::MCM
 			return;
 		}
 
+		if (v == "forgetgone") {
+			ForgetGone(n(1));
+			return;
+		}
 		if (v == "proflist") {
 			SendProfiles();
 			return;

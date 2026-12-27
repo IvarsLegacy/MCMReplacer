@@ -42,6 +42,7 @@ saves every setting you change and restores it after loading a save or in a new 
 - Hold **Shift** while choosing Mod Configuration to open SkyUI's original menu instead.
 - **Profiles & Saving** (top of the mod list): profiles, start profile, start buttons, "Restore now".
 - On a mod's page: "Restore on load", "Forget saved", "Pin to top", "Rename", "Hide from list".
+- Uninstalled a mod? Its saved settings are listed under Profiles & Saving > Removed mods, with "Forget".
 - **Your own list:** "Pin to top" puts a mod at the top of the list; ▲/▼ change the order of the pinned mods.
   "Rename" gives a mod your own name in the list (empty = its own name again); search finds both names.
   Saved in `SKSE\MCMReplacer\pinned.txt` and `names.txt`, the same in every save.
@@ -106,7 +107,8 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 
 ## Changelog
 
-- 1.0.9: New: language switch under Profiles & Saving > Language; a language is one small file in the lang folder
+- 1.0.9: New: language switch under Profiles & Saving > Language; a language is one small file in the lang folder.
+  New: Profiles & Saving > Removed mods: uninstalled mods that still have saved settings, with a Forget button
   (see Translations). French translation by KolimaSky included.
 - 1.0.8: Fix: when a mod reset its page later (after a short wait, a message box or from an event - ForcePageReset),
   the page was only redrawn at the next click. It is redrawn right away now.
