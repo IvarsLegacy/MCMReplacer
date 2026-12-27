@@ -18,6 +18,7 @@ NAMED = re.compile(r'\{[^{}|:][^{}|]*\}')          # {0} {n} {he} {name}
 EMPTY = re.compile(r'\{\}')                 # fmt {}
 PRINTF = re.compile(r'%[-+#0]*[0-9*]*(?:\.[0-9*]+)?[a-zA-Z%]')  # no space flag: '20 % less' is text
 FMT = re.compile(r'\{(?::[^{}]*)?\}')                         # fmt {} {:.1f}
+PRONOUNS = {'{he}', '{He}', '{him}', '{Him}', '{his}', '{His}', '{himself}', '{Himself}'}
 CHOICE = re.compile(r'\{[^{}]*\|[^{}]*\}')  # {male|female}
 
 
@@ -59,14 +60,18 @@ def check(p: Path) -> int:
         msgs = []
         nk = Counter(NAMED.findall(CHOICE.sub('', k)))
         nv = Counter(NAMED.findall(CHOICE.sub('', v)))
+        ck, cv = CHOICE.findall(k), CHOICE.findall(v)
+        # a pronoun ({he} {him} {his} ...) may be left out or become a gender choice like {ihn|sie}
+        lost_only = nk - nv
+        if nk != nv and not (nv - nk) and set(lost_only) <= PRONOUNS:
+            nk = nv
         if nk != nv:
             lost, extra = nk - nv, nv - nk
             if lost: msgs.append('lost ' + ' '.join(lost.elements()))
             if extra: msgs.append('added ' + ' '.join(extra.elements()))
         if ordered(k) != ordered(v):
             msgs.append(f'printf/fmt placeholders differ: {ordered(k)} -> {ordered(v)}')
-        ck, cv = CHOICE.findall(k), CHOICE.findall(v)
-        if len(ck) != len(cv):
+        if len(cv) < len(ck):
             msgs.append(f'gender choices: {len(ck)} in English, {len(cv)} in the translation')
         for c in cv:
             if c.count('|') != 1:
@@ -79,6 +84,7 @@ def check(p: Path) -> int:
 
 
 def main(args):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if not args:
         print(__doc__)
         return 2
