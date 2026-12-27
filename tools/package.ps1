@@ -22,6 +22,9 @@ Copy-Item "$proj\view\MCMReplacer\themes\*.css" "$stage\PrismaUI\views\MCMReplac
 # languages: Profiles & Saving > Language lists every lang\*.js
 New-Item -ItemType Directory -Force "$stage\PrismaUI\views\MCMReplacer\lang" | Out-Null
 Copy-Item "$proj\view\MCMReplacer\lang\*.js" "$stage\PrismaUI\views\MCMReplacer\lang\"
+# German for the Polyglot translation framework (used only when Polyglot is installed)
+New-Item -ItemType Directory -Force "$stage\SKSE\Plugins\Polyglot\MCMReplacer" | Out-Null
+Copy-Item "$proj\data\SKSE\Plugins\Polyglot\MCMReplacer\GERMAN.txt" "$stage\SKSE\Plugins\Polyglot\MCMReplacer\"
 Copy-Item $pex "$stage\Scripts\"
 Copy-Item "$proj\papyrus\MCMReplacer.psc" "$stage\Source\Scripts\"
 Copy-Item "$proj\docs\LICENSE.txt" "$stage\SKSE\Plugins\MCMReplacer-LICENSE.txt"

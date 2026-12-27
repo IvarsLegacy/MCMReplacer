@@ -1,0 +1,101 @@
+# MCM Replacer - German (Polyglot translation file). English<TAB>German, {0} {1} = numbers/names, \n = new line.
+_name	Deutsch
+_by	LencevioX
+Mod Settings	Mod-Einstellungen
+Search mods …	Mods suchen …
+loading …	wird geladen …
+Close (Esc)	Schließen (Esc)
+Restore on load	Beim Laden wiederherstellen
+Forget saved	Gespeichertes vergessen
+Move up	Nach oben
+Move down	Nach unten
+Your own name for this mod in the list	Dein eigener Name für diese Mod in der Liste
+Rename	Umbenennen
+Remembered buttons (start/enable, load preset) are pressed on load before the values	Gemerkte Schaltflächen (Starten/Aktivieren, Voreinstellung laden) werden beim Laden vor den Werten gedrückt
+Controller: A select · B back · X default · Back unmap key · LB/RB page · Y profiles · Start close  |  Mouse: right-click = default · T unmaps a key	Controller: A auswählen · B zurück · X Standard · Back Taste löschen · LB/RB Seite · Y Profile · Start schließen  |  Maus: Rechtsklick = Standard · T löscht eine Taste
+Virtual key	Virtuelle Taste
+Key {0}	Taste {0}
+★ Profiles & Saving	★ Profile & Speichern
+Profiles & Saving	Profile & Speichern
+saved settings	gespeicherte Einstellungen
+Hide hidden mods	Ausgeblendete Mods verbergen
+Show {0} hidden	{0} ausgeblendete zeigen
+No match	Kein Treffer
+{0} mods	{0} Mods
+{0} mods, {1} found	{0} Mods, {1} gefunden
+Pick a page above.	Wähle oben eine Seite.
+No options on this page.	Auf dieser Seite gibt es keine Optionen.
+1 setting saved	1 Einstellung gespeichert
+{0} settings saved	{0} Einstellungen gespeichert
+Nothing saved yet	Noch nichts gespeichert
+Show in list again	Wieder in der Liste zeigen
+Hide from list	In der Liste ausblenden
+Unpin	Nicht mehr anheften
+Pin to top	Oben anheften
+Buttons ({0}): press automatically	Schaltflächen ({0}): automatisch drücken
+Buttons ({0}): start myself	Schaltflächen ({0}): selbst starten
+Buttons ({0}): never press	Schaltflächen ({0}): nie drücken
+Forget the saved settings of "{0}"?\nThey will no longer be restored on load. The current values in the game stay as they are.	Die gespeicherten Einstellungen von „{0}“ vergessen?\nSie werden beim Laden nicht mehr wiederhergestellt. Die aktuellen Werte im Spiel bleiben, wie sie sind.
+Forget	Vergessen
+Automatic	Automatisch
+Every setting you change here is saved right away and restored automatically after loading a save or in a new game. Saved: {0} settings in {1} mods. To leave out a single mod, untick "Restore on load" at the top of its page.	Jede Einstellung, die du hier änderst, wird sofort gespeichert und nach dem Laden eines Spielstands oder in einem neuen Spiel automatisch wiederhergestellt. Gespeichert: {0} Einstellungen in {1} Mods. Um eine einzelne Mod auszulassen, entferne oben auf ihrer Seite den Haken bei „Beim Laden wiederherstellen“.
+Restore now	Jetzt wiederherstellen
+Start profile for new games	Startprofil für neue Spiele
+Loaded automatically in the background in a new game once character creation is done, without opening the menu. The automatically saved settings are applied on top. Current: none.	Wird in einem neuen Spiel nach der Charaktererstellung automatisch im Hintergrund geladen, ohne das Menü zu öffnen. Die automatisch gespeicherten Einstellungen kommen obendrauf. Aktuell: keines.
+Loaded automatically in the background in a new game once character creation is done, without opening the menu. The automatically saved settings are applied on top. Current: "{0}".	Wird in einem neuen Spiel nach der Charaktererstellung automatisch im Hintergrund geladen, ohne das Menü zu öffnen. Die automatisch gespeicherten Einstellungen kommen obendrauf. Aktuell: „{0}“.
+No start profile	Kein Startprofil
+Removed mods	Entfernte Mods
+These mods are no longer installed, but settings of them are still saved, so loading a save reports them as not found. Forget removes their saved settings. If you install the mod again later, set it up again.	Diese Mods sind nicht mehr installiert, ihre Einstellungen sind aber noch gespeichert. Deshalb meldet das Laden eines Spielstands sie als nicht gefunden. „Vergessen“ entfernt ihre gespeicherten Einstellungen. Installierst du die Mod später wieder, richte sie neu ein.
+These mods are no longer installed, but settings of them are still saved, so loading a save reports them as not found. Forget removes their saved settings (and their part of the start profile). If you install the mod again later, set it up again.	Diese Mods sind nicht mehr installiert, ihre Einstellungen sind aber noch gespeichert. Deshalb meldet das Laden eines Spielstands sie als nicht gefunden. „Vergessen“ entfernt ihre gespeicherten Einstellungen (und ihren Teil im Startprofil). Installierst du die Mod später wieder, richte sie neu ein.
+Start buttons	Start-Schaltflächen
+Some mods only run after you press their start button once (e.g. Bathing in Skyrim). In a new game the menu looks for such buttons once character creation is done. Off: do nothing. Ask: show the list and ask once. Auto: press them right away. A button you press yourself is always remembered and pressed again in the next new game.	Manche Mods laufen erst, nachdem du einmal ihre Start-Schaltfläche gedrückt hast (z. B. Bathing in Skyrim). In einem neuen Spiel sucht das Menü nach der Charaktererstellung nach solchen Schaltflächen. Aus: nichts tun. Fragen: die Liste zeigen und einmal fragen. Auto: sofort drücken. Eine Schaltfläche, die du selbst drückst, wird immer gemerkt und im nächsten neuen Spiel wieder gedrückt.
+Off	Aus
+Ask	Fragen
+Auto	Auto
+Find start buttons now	Start-Schaltflächen jetzt suchen
+Language	Sprache
+The language of this menu. Automatic: the game's language.	Die Sprache dieses Menüs. Automatisch: die Sprache des Spiels.
+All mods that use the Polyglot translation framework (F1 > Polyglot, there also each mod on its own). A translation a mod brings itself always wins. SkyUI MCM texts ($ keys) and plugin texts change only after a restart.	Alle Mods, die das Übersetzungs-Framework Polyglot nutzen (F1 > Polyglot, dort auch jede Mod einzeln). Eine Übersetzung, die eine Mod selbst mitbringt, geht immer vor. SkyUI-MCM-Texte ($-Schlüssel) und Plugin-Texte wechseln erst nach einem Neustart.
+Look	Aussehen
+Pick a look for this menu. More looks can be added as .css files in Data\PrismaUI\views\MCMReplacer\themes (see the README).	Wähle ein Aussehen für dieses Menü. Weitere lassen sich als .css-Dateien in Data\PrismaUI\views\MCMReplacer\themes hinzufügen (siehe README).
+Default	Standard
+Text size	Textgröße
+Makes all text in this menu smaller or larger.	Macht alle Texte in diesem Menü kleiner oder größer.
+Small	Klein
+Normal	Normal
+Large	Groß
+Larger	Größer
+Largest	Am größten
+SkyUI's own menu	SkyUIs eigenes Menü
+Hold Shift while you choose Mod Configuration in the pause menu to open SkyUI's original menu instead of this one.	Halte Umschalt gedrückt, während du im Pausenmenü „Mod-Konfiguration“ wählst, um statt dieses Menüs das ursprüngliche Menü von SkyUI zu öffnen.
+Save profile	Profil speichern
+Saves every setting of every mod into a profile. This takes a few minutes; you can close the menu and keep playing meanwhile.	Speichert jede Einstellung jeder Mod in ein Profil. Das dauert ein paar Minuten; du kannst das Menü schließen und währenddessen weiterspielen.
+Save all to profile	Alles in ein Profil speichern
+Load profile	Profil laden
+No profiles yet.	Noch keine Profile.
+(start profile)	(Startprofil)
+Load	Laden
+Use as start profile	Als Startprofil verwenden
+Delete	Löschen
+Load profile "{0}"?\nAll mods are set to the values from the profile. Menus that no longer exist are listed afterwards.	Profil „{0}“ laden?\nAlle Mods bekommen die Werte aus dem Profil. Menüs, die es nicht mehr gibt, werden danach aufgelistet.
+Forget the saved settings of "{0}"?\nThis cannot be undone.	Die gespeicherten Einstellungen von „{0}“ vergessen?\nDas lässt sich nicht rückgängig machen.
+Delete profile "{0}"?	Profil „{0}“ löschen?
+Default ({0})	Standard ({0})
+Cancel	Abbrechen
+OK	OK
+(default)	(Standard)
+Name in the list	Name in der Liste
+Original: {0}. Leave empty for the original name.	Original: {0}. Leer lassen für den ursprünglichen Namen.
+Press a new key …\nEsc cancels.	Drücke eine neue Taste …\nEsc bricht ab.
+Unmap key	Taste löschen
+This mod seems to wait for its start button:	Diese Mod scheint auf ihre Start-Schaltfläche zu warten:
+These mods seem to wait for their start button:	Diese Mods scheinen auf ihre Start-Schaltfläche zu warten:
+Press it now? (Profiles & Saving > Start buttons: Off / Ask / Auto)	Jetzt drücken? (Profile & Speichern > Start-Schaltflächen: Aus / Fragen / Auto)
+Press them now? (Profiles & Saving > Start buttons: Off / Ask / Auto)	Jetzt drücken? (Profile & Speichern > Start-Schaltflächen: Aus / Fragen / Auto)
+"Never ask": you start it yourself when you want.	„Nie fragen“: Du startest sie selbst, wann du willst.
+"Never ask": you start them yourself when you want.	„Nie fragen“: Du startest sie selbst, wann du willst.
+Start all	Alle starten
+Not now	Nicht jetzt
+Never ask	Nie fragen
+Select a mod	Wähle eine Mod
+Pick a mod on the left. Profiles are under "Profiles & Saving" at the top.	Wähle links eine Mod. Profile findest du oben unter „Profile & Speichern“.

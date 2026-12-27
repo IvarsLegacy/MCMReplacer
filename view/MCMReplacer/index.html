@@ -196,6 +196,18 @@
   })();
   // lang.setting: AUTO, ENGLISH or a code (this menu); lang.all: the framework's 'All mods' row or null; lang.cur: the language shown
   var lang = { list: [], setting: 'AUTO', all: null, cur: '', seq: 0 };
+  // a Polyglot / lang\<LANG>.txt table: plain texts are exact, texts with {0} {1} … become patterns
+  function table(t) {
+    var d = { exact: {}, patterns: [] };
+    Object.keys(t).forEach(function (k) {
+      if (!/\{\d\}/.test(k)) { d.exact[k] = t[k]; return; }
+      var re = '^' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{(\d)\\\}/g, '(.+?)') + '$', order = [];
+      k.replace(/\{(\d)\}/g, function (m, n) { order.push(+n); });
+      var v = t[k];
+      d.patterns.push([new RegExp(re), function () { var a = arguments; return v.replace(/\{(\d)\}/g, function (m, n) { var i = order.indexOf(+n); return i < 0 ? m : a[i + 1]; }); }]);
+    });
+    return d;
+  }
   function setLang(n, js, json) {
     lang.cur = n || '';
     var seq = ++lang.seq, old = document.getElementById('langjs');
@@ -207,7 +219,7 @@
       redrawAll();
     }
     if (!lang.cur) { apply(null); return; }
-    if (!js) { var t = null; try { t = JSON.parse(json || '{}'); } catch (e) {} apply(t ? { exact: t } : null); return; }
+    if (!js) { var t = null; try { t = JSON.parse(json || '{}'); } catch (e) {} apply(t ? table(t) : null); return; }
     window.MCM_LANG = undefined;
     var sc = document.createElement('script');
     sc.id = 'langjs'; sc.src = 'lang/' + encodeURIComponent(js) + '.js';
@@ -462,7 +474,7 @@
       '<div class="srow">' + [['AUTO', L('Automatic')], ['ENGLISH', 'English']].concat(lang.list).map(function (l) {
         return '<div class="btn nav' + (lang.setting === l[0] ? ' pri' : '') + '" data-p="lang" data-n="' + esc(l[0]) + '">' + esc(l[1]) + '</div>';
       }).join('') + '</div>' +
-      (lang.all ? pt('All mods that use the In-Game Translation Framework (F1 > In-Game Translation Framework, there also each mod on its own). ' +
+      (lang.all ? pt('All mods that use the Polyglot translation framework (F1 > Polyglot, there also each mod on its own). ' +
         'A translation a mod brings itself always wins. SkyUI MCM texts ($ keys) and plugin texts change only after a restart.') +
       '<div class="srow">' + [['AUTO', L('Automatic')], ['ENGLISH', 'English']].concat(lang.all.list).map(function (l) {
         return '<div class="btn nav' + (lang.all.setting === l[0] ? ' pri' : '') + '" data-p="langall" data-n="' + esc(l[0]) + '">' + esc(l[1]) + '</div>';
