@@ -14,9 +14,10 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-NAMED = re.compile(r'\{[^{}|]+\}')          # {0} {n} {he} {name}
+NAMED = re.compile(r'\{[^{}|:][^{}|]*\}')          # {0} {n} {he} {name}
 EMPTY = re.compile(r'\{\}')                 # fmt {}
-PRINTF = re.compile(r'%[-+ #0]*\d*(?:\.\d+)?[diouxXeEfFgGcsp]')
+PRINTF = re.compile(r'%[-+#0]*[0-9*]*(?:\.[0-9*]+)?[a-zA-Z%]')  # no space flag: '20 % less' is text
+FMT = re.compile(r'\{(?::[^{}]*)?\}')                         # fmt {} {:.1f}
 CHOICE = re.compile(r'\{[^{}]*\|[^{}]*\}')  # {male|female}
 
 
@@ -41,7 +42,8 @@ def load(p: Path) -> dict:
 
 
 def ordered(s: str) -> list:
-    return [m.group(0) for m in re.finditer(r'%[-+ #0]*\d*(?:\.\d+)?[diouxXeEfFgGcsp]|\{\}', s)]
+    f = FMT.findall(s)  # with fmt placeholders, % is plain text
+    return f if f else PRINTF.findall(s)
 
 
 def check(p: Path) -> int:
