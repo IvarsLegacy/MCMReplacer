@@ -1987,7 +1987,9 @@ namespace MCME::MCM
 			}
 			if (!std::filesystem::exists(SharedLanguage::SettingPath(), ec)) {
 				std::ofstream o(SharedLanguage::SettingPath(), std::ios::trunc);
-				o << (v.empty() || v == "\r" ? std::string(SharedLanguage::kAuto) : SharedLanguage::Normalize(v)) << "\n";
+				// an empty lang.txt means the player pressed English: keep English (AUTO could switch to the game's language)
+				if (!v.empty() && v.back() == '\r') v.pop_back();
+				o << (v.empty() ? std::string(SharedLanguage::kEnglish) : SharedLanguage::Normalize(v)) << "\n";
 			}
 			std::filesystem::remove(old, ec);
 			logger::info("language: lang.txt moved to {}", SharedLanguage::SettingPath().string());
