@@ -161,6 +161,7 @@ namespace
 		std::string              start;
 		char                     smode = 'q';
 		char                     name[128]{};
+		std::vector<std::pair<std::string, bool>> gone;  // removed mods with saved settings: name, also in the start profile
 	} g_prof;
 	std::atomic<int>         g_keyWait{ 0 };     // 1 = waiting for a key to bind
 	std::atomic<int>         g_keyGot{ -2 };     // the key caught by the input callback, -1 = canceled
@@ -297,6 +298,9 @@ namespace
 			g_prof.start = str(3);
 			auto sm = str(4);
 			g_prof.smode = sm.empty() ? 'q' : sm[0];
+			g_prof.gone.clear();
+			if (args.size() > 5 && args[5].is_array())  // MCM Replacer 1.0.9 or newer
+				for (auto& g : args[5]) g_prof.gone.emplace_back(g[0].get<std::string>(), g[1].get<bool>());
 		} else if (name == "startOffer") {
 			std::string t = args[0].size() == 1 ? "This mod seems to wait for its start button:\n" : "These mods seem to wait for their start button:\n";
 			for (auto& x : args[0]) {
@@ -692,6 +696,20 @@ namespace
 		TextWrapped("Loaded automatically in the background in a new game once character creation is done. The automatically saved settings are "
 					"applied on top. Current: %s.", g_prof.start.empty() ? "none" : ("\"" + g_prof.start + "\"").c_str());
 		if (!g_prof.start.empty() && Button("No start profile")) Act("profstart|");
+		if (!g_prof.gone.empty()) {
+			SeparatorText("Removed mods");
+			TextWrapped("These mods are no longer installed, but settings of them are still saved, so loading a save reports them as not found. "
+						"Forget removes their saved settings%s. If you install the mod again later, set it up again.",
+				g_prof.start.empty() ? "" : " (and their part of the start profile)");
+			for (size_t k = 0; k < g_prof.gone.size(); ++k) {
+				const auto n = Tr(g_prof.gone[k].first);
+				PushID(1000 + static_cast<int>(k));
+				TextUnformatted(n.c_str());
+				SameLine();
+				if (SmallButton("Forget")) confirm("Forget the saved settings of \"" + n + "\"?\nThis cannot be undone.", "Forget", std::format("forgetgone|{}", k));
+				PopID();
+			}
+		}
 		SeparatorText("Start buttons");
 		TextWrapped("Some mods only run after you press their start button once (e.g. Bathing in Skyrim). In a new game the menu looks for such buttons "
 					"once character creation is done. Off: do nothing. Ask: show the list and ask once. Auto: press them right away.");

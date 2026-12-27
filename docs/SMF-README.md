@@ -54,6 +54,9 @@ The look comes from SKSE Menu Framework and its themes.
 
 ## Changelog
 
+- 1.0.4: New: Profiles & Saving > Removed mods. Mods you uninstalled that still have saved settings are listed there
+  with a Forget button; before, every load reported them as not found and they could not be cleared in the menu.
+  Needs MCM Replacer 1.0.9 (included).
 - 1.0.3: Fix: when a mod reset its page later (after a short wait, a message box or from an event - ForcePageReset),
   the page was only redrawn at the next click. It is redrawn right away now. Needs MCM Replacer 1.0.8 (included).
   Fix: accented texts saved in the old Windows encoding (e.g. French) are converted to proper UTF-8.

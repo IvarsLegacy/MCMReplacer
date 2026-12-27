@@ -27,7 +27,7 @@ target('MCMReplacer')
 
 -- MCM Replacer - SKSE Menu Framework Bridge: draws MCM Replacer's menu inside SKSE Menu Framework (own Nexus file)
 target('MCMReplacerSMF')
-    set_version('1.0.3')
+    set_version('1.0.4')
     add_deps('commonlibsse-ng')
     set_symbols('debug')
     add_rules('commonlibsse-ng.plugin', {
