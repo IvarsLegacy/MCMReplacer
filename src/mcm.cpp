@@ -6,7 +6,7 @@
 #include "store.h"
 #include "view.h"
 #include "hook.h"
-#include "TranslationFrameworkAPI.h"
+#include "PolyglotAPI.h"
 #include <sstream>
 
 namespace MCME::MCM
@@ -1889,15 +1889,15 @@ namespace MCME::MCM
 		g_helperMenus[{ config, id }] = std::move(options);
 	}
 
-	// ---------- language: own files (lang\*.js, lang\<LANG>.json/.txt) and the In-Game Translation Framework ----------
+	// ---------- language: own files (lang\*.js, lang\<LANG>.json/.txt) and the Polyglot translation framework ----------
 	// The choice lives in MCMReplacer\lang.txt (as in 1.0.9: empty = English). With the framework installed and on, it
-	// is the framework's setting for "MCMReplacer" too, so F1 > In-Game Translation Framework and this menu show the same.
+	// is the framework's setting for "MCMReplacer" too, so F1 > Polyglot and this menu show the same.
 	// Order per spec: own/external file (lang\*) -> framework file -> English.
 	namespace Lang
 	{
 		constexpr const char* kViewDir = "Data/PrismaUI/views/MCMReplacer/lang";
 		constexpr const char* kMod = "MCMReplacer";
-		TranslationFramework::IV1* g_tf = nullptr;
+		Polyglot::IV1* g_tf = nullptr;
 
 		std::string Upper(std::string s)
 		{
@@ -2061,7 +2061,7 @@ namespace MCME::MCM
 			std::string l = g_tf->GetLanguage(kMod);
 			if (l != "ENGLISH" && l != "OFF" && (choice == "AUTO" || l == choice)) fwCode = l;
 		}
-		if (g_tf)  // F1 > In-Game Translation Framework tells why its choice does not show here
+		if (g_tf)  // F1 > Polyglot tells why its choice does not show here
 			g_tf->SetExternalNote(kMod, use ? std::format("own file lang\\{} has priority", use->js.empty() ? use->data.filename().string() : use->js + ".js").c_str() : nullptr);
 		std::string j = "[";
 		for (size_t i = 0; i < list.size(); ++i) j += (i ? ",[" : "[") + Q(list[i].code) + "," + Q(list[i].shown) + "]";
@@ -2089,19 +2089,19 @@ namespace MCME::MCM
 		SendLangs();
 	}
 
-	// kPostLoad: find the In-Game Translation Framework (soft dependency) and register this menu
+	// kPostLoad: find the Polyglot translation framework (soft dependency) and register this menu
 	void LanguageInit()
 	{
-		Lang::g_tf = TranslationFramework::Get();
+		Lang::g_tf = Polyglot::Get();
 		if (!Lang::g_tf) {
-			logger::info("language: In-Game Translation Framework not installed, own choice only ({})", Lang::Choice());
+			logger::info("language: Polyglot translation framework not installed, own choice only ({})", Lang::Choice());
 			return;
 		}
 		// an existing choice (1.0.9) wins once over the framework's default
 		if (Lang::HasChoice() && Lang::g_tf->IsEnabled() && Lang::Norm(Lang::g_tf->GetSetting(Lang::kMod)) != Lang::Choice())
 			Lang::g_tf->SetLanguage(Lang::kMod, Lang::Choice().c_str());
 		Lang::g_tf->Register(Lang::kMod, "MCM Replacer", nullptr, OnFrameworkLanguage, nullptr);
-		logger::info("language: registered with the In-Game Translation Framework");
+		logger::info("language: registered with the Polyglot translation framework");
 	}
 
 	void SendThemes()
@@ -2713,11 +2713,11 @@ namespace MCME::MCM
 			const auto code = Lang::Norm(p.size() > 1 ? p[1] : std::string());
 			Lang::WriteChoice(code);
 			logger::info("language: {}", code);
-			if (Lang::FwOn()) Lang::g_tf->SetLanguage(Lang::kMod, code.c_str());  // keeps F1 > In-Game Translation Framework in step
+			if (Lang::FwOn()) Lang::g_tf->SetLanguage(Lang::kMod, code.c_str());  // keeps F1 > Polyglot in step
 			SendLangs();  // also when the framework's language did not change (own lang\*.js only)
 			return;
 		}
-		if (v == "langall") {  // every mod that uses the In-Game Translation Framework
+		if (v == "langall") {  // every mod that uses the Polyglot translation framework
 			if (Lang::FwOn()) Lang::g_tf->SetLanguage(nullptr, Lang::Norm(p.size() > 1 ? p[1] : std::string()).c_str());
 			SendLangs();
 			return;
