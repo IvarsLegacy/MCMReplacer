@@ -55,6 +55,8 @@ The look comes from SKSE Menu Framework and its themes.
 
 ## Changelog
 
+- 1.0.6: Includes MCM Replacer 1.1.2. Fix: opening the journal and closing it again right away could crash the game.
+  Fix: restoring a drop-down option whose saved entry is no longer in its list could crash the game (The New Gentleman).
 - 1.0.5: New: languages through Polyglot (optional): this menu follows the language picked for MCM Replacer in
   F1 > Polyglot, German included. Without Polyglot nothing changes. Includes MCM Replacer 1.1.0.
 - 1.0.4: New: Profiles & Saving > Removed mods. Mods you uninstalled that still have saved settings are listed there

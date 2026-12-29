@@ -40,6 +40,7 @@ GPL-3.0 (built with CommonLibSSE-NG). Source code: [url=https://github.com/Ivars
 
 [size=4][b]Changelog[/b][/size]
 [list]
+[*][b]1.0.6[/b] - Includes MCM Replacer 1.1.2. [b]Fix:[/b] opening the journal and closing it again right away could crash the game. [b]Fix:[/b] restoring a drop-down option could crash the game when the saved entry was no longer in that option's list (seen with The New Gentleman); such an option now keeps its current value.
 [*][b]1.0.5[/b] - [b]New:[/b] languages through Polyglot - In-Game Translation Framework (optional). With it installed, this menu shows the language picked for MCM Replacer in F1 > Polyglot, switched live. German included. Without Polyglot nothing changes. Includes MCM Replacer 1.1.0.
 [*][b]1.0.4[/b] - [b]New:[/b] Profiles & Saving > Removed mods - mods you uninstalled that still have saved settings are listed there with a Forget button. Before, every load reported them as not found and there was no way to clear them in the menu. Includes MCM Replacer 1.0.9.
 [*][b]1.0.3[/b] - [b]Fix:[/b] when a mod reset its page later (after a short wait, a message box or from an event - ForcePageReset), the page was only redrawn at the next click. It is redrawn right away now. Fix: accented texts saved in the old Windows encoding (e.g. French) could show as "?" - they are converted to proper UTF-8 now. Includes MCM Replacer 1.0.8.

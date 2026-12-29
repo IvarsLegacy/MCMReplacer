@@ -72,6 +72,7 @@ Saved settings and profiles live in [i]Documents\My Games\Skyrim Special Edition
 
 [size=4][b]Changelog[/b][/size]
 [list]
+[*][b]1.1.2[/b] - [b]Fix:[/b] opening the pause menu's journal and closing it again right away could crash the game (MCM Replacer added its Mod Configuration hook to a journal that was already closing). The hook is now only added to a journal that is still open.
 [*][b]1.1.1[/b] - [b]Fix:[/b] restoring a drop-down option could crash the game when the saved entry was no longer in that option's list (seen with The New Gentleman: each race group has its own list, and an index from a longer list crashed TNG). Such an option now keeps its current value and the log says so.
 [*][b]1.1.0[/b] - New: works with the Polyglot translation framework (optional, its own mod). An "All mods" row under Profiles & Saving > Language switches this menu and every mod that uses Polyglot (Heartbound, Legende) at once, without a restart. New: German translation (used with Polyglot). Without Polyglot nothing changes.
 [*][b]1.0.9[/b] - New: language switch under Profiles & Saving > Language; a language is one small file in the lang folder (see Features > Languages). French translation by KolimaSky included. New: Profiles & Saving > Removed mods lists mods you uninstalled that still have saved settings, with a Forget button - before, every load reported them as not found and there was no way to clear them in the menu.

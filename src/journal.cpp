@@ -36,7 +36,11 @@ namespace MCME::Journal
 		void Patch()
 		{
 			auto ui = RE::UI::GetSingleton();
-			auto menu = ui ? ui->GetMenu(RE::JournalMenu::MENU_NAME) : nullptr;
+			// The task runs a frame after the open event. If the journal closed in between, its movie is
+			// being torn down and CreateFunction writes through a null pointer (29.12. crash report,
+			// SkyrimSE.exe+10EA1C7 under Journal::Patch). Only patch a journal that is still open.
+			if (!ui || !ui->IsMenuOpen(RE::JournalMenu::MENU_NAME)) return;
+			auto menu = ui->GetMenu(RE::JournalMenu::MENU_NAME);
 			auto movie = menu ? menu->uiMovie : nullptr;
 			if (!movie || !View::Available()) return;  // no Prisma UI view: SkyUI's panel stays
 			static RE::GPtr<OpenHandler> handler(new OpenHandler());
