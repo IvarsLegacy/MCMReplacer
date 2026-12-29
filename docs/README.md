@@ -115,6 +115,9 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 
 ## Changelog
 
+- 1.1.1: Fix: restoring a drop-down option could crash the game when the saved entry was no longer in that option's list
+  (seen with The New Gentleman: each race group has its own list, and an index from a longer list crashed TNG). Such an
+  option now keeps its current value and the log says so.
 - 1.1.0: New: works with the Polyglot translation framework (optional) - an "All mods" row on the Language page
   switches this menu and every mod that uses Polyglot (Heartbound, Legende) at once, without a restart. New: German
   (used with Polyglot). Without Polyglot nothing changes.

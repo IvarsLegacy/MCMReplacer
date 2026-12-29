@@ -1676,6 +1676,10 @@ namespace MCME::MCM
 								if (Tr(list[i]) == Tr(want)) byText = static_cast<int>(i);
 							if (byText >= 0 && byText != *sel) logger::info("restore {}: menu '{}' entry '{}' is index {} (saved {})", mod, text, want, byText, *sel);
 							if (byText >= 0) *sel = byText;
+							// The list is known but the saved entry is not in it: the saved index belongs to another list
+							// (29.12.: TNG race groups, each with its own list; index 6 into a shorter list crashed
+							// TheNewGentleman.dll in SetRgAddon). Keep what the mod has.
+							else if (!list.empty()) *sel = -1;
 							if (*sel < 0 && g_run && g_run->obj) {
 								auto p = Ints(Var(g_run->obj.get(), "_menuParams"));
 								*sel = p.empty() ? 0 : p[0];  // not found: keep what the mod has
