@@ -2916,6 +2916,14 @@ namespace MCME::MCM
 			for (auto& c : g_configs) logger::info("  mod: {} | {} | {}{}", c.name, Tr(c.name), c.script, c.helper ? " (MCM Helper)" : "");
 			return;
 		}
+		if (a == "dump") {  // the page as read: pages, title and every option that is not empty
+			std::scoped_lock l(g_lock);
+			logger::info("  dump: page '{}' #{} of {} pages, title '{}'", g_page, g_pageIdx, g_pages.size(), g_title);
+			for (auto& p : g_pages) logger::info("    page: '{}'", p);
+			for (size_t i = 0; i < g_opts.size(); ++i)
+				if (g_opts[i].type != kEmpty) logger::info("    opt {}: type {} flags {} '{}' str '{}' num {}", i, g_opts[i].type, g_opts[i].flags, g_opts[i].text, g_opts[i].str, g_opts[i].num);
+			return;
+		}
 		Action(a);
 	}
 }
