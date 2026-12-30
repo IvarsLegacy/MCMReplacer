@@ -29,6 +29,7 @@ Every SkyUI MCM inside SKSE Menu Framework. Your settings are saved and restored
 [*]SKSE64 and Address Library for SKSE Plugins
 [*]Skyrim SE 1.5.97 or AE 1.6.x (main file, one file for both). For Skyrim 1.7.104 there is an untested beta file; it needs a version of SKSE Menu Framework that runs on 1.7.
 [*]Optional: [url=https://www.nexusmods.com/skyrimspecialedition/mods/206007]Polyglot - In-Game Translation Framework[/url], for German and one language switch for all mods
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/198485]Mod Atlas[/url] - optional, shows the in-game guide
 [/list]
 Prisma UI or Magelight UI is not needed.
 

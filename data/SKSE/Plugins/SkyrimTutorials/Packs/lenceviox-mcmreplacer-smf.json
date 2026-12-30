@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "id": "lenceviox-mcmreplacer-smf",
+  "title": "MCM Replacer - SKSE Menu Framework Edition",
+  "version": "1.0.0",
+  "requires_file": "SKSE/Plugins/MCMReplacerSMF.dll",
+  "documented_mod_version": "1.0.6",
+  "articles": [
+    {
+      "id": "overview",
+      "is_overview": true,
+      "category": "Interface & Menus",
+      "subject": "MCM Replacer - SKSE Menu Framework Edition",
+      "title": "What this edition does",
+      "text": "This edition puts the settings of every mod with an MCM inside SKSE Menu Framework. Press F1 (SKSE Menu Framework's key, unless you changed it) and open MCM Replacer > Mod settings. That is the only menu of this mod; the pause menu's Mod Configuration stays SkyUI's normal panel.\n\nBehind it runs the engine of MCM Replacer: it talks to each mod's own menu script, and it saves every setting you change and puts it back after you load a save or start a new game. The mods' menus are shown inside SKSE Menu Framework, but they keep working exactly as their authors made them.\n\nPages and option types are all there: toggles, sliders, drop-down lists, text input, colors, key bindings, buttons and the mods' own messages.",
+      "tags": [
+        "mcm",
+        "f1",
+        "skse menu framework",
+        "settings"
+      ]
+    },
+    {
+      "id": "using",
+      "category": "Interface & Menus",
+      "subject": "MCM Replacer - SKSE Menu Framework Edition",
+      "title": "Using the menu",
+      "group": "Getting around",
+      "text": "On the left is the mod list with a search field, your pinned mods on top and your own names. Mods you hid are behind \"Show N hidden\".\n\nPick a mod and choose a page. Point at an option and its help text appears below the page. Right-click an option to set it back to its default value.\n\nBinding a key: select the key option and press the new key on keyboard, mouse or controller. Esc or the controller's Back button cancels. The Wait key (T) or the Back button over a key option unbinds it, where the mod allows that.\n\nThe look comes from SKSE Menu Framework and its themes.",
+      "tags": [
+        "search",
+        "default",
+        "keys",
+        "unbind"
+      ]
+    },
+    {
+      "id": "saving",
+      "category": "Interface & Menus",
+      "subject": "MCM Replacer - SKSE Menu Framework Edition",
+      "title": "Saving, profiles and start buttons",
+      "group": "Saving and profiles",
+      "text": "Every change is saved at once and restored in the background after loading a save or starting a new game. On a mod's page you can untick Restore on load, use Forget saved, pin or rename the mod, hide it, or choose how its start button is handled.\n\nUnder Profiles & Saving you can restore now, save, load and delete profiles, pick a start profile that is loaded in every new game, and decide whether start buttons of mods are pressed for you in a new game (Off, Ask or Auto). Removed mods lists uninstalled mods that still have saved settings, each with a Forget button.",
+      "tags": [
+        "save",
+        "restore",
+        "profile",
+        "start profile"
+      ]
+    },
+    {
+      "id": "tips",
+      "category": "Interface & Menus",
+      "subject": "MCM Replacer - SKSE Menu Framework Edition",
+      "title": "Good to know",
+      "group": "Help",
+      "text": "- Do not install this edition together with MCM Replacer unless you want both menus. If you do, let MCM Replacer overwrite this mod's files; both menus then share the same saved settings.\n- A page opens as fast as the mod's own script answers.\n- With Polyglot installed, this menu follows the language picked for MCM Replacer in F1 > Polyglot.\n- Saved settings live in Documents\\My Games\\Skyrim Special Edition\\SKSE\\MCMReplacer, and the log is MCMReplacer.log in the SKSE folder next to it.",
+      "tags": [
+        "help",
+        "log",
+        "polyglot"
+      ]
+    }
+  ]
+}

@@ -25,6 +25,9 @@ Copy-Item "$proj\view\MCMReplacer\lang\*.js" "$stage\PrismaUI\views\MCMReplacer\
 # German for the Polyglot translation framework (used only when Polyglot is installed)
 New-Item -ItemType Directory -Force "$stage\SKSE\Plugins\Polyglot\MCMReplacer" | Out-Null
 Copy-Item "$proj\data\SKSE\Plugins\Polyglot\MCMReplacer\GERMAN.txt" "$stage\SKSE\Plugins\Polyglot\MCMReplacer\"
+# in-game guide for Mod Atlas (optional mod; the file does nothing without it)
+New-Item -ItemType Directory -Force "$stage\SKSE\Plugins\SkyrimTutorials\Packs" | Out-Null
+Copy-Item "$proj\data\SKSE\Plugins\SkyrimTutorials\Packs\lenceviox-mcmreplacer.json" "$stage\SKSE\Plugins\SkyrimTutorials\Packs\"
 Copy-Item $pex "$stage\Scripts\"
 Copy-Item "$proj\papyrus\MCMReplacer.psc" "$stage\Source\Scripts\"
 Copy-Item "$proj\docs\LICENSE.txt" "$stage\SKSE\Plugins\MCMReplacer-LICENSE.txt"
@@ -60,6 +63,8 @@ if (Test-Path $smf) {
     # German for the menu (used only when Polyglot is installed; the same file as the main edition)
     New-Item -ItemType Directory -Force "$stage\SKSE\Plugins\Polyglot\MCMReplacer" | Out-Null
     Copy-Item "$proj\data\SKSE\Plugins\Polyglot\MCMReplacer\GERMAN.txt" "$stage\SKSE\Plugins\Polyglot\MCMReplacer\"
+    New-Item -ItemType Directory -Force "$stage\SKSE\Plugins\SkyrimTutorials\Packs" | Out-Null
+    Copy-Item "$proj\data\SKSE\Plugins\SkyrimTutorials\Packs\lenceviox-mcmreplacer-smf.json" "$stage\SKSE\Plugins\SkyrimTutorials\Packs\"
     $szip = "$dist\MCM_Replacer_SKSE_Menu_Framework_Edition-$sver.zip"
     Compress-Archive -Path "$stage\*" -DestinationPath $szip
     Remove-Item $stage -Recurse -Force

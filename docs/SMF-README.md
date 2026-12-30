@@ -26,7 +26,7 @@ mod - there is no extra menu window. The pause menu's "Mod Configuration" stays 
   it needs a version of SKSE Menu Framework that runs on 1.7.
 
 Prisma UI or Magelight UI is not needed. Optional: Polyglot - In-Game Translation Framework. With it, this menu shows
-the language picked for MCM Replacer in F1 > Polyglot (German included, switched live).
+the language picked for MCM Replacer in F1 > Polyglot (German included, switched live). Optional: Mod Atlas shows an in-game guide to this menu.
 
 ## With MCM Replacer
 

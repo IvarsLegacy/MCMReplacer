@@ -41,6 +41,7 @@ Do not use the 1.7 beta on SE 1.5.97 or AE 1.6.x - use the main file there.
 [*][url=https://www.nexusmods.com/skyrimspecialedition/mods/32444]Address Library for SKSE Plugins[/url]
 [*][url=https://www.nexusmods.com/skyrimspecialedition/mods/12604]SkyUI[/url]
 [*][url=https://www.nexusmods.com/skyrimspecialedition/mods/148718]Prisma UI[/url] [b]or[/b] Magelight UI (one of the two is enough; with both installed Prisma UI is used, set UIHost = magelight in Data\SKSE\Plugins\MCMReplacer.ini to use Magelight UI)
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/198485]Mod Atlas[/url] - optional, shows the in-game guide
 [/list]
 
 [size=4][b]How to use[/b][/size]

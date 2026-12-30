@@ -35,6 +35,7 @@ saves every setting you change and restores it after loading a save or in a new 
 - [Address Library for SKSE Plugins](https://www.nexusmods.com/skyrimspecialedition/mods/32444)
 - [SkyUI](https://www.nexusmods.com/skyrimspecialedition/mods/12604)
 - [Prisma UI](https://www.nexusmods.com/skyrimspecialedition/mods/148718) **or** Magelight UI (one of the two is enough)
+- Optional: [Mod Atlas](https://www.nexusmods.com/skyrimspecialedition/mods/198485) shows an in-game guide to this menu
 
 ## Use
 

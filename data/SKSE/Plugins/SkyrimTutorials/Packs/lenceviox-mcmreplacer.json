@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "id": "lenceviox-mcmreplacer",
+  "title": "MCM Replacer",
+  "version": "1.0.0",
+  "requires_file": "SKSE/Plugins/MCMReplacer.dll",
+  "documented_mod_version": "1.1.2",
+  "articles": [
+    {
+      "id": "overview",
+      "is_overview": true,
+      "category": "Interface & Menus",
+      "subject": "MCM Replacer",
+      "title": "What MCM Replacer does",
+      "text": "MCM Replacer swaps SkyUI's Mod Configuration panel for one fast menu that holds the settings of all your mods. Every mod with an MCM shows up in a single list on the left, with a search field on top, and its pages and options open on the right.\n\nThe big difference to SkyUI: the menu remembers everything you change. Each setting is written to disk the moment you change it, and after you load a save or start a new game, MCM Replacer quietly puts your settings back in the background. No more clicking through fifty menus for every new character.\n\nThere is also no limit of 128 menus. SkyUI can only register so many, but MCM Replacer finds the mods directly, so menus that were hidden by that limit appear as well.\n\nNothing is added to your saves and no mod's menu script is replaced, so you can install or remove it at any time, even in the middle of a playthrough.",
+      "tags": [
+        "mcm",
+        "mod configuration",
+        "settings",
+        "skyui"
+      ]
+    },
+    {
+      "id": "opening",
+      "category": "Interface & Menus",
+      "subject": "MCM Replacer",
+      "title": "Opening the menu",
+      "group": "Getting around",
+      "text": "Open the pause menu (Esc) and choose Mod Configuration, exactly where SkyUI's menu used to be. MCM Replacer opens instead of SkyUI's panel.\n\nWant SkyUI's original panel for a moment? Hold Shift while you click Mod Configuration.\n\nIf you use Risa's All In One Menu, its launcher gets a Mod Configuration button as well, and you can give it a Risa hotkey of your own.",
+      "tags": [
+        "open",
+        "shift",
+        "risa"
+      ]
+    },
+    {
+      "id": "list",
+      "category": "Interface & Menus",
+      "subject": "MCM Replacer",
+      "title": "The mod list and its pages",
+      "group": "Getting around",
+      "text": "The left side lists every mod with a menu, sorted by the names you see. Type into the search field to find a mod quickly; it searches the mod's own name and any name you gave it yourself.\n\nClick a mod and its pages appear as tabs along the top. MCM Replacer jumps to the first page right away, so you rarely see an empty title screen. Some mods only show a logo or picture on their first screen; those pictures are not drawn, so just pick a page tab.\n\nEvery kind of option works like in SkyUI: toggles, sliders, drop-down lists, text input, colors, key bindings and buttons. When a mod asks a question or shows a message, it appears inside the menu. Point at an option to read its help text.\n\nA page opens as quickly as the mod's own script answers. Most open in well under a second; a mod that is slow in SkyUI stays slow here.",
+      "tags": [
+        "search",
+        "pages",
+        "options"
+      ]
+    },
+    {
+      "id": "controls",
+      "category": "Interface & Menus",
+      "subject": "MCM Replacer",
+      "title": "Controller and keyboard",
+      "group": "Getting around",
+      "text": "The whole menu works with a controller:\n- D-pad or left stick: move between options\n- A: select or change an option\n- B: back\n- X: reset the option to its default\n- Y: open Profiles & Saving\n- LB / RB: previous / next page\n\nWith mouse and keyboard you simply click. The mouse wheel scrolls the page.\n\nBinding a key: select a key option and press the new key on your keyboard, mouse or controller. Esc cancels. To unbind a key, point at the option and press the Wait key (T) or the controller's Back button, the same as in SkyUI. This only works where the mod allows a key to be empty.",
+      "tags": [
+        "controller",
+        "gamepad",
+        "keys",
+        "hotkey",
+        "unbind"
+      ]
+    },
+    {
+      "id": "saving",
+      "category": "Interface & Menus",
+      "subject": "MCM Replacer",
+      "title": "How your settings are saved and restored",
+      "group": "Saving and profiles",
+      "text": "You do not have to do anything: every change you make is saved immediately. When you load a save or start a new game, MCM Replacer restores your settings in the background a few seconds later. If a mod's page hangs, only that mod is skipped and the rest goes on.\n\nOn each mod's page you find a few extra buttons:\n- Restore on load: untick it to leave this mod out of restoring.\n- Forget saved: throws away what was saved for this mod.\n\nUninstalled a mod? Its saved settings are listed under Profiles & Saving > Removed mods, where a Forget button clears them.\n\nAnother tool that restores MCM settings (MCM Recorder playback, MCM Save Restore and similar) does the same job. Use only one of them, otherwise both set the same options twice.",
+      "tags": [
+        "save",
+        "restore",
+        "remember"
+      ]
+    },
+    {
+      "id": "profiles",
+      "category": "Interface & Menus",
+      "subject": "MCM Replacer",
+      "title": "Profiles and the start profile",
+      "group": "Saving and profiles",
+      "text": "Profiles & Saving sits at the top of the mod list. There you can save the settings of all your mods into a named profile and load it again later, in this playthrough or a completely different one.\n\nPick a profile as your start profile and it is loaded automatically in every new game, right after character creation, without opening the menu. Mods or options that are missing are simply listed, never a problem.\n\nThe first new game with a start profile takes a little longer, because MCM Replacer learns how each mod looks in a fresh game. From the second new game on it only opens the mods whose values really differ, which is much faster.\n\nRestore now applies your saved settings again on the spot.",
+      "tags": [
+        "profile",
+        "start profile",
+        "new game"
+      ]
+    },
+    {
+      "id": "start-buttons",
+      "category": "Interface & Menus",
+      "subject": "MCM Replacer",
+      "title": "Start buttons",
+      "group": "Saving and profiles",
+      "text": "Some mods do nothing until you press their start or enable button once. In a new game MCM Replacer can find those buttons and press them for you. Under Profiles & Saving choose:\n- Off: never press start buttons\n- Ask: ask you for each one\n- Auto: press them without asking\n\n\"Never ask\" on a mod leaves it alone for good, for mods you only want to start yourself.\n\nStart buttons are only recognised on short pages, where a start option has hardly anything else around it, so normal options are never pressed by mistake. Press any other start button once yourself and it is remembered for the next new game.",
+      "tags": [
+        "start",
+        "enable",
+        "new game"
+      ]
+    },
+    {
+      "id": "own-list",
+      "category": "Interface & Menus",
+      "subject": "MCM Replacer",
+      "title": "Your own order and names",
+      "group": "Make it yours",
+      "text": "On a mod's page you can tidy up the list to your liking:\n- Pin to top: puts the mod at the top of the list. The arrow buttons change the order of the pinned mods.\n- Rename: gives the mod a name of your own in the list. Leave it empty to get the mod's own name back. Search finds both names.\n- Hide from list: hides a mod you never need. Hidden mods come back through the \"Show N hidden\" entry at the end of the list.\n\nYour order and names are the same in every save.",
+      "tags": [
+        "pin",
+        "rename",
+        "hide",
+        "order"
+      ]
+    },
+    {
+      "id": "looks",
+      "category": "Interface & Menus",
+      "subject": "MCM Replacer",
+      "title": "Looks, text size and language",
+      "group": "Make it yours",
+      "text": "Under Profiles & Saving you can change how the menu looks and reads:\n- Look: Default, Nordic (close to Skyrim's own menus), Parchment, Frost, Ebony and Dwemer.\n- Text size: from 90 to 150 percent.\n- Language: the menu's own buttons and texts in English, French or German. The mods' own pages keep whatever language the mods come in.\n\nWith the free Polyglot translation framework installed, the Language page gets an \"All mods\" row that switches this menu and every other mod using Polyglot at the same moment.",
+      "tags": [
+        "theme",
+        "look",
+        "font size",
+        "language",
+        "polyglot"
+      ]
+    },
+    {
+      "id": "tips",
+      "category": "Interface & Menus",
+      "subject": "MCM Replacer",
+      "title": "Tips and if something looks wrong",
+      "group": "Help",
+      "text": "- A page stays empty: give the mod's script a few seconds, especially right after loading a save while settings are being restored. If it never fills in, the log below tells which mod did not answer.\n- A mod's menu does not appear at all: it needs SkyUI's menu script to be running, which can take a moment after loading.\n- A setting came back that you did not want: open that mod's page and use Forget saved, or untick Restore on load.\n- Playing with Mod Organizer 2? In Data\\SKSE\\Plugins\\MCMReplacer.ini you can set ModNames = mo2 to see your MO2 folder names in the list.\n- Saved settings and profiles live outside your saves in Documents\\My Games\\Skyrim Special Edition\\SKSE\\MCMReplacer. Delete that folder to start from scratch.\n- When you report a problem, the log is Documents\\My Games\\Skyrim Special Edition\\SKSE\\MCMReplacer.log.",
+      "tags": [
+        "problem",
+        "empty page",
+        "log",
+        "help"
+      ]
+    }
+  ]
+}
