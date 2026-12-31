@@ -19,7 +19,7 @@ Every SkyUI MCM inside SKSE Menu Framework. Your settings are saved and restored
 [*][b]Profiles[/b] - save the settings of all mods into a profile, load it later or use it as start profile for every new game.
 [*][b]Start buttons[/b] - some mods only run after you press their start button once. In a new game this mod finds these buttons and presses them for you (Off / Ask / Auto).
 [*][b]Your own list[/b] - pin mods to the top in your order, give them your own names, hide the ones you never use.
-[*][b]Languages[/b] - with the optional [b]Polyglot - In-Game Translation Framework[/b] installed, this menu follows the language picked for MCM Replacer in F1 > Polyglot (live, no restart). German is included. Mod names and MCM pages come from the mods themselves.
+[*][b]Languages[/b] - with the optional [b]Polyglot - In-Game Translation Framework[/b] installed, this menu follows the language picked for MCM Replacer in F1 > Polyglot (live, no restart). German and Russian (by 64Saratov) are included. Mod names and MCM pages come from the mods themselves.
 [/list]
 
 [size=4][b]Requirements[/b][/size]
@@ -28,7 +28,7 @@ Every SkyUI MCM inside SKSE Menu Framework. Your settings are saved and restored
 [*]SkyUI (the mods' MCM scripts need it)
 [*]SKSE64 and Address Library for SKSE Plugins
 [*]Skyrim SE 1.5.97 or AE 1.6.x (main file, one file for both). For Skyrim 1.7.104 there is an untested beta file; it needs a version of SKSE Menu Framework that runs on 1.7.
-[*]Optional: [url=https://www.nexusmods.com/skyrimspecialedition/mods/206007]Polyglot - In-Game Translation Framework[/url], for German and one language switch for all mods
+[*]Optional: [url=https://www.nexusmods.com/skyrimspecialedition/mods/206007]Polyglot - In-Game Translation Framework[/url], for German, Russian and one language switch for all mods
 [*][url=https://www.nexusmods.com/skyrimspecialedition/mods/198485]Mod Atlas[/url] - optional, shows the in-game guide
 [/list]
 Prisma UI or Magelight UI is not needed.
@@ -41,6 +41,7 @@ GPL-3.0 (built with CommonLibSSE-NG). Source code: [url=https://github.com/Ivars
 
 [size=4][b]Changelog[/b][/size]
 [list]
+[*][b]1.0.7[/b] - Includes MCM Replacer 1.1.3. [b]New:[/b] Russian translation by 64Saratov (with Polyglot). [b]New:[/b] an in-game guide to the menu for Mod Atlas (optional).
 [*][b]1.0.6[/b] - Includes MCM Replacer 1.1.2. [b]Fix:[/b] opening the journal and closing it again right away could crash the game. [b]Fix:[/b] restoring a drop-down option could crash the game when the saved entry was no longer in that option's list (seen with The New Gentleman); such an option now keeps its current value.
 [*][b]1.0.5[/b] - [b]New:[/b] languages through Polyglot - In-Game Translation Framework (optional). With it installed, this menu shows the language picked for MCM Replacer in F1 > Polyglot, switched live. German included. Without Polyglot nothing changes. Includes MCM Replacer 1.1.0.
 [*][b]1.0.4[/b] - [b]New:[/b] Profiles & Saving > Removed mods - mods you uninstalled that still have saved settings are listed there with a Forget button. Before, every load reported them as not found and there was no way to clear them in the menu. Includes MCM Replacer 1.0.9.

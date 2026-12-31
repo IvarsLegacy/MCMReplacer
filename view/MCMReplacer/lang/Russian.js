@@ -1,0 +1,123 @@
+// MCM Replacer - Russian translation by 64Saratov.
+// Pick it in the menu: Profiles & Saving > Language. "name" is the text on that button.
+window.MCM_LANG = {
+  name: "Русский",
+  // Точная замена текста (HTML и JS)
+  exact: {
+    "Mod Settings": "Настройки модов",
+    "loading …": "загрузка …",
+    "Restore on load": "Восстанавливать при загрузке",
+    "Forget saved": "Забыть сохранённое",
+    "Rename": "Переименовать",
+    "Controller: A select · B back · X default · Back unmap key · LB/RB page · Y profiles · Start close  |  Mouse: right-click = default · T unmaps a key":
+      "Геймпад: A выбрать · B назад · X по умолчанию · Back сбросить клавишу · LB/RB страница · Y профили · Start закрыть  |  Мышь: правая кнопка = по умолчанию · T сбрасывает клавишу",
+    "★ Profiles & Saving": "★ Профили и сохранение",
+    "Profiles & Saving": "Профили и сохранение",
+    "Hide hidden mods": "Скрыть скрытые моды",
+    "No match": "Нет совпадений",
+    "Select a mod": "Выберите мод",
+    "Pick a mod on the left. Profiles are under \"Profiles & Saving\" at the top.":
+      "Выберите мод слева. Профили — наверху, в разделе «Профили и сохранение».",
+    "Pick a page above.": "Выберите страницу наверху.",
+    "No options on this page.": "На этой странице нет настроек.",
+    "1 setting saved": "Сохранено настроек: 1",
+    "Nothing saved yet": "Пока ничего не сохранено",
+    "Show in list again": "Снова показать в списке",
+    "Hide from list": "Скрыть из списка",
+    "Unpin": "Открепить",
+    "Pin to top": "Закрепить наверху",
+    "Forget": "Забыть",
+    "Automatic": "Автоматически",
+    "Restore now": "Восстановить сейчас",
+    "Start profile for new games": "Стартовый профиль для новых игр",
+    "No start profile": "Нет стартового профиля",
+    "Start buttons": "Стартовые кнопки",
+    "Off": "Выкл.",
+    "Ask": "Спросить",
+    "Auto": "Авто",
+    "Find start buttons now": "Найти стартовые кнопки сейчас",
+    "Look": "Оформление",
+    "Default": "По умолчанию",
+    "Text size": "Размер текста",
+    "Makes all text in this menu smaller or larger.": "Уменьшает или увеличивает весь текст в этом меню.",
+    "Small": "Мелкий",
+    "Normal": "Обычный",
+    "Large": "Крупный",
+    "Larger": "Ещё крупнее",
+    "Largest": "Самый крупный",
+    "SkyUI's own menu": "Собственное меню SkyUI",
+    "Hold Shift while you choose Mod Configuration in the pause menu to open SkyUI's original menu instead of this one.":
+      "Удерживайте Shift, выбирая «Конфигурацию модов» в меню паузы, чтобы открыть вместо этого меню оригинальное меню SkyUI.",
+    "Save profile": "Сохранить профиль",
+    "Saves every setting of every mod into a profile. This takes a few minutes; you can close the menu and keep playing meanwhile.":
+      "Сохраняет настройки каждого мода в профиль. Это занимает несколько минут; меню можно закрыть и продолжать играть.",
+    "Save all to profile": "Сохранить всё в профиль",
+    "Load profile": "Загрузить профиль",
+    "No profiles yet.": "Профилей пока нет.",
+    "(start profile)": "(стартовый профиль)",
+    "Load": "Загрузить",
+    "Use as start profile": "Сделать стартовым профилем",
+    "Delete": "Удалить",
+    "(default)": "(по умолчанию)",
+    "Cancel": "Отмена",
+    "OK": "OK",
+    "Name in the list": "Имя в списке",
+    "Press a new key …\nEsc cancels.": "Нажмите новую клавишу …\nEsc отменяет.",
+    "Unmap key": "Сбросить клавишу",
+    "Start all": "Запустить все",
+    "Not now": "Не сейчас",
+    "Never ask": "Не спрашивать",
+    "Virtual key": "Виртуальная клавиша",
+    "Language": "Язык",
+    "This mod seems to wait for its start button:": "Этот мод, похоже, ждёт нажатия своей стартовой кнопки:",
+    "These mods seem to wait for their start button:":
+      "Эти моды, похоже, ждут нажатия своих стартовых кнопок:",
+    "Press it now? (Profiles & Saving > Start buttons: Off / Ask / Auto)":
+      "Нажать сейчас? (Профили и сохранение > Стартовые кнопки: Выкл. / Спросить / Авто)",
+    "Press them now? (Profiles & Saving > Start buttons: Off / Ask / Auto)":
+      "Нажать сейчас? (Профили и сохранение > Стартовые кнопки: Выкл. / Спросить / Авто)",
+    "\"Never ask\": you start it yourself when you want.":
+      "«Не спрашивать»: вы запускаете его сами, когда захотите.",
+    "\"Never ask\": you start them yourself when you want.": "«Не спрашивать»: вы запускаете их сами, когда захотите."
+  },
+  // Подсказки-атрибуты (title) и поля (placeholder)
+  attrs: {
+    "Search mods …": "Поиск модов …",
+    "Close (Esc)": "Закрыть (Esc)",
+    "Move up": "Выше",
+    "Move down": "Ниже",
+    "Your own name for this mod in the list": "Своё имя для этого мода в списке",
+    "Remembered buttons (start/enable, load preset) are pressed on load before the values":
+      "Запомненные кнопки (запуск/включение, загрузка пресета) нажимаются при загрузке перед значениями",
+    "saved settings": "сохранённые настройки"
+  },
+  // Динамические тексты с числами и именами
+  patterns: [
+    [/^Show (\d+) hidden$/, "Показать скрытые: $1"],
+    [/^(\d+) mods, (\d+) found$/, "Модов: $1, найдено: $2"],
+    [/^(\d+) mods$/, "Модов: $1"],
+    [/^(\d+) settings saved$/, "Сохранено настроек: $1"],
+    [/^Key (\d+)$/, "Клавиша $1"],
+    [/^Buttons \((\d+)\): press automatically$/, "Кнопки ($1): нажимать автоматически"],
+    [/^Buttons \((\d+)\): start myself$/, "Кнопки ($1): запускать самому"],
+    [/^Buttons \((\d+)\): never press$/, "Кнопки ($1): не нажимать"],
+    [/^Default \((.+)\)$/, "По умолчанию ($1)"],
+    [/^Original: (.+)\. Leave empty for the original name\.$/,
+      "Оригинал: $1. Оставьте пустым, чтобы оставить исходное имя."],
+    [/^Delete profile "(.+)"\?$/, "Удалить профиль „$1“?"],
+    [/^Forget the saved settings of "(.+)"\?\nThey will no longer be restored on load\. The current values in the game stay as they are\.$/,
+      "Забыть сохранённые настройки „$1“?\nОни больше не будут восстанавливаться при загрузке. Текущие значения в игре останутся как есть."],
+    [/^Load profile "(.+)"\?\nAll mods are set to the values from the profile\. Menus that no longer exist are listed afterwards\.$/,
+      "Загрузить профиль „$1“?\nВсе моды получат значения из профиля. Меню, которых больше нет, будут перечислены после загрузки."],
+    [/^Every setting you change here is saved right away and restored automatically after loading a save or in a new game\. Saved: (\d+) settings in (\d+) mods\. To leave out a single mod, untick "Restore on load" at the top of its page\.$/,
+      "Все изменения здесь сохраняются сразу и автоматически восстанавливаются после загрузки сохранения или в новой игре. Сохранено настроек: $1, модов: $2. Чтобы пропустить отдельный мод, снимите наверху его страницы галочку «Восстанавливать при загрузке»."],
+    [/^Loaded automatically in the background in a new game once character creation is done, without opening the menu\. The automatically saved settings are applied on top\. Current: none\.$/,
+      "Загружается автоматически в фоне в новой игре после создания персонажа, без открытия меню. Автоматически сохранённые настройки применяются поверх. Текущий: нет."],
+    [/^Loaded automatically in the background in a new game once character creation is done, without opening the menu\. The automatically saved settings are applied on top\. Current: "(.+)"\.$/,
+      "Загружается автоматически в фоне в новой игре после создания персонажа, без открытия меню. Автоматически сохранённые настройки применяются поверх. Текущий: „$1“."],
+    [/^Some mods only run after you press their start button once \(e\.g\. Bathing in Skyrim\)\. In a new game the menu looks for such buttons once character creation is done\. Off: do nothing\. Ask: show the list and ask once\. Auto: press them right away\. A button you press yourself is always remembered and pressed again in the next new game\.$/,
+      "Некоторые моды работают, только если один раз нажать их стартовую кнопку (например, Bathing in Skyrim). В новой игре меню ищет такие кнопки после создания персонажа. Выкл.: ничего не делать. Спросить: показать список и спросить один раз. Авто: нажать сразу. Нажатая вами кнопка всегда запоминается и нажимается снова в следующей новой игре."],
+    [/^Pick a look for this menu\. More looks can be added as \.css files in Data\\PrismaUI\\views\\MCMReplacer\\themes \(see the README\)\.$/,
+      "Выберите оформление для этого меню. Другие оформления добавляются файлами .css в Data\\PrismaUI\\views\\MCMReplacer\\themes (см. README)."]
+  ]
+};

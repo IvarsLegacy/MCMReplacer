@@ -4,7 +4,7 @@
   "title": "MCM Replacer - SKSE Menu Framework Edition",
   "version": "1.0.0",
   "requires_file": "SKSE/Plugins/MCMReplacerSMF.dll",
-  "documented_mod_version": "1.0.6",
+  "documented_mod_version": "1.0.7",
   "articles": [
     {
       "id": "overview",

@@ -71,7 +71,7 @@ your mod manager stays when you update MCM Replacer.
 ## Translations
 
 Profiles & Saving > Language switches the menu's own texts (buttons, the Profiles & Saving page, dialogs) at once.
-English and French (by KolimaSky) come with the mod. Mod names and the MCM pages themselves are never changed by
+English, French (by KolimaSky) and Russian (by 64Saratov) come with the mod. Mod names and the MCM pages themselves are never changed by
 it - they come from the mods and their own translation files.
 
 Add a language: copy `Data\PrismaUI\views\MCMReplacer\lang\French.js` to a new file in the same folder (plain file
@@ -82,8 +82,8 @@ from the file stays English. Made as its own small mod with your mod manager, a 
 One language for several mods: with the free Polyglot translation framework installed (optional, its own mod), the
 Language page gets an "All mods" row. It switches this menu and every other mod that uses Polyglot (e.g. Heartbound,
 Legende) at the same moment, without a restart. F1 > Polyglot shows the same choice, there also for each mod on its
-own. German for this menu comes as a Polyglot file (`Data\SKSE\Plugins\Polyglot\MCMReplacer\GERMAN.txt`) and is used
-only when Polyglot is installed. A file of your own in the lang folder always wins over the Polyglot file. Without
+own. German and Russian for this menu also come as Polyglot files (`Data\SKSE\Plugins\Polyglot\MCMReplacer\GERMAN.txt`,
+`RUSSIAN.txt`); German is used only when Polyglot is installed. A file of your own in the lang folder always wins over the Polyglot file. Without
 Polyglot everything works as in 1.0.9: the choice is kept in `MCMReplacer\lang.txt` and changes only this menu.
 `tools\check_translations.py` in the source checks that a translation keeps every placeholder.
 
@@ -116,6 +116,8 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 
 ## Changelog
 
+- 1.1.3: New: Russian translation by 64Saratov - the menu (lang\Russian.js, works without Polyglot) and a Polyglot
+  file (RUSSIAN.txt). New: an in-game guide for Mod Atlas (optional).
 - 1.1.2: Fix: opening the journal and closing it again right away could crash the game
 - 1.1.1: Fix: restoring a drop-down option could crash the game when the saved entry was no longer in that option's list
   (seen with The New Gentleman: each race group has its own list, and an index from a longer list crashed TNG). Such an
@@ -168,6 +170,7 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
   menus are read), Risa (Risa's All In One Menu, integration header RisaMenuIntegrationAPI.h, MIT),
   CommonLibSSE-NG, Address Library.
 - KolimaSky: the translation idea and the French translation.
+- 64Saratov: the Russian translation.
 
 Author: {{AUTHOR}}
 

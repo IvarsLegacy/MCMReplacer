@@ -26,7 +26,7 @@ mod - there is no extra menu window. The pause menu's "Mod Configuration" stays 
   it needs a version of SKSE Menu Framework that runs on 1.7.
 
 Prisma UI or Magelight UI is not needed. Optional: Polyglot - In-Game Translation Framework. With it, this menu shows
-the language picked for MCM Replacer in F1 > Polyglot (German included, switched live). Optional: Mod Atlas shows an in-game guide to this menu.
+the language picked for MCM Replacer in F1 > Polyglot (German and Russian included, switched live). Optional: Mod Atlas shows an in-game guide to this menu.
 
 ## With MCM Replacer
 
@@ -51,10 +51,13 @@ The look comes from SKSE Menu Framework and its themes.
 - SKSE Menu Framework by Thiago099 (its public header `SKSEMenuFramework.h` is included to talk to it).
 - JSON for Modern C++ by Niels Lohmann (MIT).
 - Risa's All In One Menu by Risa: MCMReplacer.dll includes its integration header RisaMenuIntegrationAPI.h (MIT).
+- 64Saratov: the Russian translation (Polyglot file RUSSIAN.txt).
 - CommonLibSSE-NG. Licensed under GPL-3.0; source code: https://github.com/IvarsLegacy/MCMReplacer (folder smf).
 
 ## Changelog
 
+- 1.0.7: Includes MCM Replacer 1.1.3. New: Russian translation by 64Saratov (with Polyglot). New: an in-game guide for
+  Mod Atlas (optional).
 - 1.0.6: Includes MCM Replacer 1.1.2. Fix: opening the journal and closing it again right away could crash the game.
   Fix: restoring a drop-down option whose saved entry is no longer in its list could crash the game (The New Gentleman).
 - 1.0.5: New: languages through Polyglot (optional): this menu follows the language picked for MCM Replacer in
