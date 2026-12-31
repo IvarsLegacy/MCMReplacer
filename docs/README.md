@@ -60,6 +60,13 @@ for both.
 Set `ModNames = mo2` in `Data\SKSE\Plugins\MCMReplacer.ini` and the list shows each mod under the name of its
 Mod Organizer 2 folder instead of the name the mod gives its menu. Your own names from "Rename" still come first.
 
+## Settings folder (Mod Organizer 2 profiles)
+
+The settings and profiles are kept in `Documents\My Games\Skyrim Special Edition\SKSE\MCMReplacer`. Set
+`SaveLocation = data` in `Data\SKSE\Plugins\MCMReplacer.ini` to keep them in `Data\SKSE\MCMReplacer` instead:
+Mod Organizer 2 then puts them in Overwrite, so you can move them into a mod and keep one set per MO2 profile. On
+the first start with `data` the settings from Documents are copied over.
+
 ## Make your own look
 
 A look is one .css file in `Data\PrismaUI\views\MCMReplacer\themes`. Every .css file there shows up as a button
@@ -116,6 +123,8 @@ The log is `Documents\My Games\Skyrim Special Edition\SKSE\{{FOLDER}}.log`.
 
 ## Changelog
 
+- 1.1.4: New: SaveLocation in MCMReplacer.ini - `data` keeps settings and profiles in Data\SKSE\MCMReplacer, so
+  Mod Organizer 2 catches them in Overwrite (one set per MO2 profile). Default stays Documents.
 - 1.1.3: New: Russian translation by 64Saratov - the menu (lang\Russian.js, works without Polyglot) and a Polyglot
   file (RUSSIAN.txt). New: an in-game guide for Mod Atlas (optional).
 - 1.1.2: Fix: opening the journal and closing it again right away could crash the game

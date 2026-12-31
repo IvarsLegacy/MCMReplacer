@@ -29,6 +29,7 @@ Do not use the 1.7 beta on SE 1.5.97 or AE 1.6.x - use the main file there.
 [*][b]Languages[/b] - switch the menu's own texts under Profiles & Saving > Language. English, French (by KolimaSky) and Russian (by 64Saratov) are included. Mod names and MCM pages are not touched - they come from the mods themselves. Add your own language as one small file in Data\PrismaUI\views\MCMReplacer\lang (copy French.js and replace the texts, see the README). With the optional [b]Polyglot[/b] translation framework installed, an "All mods" row switches this menu and every other mod that uses Polyglot (Heartbound, Legende) at the same moment, without a restart. German comes as a Polyglot file and is used when Polyglot is installed; Russian also comes as a Polyglot file.
 [*][b]Your own list[/b] - pin the mods you use most to the top and put them in your order, and give mods your own names ("Pin to top", ▲/▼ and "Rename" at the top of a mod's page). Search finds both the old and the new name. Kept for all saves.
 [*][b]Mod Organizer 2 names[/b] (optional) - set ModNames = mo2 in Data\SKSE\Plugins\MCMReplacer.ini and the list shows each mod under its MO2 folder name. New in 1.0.3 and not yet tested under MO2 - please report how it works.
+[*][b]Settings in Data[/b] (optional) - set SaveLocation = data in Data\SKSE\Plugins\MCMReplacer.ini and settings and profiles are kept in Data\SKSE\MCMReplacer instead of Documents. Mod Organizer 2 then catches them in Overwrite, so each MO2 profile can have its own.
 [*][b]Controller and keyboard[/b] - D-pad/stick, A select, B back, X default, Y profiles, LB/RB pages.
 [*][b]Safe[/b] - no plugin (ESP), nothing written into your saves, no MCM script replaced. If a mod's page hangs, only that mod is skipped.
 [/list]
@@ -73,6 +74,7 @@ Saved settings and profiles live in [i]Documents\My Games\Skyrim Special Edition
 
 [size=4][b]Changelog[/b][/size]
 [list]
+[*][b]1.1.4[/b] - [b]New:[/b] SaveLocation in MCMReplacer.ini - with "data" the settings and profiles are kept in Data\SKSE\MCMReplacer, so Mod Organizer 2 catches them in Overwrite (one set per MO2 profile). The default stays Documents; on the first start with "data" your settings are copied over.
 [*][b]1.1.3[/b] - [b]New:[/b] Russian translation by 64Saratov - the menu's own texts (works without Polyglot) plus a Polyglot file. [b]New:[/b] an in-game guide to the menu for Mod Atlas (optional).
 [*][b]1.1.2[/b] - [b]Fix:[/b] opening the pause menu's journal and closing it again right away could crash the game (MCM Replacer added its Mod Configuration hook to a journal that was already closing). The hook is now only added to a journal that is still open.
 [*][b]1.1.1[/b] - [b]Fix:[/b] restoring a drop-down option could crash the game when the saved entry was no longer in that option's list (seen with The New Gentleman: each race group has its own list, and an index from a longer list crashed TNG). Such an option now keeps its current value and the log says so.

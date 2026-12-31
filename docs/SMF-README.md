@@ -32,7 +32,7 @@ the language picked for MCM Replacer in F1 > Polyglot (German and Russian includ
 
 Do not install both. This edition contains the same MCMReplacer.dll; if you also want MCM Replacer's own menu
 (Prisma UI / Magelight UI), install MCM Replacer and let it overwrite this mod's files - then you have both menus,
-sharing the same saved settings. Your saved settings (Documents\My Games\Skyrim Special Edition\SKSE\MCMReplacer)
+sharing the same saved settings. Your saved settings (Documents\My Games\Skyrim Special Edition\SKSE\MCMReplacer, or Data\SKSE\MCMReplacer with SaveLocation = data in MCMReplacer.ini)
 are the same for both, so you can switch between them.
 
 ## What you can do in it
@@ -56,6 +56,8 @@ The look comes from SKSE Menu Framework and its themes.
 
 ## Changelog
 
+- 1.0.8: Includes MCM Replacer 1.1.4. New: SaveLocation = data in MCMReplacer.ini keeps settings and profiles in
+  Data\SKSE\MCMReplacer (Mod Organizer 2 Overwrite) instead of Documents.
 - 1.0.7: Includes MCM Replacer 1.1.3. New: Russian translation by 64Saratov (with Polyglot). New: an in-game guide for
   Mod Atlas (optional).
 - 1.0.6: Includes MCM Replacer 1.1.2. Fix: opening the journal and closing it again right away could crash the game.

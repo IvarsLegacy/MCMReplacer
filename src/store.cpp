@@ -132,10 +132,42 @@ namespace MCME::Store
 
 	std::string Key(const std::string& script, const std::string& name) { return script + "|" + name; }
 
+	namespace
+	{
+		// Data\SKSE\Plugins\MCMReplacer.ini "SaveLocation = data": keep the settings in Data\SKSE\MCMReplacer, so Mod
+		// Organizer 2 catches them in Overwrite (one set per MO2 profile). Default: documents.
+		bool UseDataFolder()
+		{
+			std::ifstream f("Data/SKSE/Plugins/MCMReplacer.ini");
+			std::string   l;
+			bool          r = false;
+			while (std::getline(f, l)) {
+				std::string k;
+				for (char ch : l)
+					if (!std::isspace(static_cast<unsigned char>(ch))) k += static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+				if (k.rfind("savelocation=", 0) == 0) r = k.substr(13) == "data";
+			}
+			return r;
+		}
+	}
+
 	std::filesystem::path Dir()
 	{
 		static std::filesystem::path d = [] {
 			auto p = SKSE::log::log_directory();
+			if (UseDataFolder()) {
+				const std::filesystem::path dir = "Data/SKSE/MCMReplacer";
+				std::error_code             ec;
+				// first start with SaveLocation = data: copy the settings from Documents (copy, so switching back keeps them)
+				if (p && !std::filesystem::exists(dir, ec) && std::filesystem::is_directory(*p / "MCMReplacer", ec)) {
+					std::filesystem::create_directories(dir, ec);
+					std::filesystem::copy(*p / "MCMReplacer", dir, std::filesystem::copy_options::recursive, ec);
+					if (ec) logger::error("could not copy the settings to {}: {}", dir.string(), ec.message());
+					else logger::info("settings copied from {} to {}", (*p / "MCMReplacer").string(), dir.string());
+				}
+				logger::info("settings folder: {} (SaveLocation = data)", dir.string());
+				return dir;
+			}
 			if (!p) return std::filesystem::path("MCMReplacer");
 			const auto dir = *p / "MCMReplacer";
 			// the private build before 1.0.0 was called MCMErsatz: move its settings over once

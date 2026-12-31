@@ -41,6 +41,7 @@ GPL-3.0 (built with CommonLibSSE-NG). Source code: [url=https://github.com/Ivars
 
 [size=4][b]Changelog[/b][/size]
 [list]
+[*][b]1.0.8[/b] - Includes MCM Replacer 1.1.4. [b]New:[/b] SaveLocation = data in Data\SKSE\Plugins\MCMReplacer.ini keeps settings and profiles in Data\SKSE\MCMReplacer instead of Documents, so Mod Organizer 2 catches them in Overwrite (one set per MO2 profile).
 [*][b]1.0.7[/b] - Includes MCM Replacer 1.1.3. [b]New:[/b] Russian translation by 64Saratov (with Polyglot). [b]New:[/b] an in-game guide to the menu for Mod Atlas (optional).
 [*][b]1.0.6[/b] - Includes MCM Replacer 1.1.2. [b]Fix:[/b] opening the journal and closing it again right away could crash the game. [b]Fix:[/b] restoring a drop-down option could crash the game when the saved entry was no longer in that option's list (seen with The New Gentleman); such an option now keeps its current value.
 [*][b]1.0.5[/b] - [b]New:[/b] languages through Polyglot - In-Game Translation Framework (optional). With it installed, this menu shows the language picked for MCM Replacer in F1 > Polyglot, switched live. German included. Without Polyglot nothing changes. Includes MCM Replacer 1.1.0.

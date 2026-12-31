@@ -1,5 +1,6 @@
 ﻿#pragma once
-// Saved MCM settings. Files live next to the SKSE logs (My Games\Skyrim Special Edition\SKSE\MCMReplacer\), not in Data,
+// Saved MCM settings. Files live next to the SKSE logs (My Games\Skyrim Special Edition\SKSE\MCMReplacer\), not in Data
+// (unless MCMReplacer.ini says SaveLocation = data: then Data\SKSE\MCMReplacer, for Mod Organizer 2 Overwrite),
 // so they survive mod reinstalls and do not belong to any save game:
 //   auto.tsv        every option the user changed in this menu (restored automatically after loading a game)
 //   exclude.txt     mods that must not be restored automatically (one key per line)
