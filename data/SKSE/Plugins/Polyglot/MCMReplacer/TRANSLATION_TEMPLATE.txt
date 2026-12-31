@@ -1,0 +1,124 @@
+# MCM Replacer - translation template for Polyglot. Copy this file to <LANGUAGE>.txt in the same folder
+# (e.g. SPANISH.txt), UTF-8. Each line: English<TAB>your translation - replace only the text after the tab.
+# Keep {0} {1} ... (numbers/names) and \n (new line). _name = the language as shown in the menu, _by = your name.
+# Check it with: python -I tools/check_translations.py <your file>
+# Without Polyglot the menu also reads this file from Data\PrismaUI\views\MCMReplacer\lang\<LANGUAGE>.txt.
+_name	Your language
+_by	Your name
+Mod Settings	Mod Settings
+Search mods …	Search mods …
+loading …	loading …
+Close (Esc)	Close (Esc)
+Restore on load	Restore on load
+Forget saved	Forget saved
+Move up	Move up
+Move down	Move down
+Your own name for this mod in the list	Your own name for this mod in the list
+Rename	Rename
+Remembered buttons (start/enable, load preset) are pressed on load before the values	Remembered buttons (start/enable, load preset) are pressed on load before the values
+Controller: A select · B back · X default · Back unmap key · LB/RB page · Y profiles · Start close  |  Mouse: right-click = default · T unmaps a key	Controller: A select · B back · X default · Back unmap key · LB/RB page · Y profiles · Start close  |  Mouse: right-click = default · T unmaps a key
+Virtual key	Virtual key
+Key {0}	Key {0}
+★ Profiles & Saving	★ Profiles & Saving
+Profiles & Saving	Profiles & Saving
+saved settings	saved settings
+Hide hidden mods	Hide hidden mods
+Show {0} hidden	Show {0} hidden
+No match	No match
+{0} mods	{0} mods
+{0} mods, {1} found	{0} mods, {1} found
+Pick a page above.	Pick a page above.
+No options on this page.	No options on this page.
+1 setting saved	1 setting saved
+{0} settings saved	{0} settings saved
+Nothing saved yet	Nothing saved yet
+Show in list again	Show in list again
+Hide from list	Hide from list
+Unpin	Unpin
+Pin to top	Pin to top
+Buttons ({0}): press automatically	Buttons ({0}): press automatically
+Buttons ({0}): start myself	Buttons ({0}): start myself
+Buttons ({0}): never press	Buttons ({0}): never press
+Forget the saved settings of "{0}"?\nThey will no longer be restored on load. The current values in the game stay as they are.	Forget the saved settings of "{0}"?\nThey will no longer be restored on load. The current values in the game stay as they are.
+Forget	Forget
+Automatic	Automatic
+Every setting you change here is saved right away and restored automatically after loading a save or in a new game. Saved: {0} settings in {1} mods. To leave out a single mod, untick "Restore on load" at the top of its page.	Every setting you change here is saved right away and restored automatically after loading a save or in a new game. Saved: {0} settings in {1} mods. To leave out a single mod, untick "Restore on load" at the top of its page.
+Restore now	Restore now
+Start profile for new games	Start profile for new games
+Loaded automatically in the background in a new game once character creation is done, without opening the menu. The automatically saved settings are applied on top. Current: none.	Loaded automatically in the background in a new game once character creation is done, without opening the menu. The automatically saved settings are applied on top. Current: none.
+Loaded automatically in the background in a new game once character creation is done, without opening the menu. The automatically saved settings are applied on top. Current: "{0}".	Loaded automatically in the background in a new game once character creation is done, without opening the menu. The automatically saved settings are applied on top. Current: "{0}".
+No start profile	No start profile
+Removed mods	Removed mods
+These mods are no longer installed, but settings of them are still saved, so loading a save reports them as not found. Forget removes their saved settings. If you install the mod again later, set it up again.	These mods are no longer installed, but settings of them are still saved, so loading a save reports them as not found. Forget removes their saved settings. If you install the mod again later, set it up again.
+These mods are no longer installed, but settings of them are still saved, so loading a save reports them as not found. Forget removes their saved settings (and their part of the start profile). If you install the mod again later, set it up again.	These mods are no longer installed, but settings of them are still saved, so loading a save reports them as not found. Forget removes their saved settings (and their part of the start profile). If you install the mod again later, set it up again.
+Start buttons	Start buttons
+Some mods only run after you press their start button once (e.g. Bathing in Skyrim). In a new game the menu looks for such buttons once character creation is done. Off: do nothing. Ask: show the list and ask once. Auto: press them right away. A button you press yourself is always remembered and pressed again in the next new game.	Some mods only run after you press their start button once (e.g. Bathing in Skyrim). In a new game the menu looks for such buttons once character creation is done. Off: do nothing. Ask: show the list and ask once. Auto: press them right away. A button you press yourself is always remembered and pressed again in the next new game.
+Off	Off
+Ask	Ask
+Auto	Auto
+Find start buttons now	Find start buttons now
+Language	Language
+The language of this menu. Automatic: the game's language.	The language of this menu. Automatic: the game's language.
+All mods that use the Polyglot translation framework (F1 > Polyglot, there also each mod on its own). A translation a mod brings itself always wins. SkyUI MCM texts ($ keys) and plugin texts change only after a restart.	All mods that use the Polyglot translation framework (F1 > Polyglot, there also each mod on its own). A translation a mod brings itself always wins. SkyUI MCM texts ($ keys) and plugin texts change only after a restart.
+Look	Look
+Pick a look for this menu. More looks can be added as .css files in Data\PrismaUI\views\MCMReplacer\themes (see the README).	Pick a look for this menu. More looks can be added as .css files in Data\PrismaUI\views\MCMReplacer\themes (see the README).
+Default	Default
+Text size	Text size
+Makes all text in this menu smaller or larger.	Makes all text in this menu smaller or larger.
+Small	Small
+Normal	Normal
+Large	Large
+Larger	Larger
+Largest	Largest
+SkyUI's own menu	SkyUI's own menu
+Hold Shift while you choose Mod Configuration in the pause menu to open SkyUI's original menu instead of this one.	Hold Shift while you choose Mod Configuration in the pause menu to open SkyUI's original menu instead of this one.
+Save profile	Save profile
+Saves every setting of every mod into a profile. This takes a few minutes; you can close the menu and keep playing meanwhile.	Saves every setting of every mod into a profile. This takes a few minutes; you can close the menu and keep playing meanwhile.
+Save all to profile	Save all to profile
+Load profile	Load profile
+No profiles yet.	No profiles yet.
+(start profile)	(start profile)
+Load	Load
+Use as start profile	Use as start profile
+Delete	Delete
+Load profile "{0}"?\nAll mods are set to the values from the profile. Menus that no longer exist are listed afterwards.	Load profile "{0}"?\nAll mods are set to the values from the profile. Menus that no longer exist are listed afterwards.
+Forget the saved settings of "{0}"?\nThis cannot be undone.	Forget the saved settings of "{0}"?\nThis cannot be undone.
+Delete profile "{0}"?	Delete profile "{0}"?
+Default ({0})	Default ({0})
+Cancel	Cancel
+OK	OK
+(default)	(default)
+Name in the list	Name in the list
+Original: {0}. Leave empty for the original name.	Original: {0}. Leave empty for the original name.
+Press a new key …\nEsc cancels.	Press a new key …\nEsc cancels.
+Unmap key	Unmap key
+This mod seems to wait for its start button:	This mod seems to wait for its start button:
+These mods seem to wait for their start button:	These mods seem to wait for their start button:
+Press it now? (Profiles & Saving > Start buttons: Off / Ask / Auto)	Press it now? (Profiles & Saving > Start buttons: Off / Ask / Auto)
+Press them now? (Profiles & Saving > Start buttons: Off / Ask / Auto)	Press them now? (Profiles & Saving > Start buttons: Off / Ask / Auto)
+"Never ask": you start it yourself when you want.	"Never ask": you start it yourself when you want.
+"Never ask": you start them yourself when you want.	"Never ask": you start them yourself when you want.
+Start all	Start all
+Not now	Not now
+Never ask	Never ask
+Select a mod	Select a mod
+Pick a mod on the left. Profiles are under "Profiles & Saving" at the top.	Pick a mod on the left. Profiles are under "Profiles & Saving" at the top.
+Press them now? "Never ask": you start them yourself when you want.	Press them now? "Never ask": you start them yourself when you want.
+Press a new key ...	Press a new key ...
+Esc or the controller's Back button cancels.	Esc or the controller's Back button cancels.
+Unbind	Unbind
+Own name for this mod in the list (empty = its own name):	Own name for this mod in the list (empty = its own name):
+Search mods ...	Search mods ...
+Every setting you change here is saved right away and restored automatically after loading a save or in a new game. Saved: %d settings in %d mods. To leave out a single mod, untick "Restore on load" at the top of its page.	Every setting you change here is saved right away and restored automatically after loading a save or in a new game. Saved: %d settings in %d mods. To leave out a single mod, untick "Restore on load" at the top of its page.
+Loaded automatically in the background in a new game once character creation is done. The automatically saved settings are applied on top. Current: %s.	Loaded automatically in the background in a new game once character creation is done. The automatically saved settings are applied on top. Current: %s.
+none	none
+These mods are no longer installed, but settings of them are still saved, so loading a save reports them as not found. Forget removes their saved settings%s. If you install the mod again later, set it up again.	These mods are no longer installed, but settings of them are still saved, so loading a save reports them as not found. Forget removes their saved settings%s. If you install the mod again later, set it up again.
+(and their part of the start profile)	(and their part of the start profile)
+Some mods only run after you press their start button once (e.g. Bathing in Skyrim). In a new game the menu looks for such buttons once character creation is done. Off: do nothing. Ask: show the list and ask once. Auto: press them right away.	Some mods only run after you press their start button once (e.g. Bathing in Skyrim). In a new game the menu looks for such buttons once character creation is done. Off: do nothing. Ask: show the list and ask once. Auto: press them right away.
+Pick a mod on the left.	Pick a mod on the left.
+{0} setting saved	{0} setting saved
+Up	Up
+Down	Down
+Loading ...	Loading ...
+This page needs MCM Replacer 1.0.5 or newer. MCM Replacer was not found, or it is too old.	This page needs MCM Replacer 1.0.5 or newer. MCM Replacer was not found, or it is too old.
+Mod settings	Mod settings
